@@ -71,6 +71,10 @@ p.add_argument("--out_dir", default=os.path.join(REPO, "thesis", "results"))
 p.add_argument("--sim_reset", type=int, default=-1,
                help="full PhysX scene reset (sim.reset) at every S2 attempt start; 1/0, default on when num_envs == 1. "
                     "Without it PhysX internal state carries over and an episode depends on the previous ones (STATUS decision 15)")
+p.add_argument("--sim_device", default="cuda:0", help="physics/env device (cuda:0 = training; cpu = CPU PhysX)")
+p.add_argument("--torch_threads", type=int, default=0, help="torch.set_num_threads (0 = default)")
+p.add_argument("--trace", type=int, default=-1,
+               help="save a per-step state trace per episode to thesis/data/traces/<name>/<seed>.npz (1/0; default on when num_envs == 1)")
 p.add_argument("--seed_list", default="", help="comma-separated episode seeds (overrides split/n/offset; duplicates allowed)")
 p.add_argument("--dump_steps", type=int, default=0, help="diag: save obs/action/state of env 0 for the first K steps of each S2 attempt")
 AppLauncher.add_app_launcher_args(p)
@@ -85,6 +89,9 @@ from lekiwi_skill2_eval import Skill2Env, Skill2EnvCfg  # noqa: E402
 from skill3_bc_obs import build_s3_bc_obs  # noqa: E402
 from per_env_dp import load_dp, load_resip  # noqa: E402
 import seeds as S  # noqa: E402
+
+if args.torch_threads > 0:
+    torch.set_num_threads(args.torch_threads)
 
 # ── constants copied from eval_s3.py:90-105 ──
 S3_PHASE_B_DIST = 0.40
@@ -108,7 +115,7 @@ S2_NOLIFT_STEP = None if args.s2_rule == "evals3" else int(round(700 * args.s2_l
 # ── Env (eval_s3.py:70-85 + switches) ──
 cfg = Skill2EnvCfg()
 cfg.scene.num_envs = args.num_envs
-cfg.sim.device = "cuda:0"
+cfg.sim.device = args.sim_device
 cfg.enable_domain_randomization = False
 cfg.arm_limit_write_to_sim = False
 cfg.episode_length_s = 3600.0
@@ -131,6 +138,24 @@ SIM_RESET = (N == 1) if args.sim_reset < 0 else bool(args.sim_reset)
 if SIM_RESET and N != 1:
     raise SystemExit("--sim_reset needs num_envs == 1 (sim.reset resets every env)")
 sim_reset_secs: list = []
+TRACE = (N == 1) if args.trace < 0 else bool(args.trace)
+TRACE_COLS = (["phase", "attempt", "k", "grip", "grip_tgt"] + [f"arm{j}" for j in range(5)] + [f"arm{j}_tgt" for j in range(5)]
+              + ["cf", "good", "objz", "upright", "obj_x", "obj_y", "ee_obj", "base_x", "base_y", "base_yaw",
+                 "base_vx", "base_vy", "base_wz"] + [f"act{j}" for j in range(9)]
+              + ["obj_grasped", "s4_obs_a", "s4_obs_c", "s4_obs_d", "cup_dxy"])
+trace_rows: list = [[] for _ in range(N)]
+TRACE_DIR = os.path.join(REPO, "thesis", "data", "traces", args.name)
+if TRACE:
+    os.makedirs(TRACE_DIR, exist_ok=True)
+
+
+def save_trace(i: int, seed: int) -> None:
+    if not TRACE:
+        return
+    if trace_rows[i]:
+        np.savez_compressed(os.path.join(TRACE_DIR, f"{seed}.npz"),
+                            data=torch.stack(trace_rows[i]).numpy(), cols=np.array(TRACE_COLS))
+    trace_rows[i] = []
 ARM5 = env.arm_idx[:5]
 GRIP = env.arm_idx[5]
 
@@ -340,7 +365,7 @@ pending = [s for s in ep_seeds if s not in done_seeds]
 with open(cfg_path, "w") as fh:
     json.dump({**{k: v for k, v in vars(args).items() if isinstance(v, (int, float, str, bool, type(None)))},
                "git": git_hash(), "S2_MAX": S2_MAX, "S2_NOLIFT_STEP": S2_NOLIFT_STEP,
-               "PARK_OFFSET": PARK_OFFSET, "SIM_RESET": SIM_RESET, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, fh, indent=1)
+               "PARK_OFFSET": PARK_OFFSET, "SIM_RESET": SIM_RESET, "TRACE": TRACE, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, fh, indent=1)
 print(f"[runner] {args.name}: mode={args.mode} schedule={args.schedule} n={args.n} pending={len(pending)} "
       f"delay={args.delay} s2_grip={args.s2_grip} rule={args.s2_rule} out={out_path}")
 out_fh = open(out_path, "a")
@@ -411,6 +436,7 @@ def s2_attempt_record(i: int) -> dict:
 def finish_s2only(i: int) -> None:
     rec = {"seed": slot_ep[i], "mode": "s2only", **s2_attempt_record(i), "success": s2_status[i] == "success"}
     write_episode(rec)
+    save_trace(i, slot_ep[i])
     if args.dump_steps and i == 0:
         dumps.append({"seed": slot_ep[i], "rows": torch.stack(dump_cur) if dump_cur else None})
         torch.save(dumps, os.path.join(args.out_dir, f"{args.name}_dump.pt"))
@@ -444,6 +470,7 @@ def finish_s2s4(i: int) -> None:
            "min_src_dst": round(float(st["min_src"][i]), 4), "max_grip": round(float(st["max_grip"][i]), 4),
            "min_objz": round(float(st["min_objz"][i]), 4), "env_reset": bool(auto_reset[i])}
     write_episode(rec)
+    save_trace(i, slot_ep[i])
 
 
 # ── main loop ──
@@ -621,6 +648,35 @@ while (phase != IDLE).any():
         st["finish"][newd] = kk[newd]
         s4_k[s4_mask] += 1
 
+    # ---------- per-step trace (paper §6 failure taxonomy, Phase 2 calibration) ----------
+    if TRACE:
+        rd = env.robot.data
+        org = env.scene.env_origins
+        jaw = env._fixed_jaw_body_idx
+        if jaw >= 0:
+            ee = rd.body_pos_w[:, jaw] + quat_apply(rd.body_quat_w[:, jaw], env._ee_local_offset.expand(N, -1))
+            eed = torch.norm(ee - env.object_pos_w, dim=-1)
+        else:
+            eed = torch.full((N,), -1.0, device=dev)
+        q = rd.root_quat_w
+        yaw = torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
+        goodf = (grip < float(env.cfg.grasp_gripper_threshold)) & has_contact & (objz > 0.05)
+        kcol = s2_t.float()
+        if args.mode == "s2s4":
+            kcol = torch.where(phase == S4, s4_k.float(), kcol)
+            s4f = torch.stack([st["obs_a"].float(), st["obs_c"].float(), st["obs_d"].float(),
+                               torch.norm(env.object_pos_w[:, :2] - env.dest_object_pos_w[:, :2], dim=-1)], dim=1)
+        else:
+            s4f = torch.zeros(N, 4, device=dev)
+        att = torch.tensor(slot_attempt, dtype=torch.float32, device=dev)
+        row = torch.cat([phase.float()[:, None], att[:, None], kcol[:, None], grip[:, None], rd.joint_pos_target[:, GRIP:GRIP + 1],
+                         rd.joint_pos[:, ARM5], rd.joint_pos_target[:, ARM5], cf[:, None], goodf.float()[:, None], objz[:, None],
+                         upright_all()[:, None], env.object_pos_w[:, :2] - org[:, :2], eed[:, None], rd.root_pos_w[:, :2] - org[:, :2],
+                         yaw[:, None], rd.root_lin_vel_b[:, :2], rd.root_ang_vel_b[:, 2:3], action,
+                         env.object_grasped.view(-1, 1).float(), s4f], dim=1).float().cpu()
+        for i in ((phase == S2) | (phase == S2_WAIT) | (phase == S4)).nonzero(as_tuple=False).flatten().tolist():
+            trace_rows[i].append(row[i])
+
     # ---------- transitions ----------
     if args.schedule == "async":
         restart, finished = [], []
@@ -639,6 +695,7 @@ while (phase != IDLE).any():
                     write_episode({"seed": slot_ep[i], "mode": "s2s4", "status": "s2_exhausted", "success": False,
                                    "placed_ok": False, "attempts": slot_attempt[i] + 1,
                                    "s2_attempts": ep_attempts_log[slot_ep[i]]})
+                    save_trace(i, slot_ep[i])
                     finished.append(i)
                 else:
                     slot_attempt[i] += 1
