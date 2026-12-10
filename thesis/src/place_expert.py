@@ -56,6 +56,9 @@ class PlaceExpert:
         # in-plane tilt feedback on arm3 (tilt ~ 0.53 arm1 + 0.21 arm2 + 0.59 arm3, R2 0.70 in expert_t3)
         self.tilt_gain, self.tilt_slope = tilt_gain, tilt_slope
         self.corr3 = torch.zeros(num_envs, device=device)
+        self.corr1 = torch.zeros(num_envs, device=device)    # set-down: extra arm1 (lowers the bottle) until it touches
+        self.low_ct = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self.open_k = torch.full((num_envs,), -1, dtype=torch.long, device=device)
         gi = env.arm_idx[5]
         print(f"[expert] gripper stiffness={float(env.robot.data.joint_stiffness[0, gi]):.4f} "
               f"damping={float(env.robot.data.joint_damping[0, gi]):.4f} "
@@ -100,6 +103,9 @@ class PlaceExpert:
         self.k[ids] = 0
         self.base_cmd[ids] = self.env.actions[ids][:, 6:9]   # continue from the S2 policy's last base command
         self.corr3[ids] = 0.0
+        self.corr1[ids] = 0.0
+        self.low_ct[ids] = 0
+        self.open_k[ids] = -1
         self.settle[ids] = 0
         self.no_contact[ids] = 0
 
@@ -139,13 +145,14 @@ class PlaceExpert:
         self.base_cmd[s0] = self.base_cmd[s0] + (want[s0] - self.base_cmd[s0]).clamp(-acc, acc)
         close = (ex.abs() < 0.012) & (ey.abs() < 0.012) & (eb.abs() < 0.03)
         self.settle[:] = torch.where(s0 & close, self.settle + 1, torch.zeros_like(self.settle))
-        holding_stage = st <= 2
+        holding_stage = (st <= 1) | ((st == 2) & (self.open_k < 0))
         if self.tilt_gain > 0:
             tilt = self.inplane_tilt()
             step = (-self.tilt_gain * tilt / self.tilt_slope).clamp(-0.01, 0.01)
             self.corr3[:] = torch.where(holding_stage & active, (self.corr3 + step).clamp(-1.2, 0.6), self.corr3)
         dq = torch.zeros(N, 5, device=dev)
         dq[:, 3] = self.corr3
+        dq[:, 1] = self.corr1
         a0 = self._q_to_act(self.q_hand + dq, self.g_hand)
         out[s0, :6] = a0[s0]
         out[s0, 6:9] = self.base_cmd[s0]
@@ -157,15 +164,22 @@ class PlaceExpert:
         out[s1, :6] = self._q_to_act(q1 + dq, self.g_hand)[s1]
         go2 = s1 & (k >= self.T["lower"])
 
-        # stage 2: release — set down and hold (T_SET steps, so the runtime release latch "held + objZ<0.058 for 5
-        # steps" fires before opening, as in the teleop demos), then ramp the gripper open, wait for no contact
+        # stage 2: set down, then release. The tilt feedback changes the wrist, so the last waypoint can leave the
+        # bottle ~3 cm above the floor: lower arm1 slowly (GT object height) until it rests (objZ<0.040 for 10 steps,
+        # also satisfying the runtime release latch "held & objZ<0.058 for 5 steps"), then ramp the gripper open.
         s2 = st == 2
         q_place = self.lower[-1].expand(N, -1)
-        T_SET = 25
-        g2 = self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth((k.float() - T_SET) / 40.0)
+        objz = env.object_pos_w[:, 2] - env.scene.env_origins[:, 2]
+        setting = s2 & (self.open_k < 0)
+        self.corr1[:] = torch.where(setting & (objz > 0.037), (self.corr1 + 0.003).clamp(max=0.5), self.corr1)
+        self.low_ct[:] = torch.where(setting & (objz < 0.040), self.low_ct + 1, torch.zeros_like(self.low_ct))
+        start_open = setting & ((self.low_ct >= 10) | (k >= 200))
+        self.open_k[start_open] = k[start_open]
+        ko = (k - self.open_k).float()
+        g2 = torch.where(self.open_k >= 0, self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth(ko / 40.0), self.g_hand)
         out[s2, :6] = self._q_to_act(q_place + dq, g2)[s2]
         self.no_contact[:] = torch.where(s2 & ~has_contact, self.no_contact + 1, torch.zeros_like(self.no_contact))
-        go3 = s2 & (((k >= 50 + T_SET) & (self.no_contact >= 10)) | (k >= self.T["release"] + T_SET))
+        go3 = s2 & (self.open_k >= 0) & (((ko >= 50) & (self.no_contact >= 10)) | (ko >= self.T["release"]))
 
         # stage 3: retract along the demo waypoints, gripper open
         s3 = st == 3

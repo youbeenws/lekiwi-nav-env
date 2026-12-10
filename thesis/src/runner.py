@@ -80,6 +80,8 @@ p.add_argument("--s4_policy", choices=["bcresip", "expert"], default="bcresip",
 p.add_argument("--expert_wp", default=os.path.join(REPO, "thesis", "skills", "place_waypoints.json"))
 p.add_argument("--expert_squeeze", type=float, default=0.0)
 p.add_argument("--expert_tilt_gain", type=float, default=0.1)
+p.add_argument("--s4_stop_on_rest", type=int, default=0,
+               help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
 p.add_argument("--carry_policy", choices=["bcresip", "script", "hold"], default="bcresip",
                help="bcresip = deployed carry BC v4 + ResiP v6 (eval_vlm_rl); script = collect_carry demo generator "
@@ -185,7 +187,7 @@ s2_scale[5] = args.s2_grip
 s2_scale[6:9] = 0.35
 if args.mode == "s2s4":
     s4_dp, s4_cfg = load_dp(args.s4_bc, dev, N, args.inference_steps)
-    s4_res = load_resip(args.s4_resip, s4_cfg["obs_dim"], s4_cfg["act_dim"], dev)
+    s4_res = None if args.s4_resip.lower() in ("", "none") else load_resip(args.s4_resip, s4_cfg["obs_dim"], s4_cfg["act_dim"], dev)
     AD = s4_cfg["act_dim"]
     sc_a = torch.zeros(AD, device=dev); sc_a[6:9] = 0.40
     sc_b = torch.zeros(AD, device=dev); sc_b[0:5] = 0.05; sc_b[6:9] = 0.20
@@ -471,6 +473,10 @@ def s4_bcresip_action(s4_obs: torch.Tensor, s4_mask: torch.Tensor, src_h: torch.
     """get_s3_action (eval_s3.py:300-349): frozen 55D BC + v25 ResiP with phase-dependent residual scales."""
     base = torch.nan_to_num(s4_dp.act_normalized(s4_obs, s4_mask), nan=0.0)
     nobs = torch.nan_to_num(s4_dp.normalizer(s4_obs, "obs", forward=True).clamp(-3, 3), nan=0.0)
+    if s4_res is None:   # BC only (e.g. a retrained BC without a matching residual); same phase-D base zeroing
+        a4 = s4_dp.normalizer(base, "action", forward=False)
+        a4[st["obs_d"], 6:9] = 0.0
+        return a4.clamp(-1, 1)
     _, _, _, _, ra = s4_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
     ra = torch.clamp(ra, -1.0, 1.0)
     is_a = st["phase_a_active"]
@@ -877,6 +883,8 @@ while (phase != IDLE).any():
         if args.mode == "s2s4":
             m4 = (phase == S4)
             end4 = m4 & (st["s4_done"] | (s4_k >= args.s4_max) | auto_reset)
+            if args.s4_stop_on_rest > 0:
+                end4 |= m4 & st["rest_reached"] & ((s4_k - st["rest_step"]) >= args.s4_stop_on_rest)
             for i in end4.nonzero(as_tuple=False).flatten().tolist():
                 finish_s2s4(i)
                 finished.append(i)

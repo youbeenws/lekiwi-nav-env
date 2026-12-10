@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-SEED_BASE = {"calibration": 100000, "dev": 200000, "test": 300000}
+SEED_BASE = {"calibration": 100000, "dev": 200000, "test": 300000, "demo": 400000}  # demo = expert demo collection only
 
 STREAM_S2_INIT = 0
 STREAM_S2_DP = 1
