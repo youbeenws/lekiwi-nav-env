@@ -40,7 +40,7 @@ from isaaclab.app import AppLauncher  # noqa: E402
 OBJ_DIR = os.path.expanduser("~/isaac-objects/mujoco_scanned_objects/models")
 p = argparse.ArgumentParser()
 p.add_argument("--name", required=True, help="run name; results go to <out_dir>/<name>.jsonl (resumable)")
-p.add_argument("--mode", choices=["s2only", "s2s4"], required=True)
+p.add_argument("--mode", choices=["s2only", "s2s4", "s2carry"], required=True)
 p.add_argument("--schedule", choices=["rounds", "async"], default="async")
 p.add_argument("--split", default="calibration")
 p.add_argument("--n", type=int, default=100)
@@ -81,10 +81,20 @@ p.add_argument("--expert_wp", default=os.path.join(REPO, "thesis", "skills", "pl
 p.add_argument("--expert_squeeze", type=float, default=0.0)
 p.add_argument("--expert_tilt_gain", type=float, default=0.1)
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
+p.add_argument("--carry_policy", choices=["bcresip", "script", "hold"], default="bcresip",
+               help="bcresip = deployed carry BC v4 + ResiP v6 (eval_vlm_rl); script = collect_carry demo generator "
+                    "without noise; hold = scripted with velocity ramp + arm-hold feedback (thesis/src/carry_expert.py)")
+p.add_argument("--carry_bc", default="checkpoints/dp_bc_carry_v4/dp_bc_epoch300.pt")
+p.add_argument("--carry_resip", default="checkpoints/resip_carry_v6/resip_carry_iter240.pt")
+p.add_argument("--carry_seg_steps", type=int, default=300, help="steps per direction segment (6 segments, seeded order)")
+p.add_argument("--carry_speed", type=float, default=0.7, help="script/hold linear action (collect_carry 0.7 = 0.35 m/s)")
+p.add_argument("--carry_turn", type=float, default=0.33, help="script/hold turn action (collect_carry 0.33)")
 p.add_argument("--seed_list", default="", help="comma-separated episode seeds (overrides split/n/offset; duplicates allowed)")
 p.add_argument("--dump_steps", type=int, default=0, help="diag: save obs/action/state of env 0 for the first K steps of each S2 attempt")
 AppLauncher.add_app_launcher_args(p)
 args = p.parse_args()
+if args.mode == "s2carry" and args.schedule != "async":
+    raise SystemExit("--mode s2carry supports --schedule async only")
 app = AppLauncher(args).app
 
 import numpy as np  # noqa: E402
@@ -149,7 +159,7 @@ TRACE_COLS = (["phase", "attempt", "k", "grip", "grip_tgt"] + [f"arm{j}" for j i
               + ["cf", "good", "objz", "upright", "obj_x", "obj_y", "ee_obj", "base_x", "base_y", "base_yaw",
                  "base_vx", "base_vy", "base_wz"] + [f"act{j}" for j in range(9)]
               + ["obj_grasped", "s4_obs_a", "s4_obs_c", "s4_obs_d", "cup_dxy",
-                 "up_bx", "up_by", "up_bz", "ee_bx", "ee_by", "ee_bz"])
+                 "up_bx", "up_by", "up_bz", "ee_bx", "ee_by", "ee_bz", "cup_bx", "cup_by", "obj_bx", "obj_by"])
 trace_rows: list = [[] for _ in range(N)]
 TRACE_DIR = os.path.join(REPO, "thesis", "data", "traces", args.name)
 if TRACE:
@@ -186,6 +196,36 @@ if args.mode == "s2s4":
         from place_expert import PlaceExpert  # noqa: E402
         expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain)
 demo_buf: list = [[] for _ in range(N)]
+CARRY = 5
+if args.mode == "s2carry":
+    DIR_CMD = torch.tensor([[0, 1, 0], [0, -1, 0], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [0, 0, -1]], dtype=torch.float32, device=dev)
+    DIR_NAMES = ["FWD", "BWD", "LEFT", "RIGHT", "TL", "TR"]
+    # collect_carry DIRECTIONS (action space): linear +-speed on x/y, turn: TURN LEFT = -turn, TURN RIGHT = +turn
+    DIR_ACT = torch.tensor([[0, args.carry_speed, 0], [0, -args.carry_speed, 0], [-args.carry_speed, 0, 0],
+                            [args.carry_speed, 0, 0], [0, 0, -args.carry_turn], [0, 0, args.carry_turn]],
+                           dtype=torch.float32, device=dev)
+    if args.carry_policy == "bcresip":
+        c_dp, c_cfg = load_dp(args.carry_bc, dev, N, args.inference_steps)
+        c_res = load_resip(args.carry_resip, c_cfg["obs_dim"], c_cfg["act_dim"], dev)
+        c_scale = torch.zeros(9, device=dev); c_scale[0:6] = 0.05   # eval_vlm_rl/eval_carry: arm+grip 0.05, base 0
+    if args.carry_policy == "hold":
+        from carry_expert import CarryExpert  # noqa: E402
+        c_exp = CarryExpert(env, N, dev)
+    c_k = torch.zeros(N, dtype=torch.long, device=dev)
+    c_init6 = torch.zeros(N, 6, device=dev)
+    c_order = torch.zeros(N, 6, dtype=torch.long, device=dev)
+    c_done = torch.zeros(N, dtype=torch.bool, device=dev)
+    c_drop = torch.full((N,), -1, dtype=torch.long, device=dev)
+    c_loss = torch.full((N,), -1, dtype=torch.long, device=dev)     # first step the eval_s3 good-hold breaks
+    c_fell = torch.full((N,), -1, dtype=torch.long, device=dev)
+    c_lin = torch.zeros(N, 6, device=dev); c_ang = torch.zeros(N, 6, device=dev); c_cnt = torch.zeros(N, 6, device=dev)
+    c_minz = torch.full((N,), 9.0, device=dev); c_maxtilt = torch.zeros(N, device=dev)
+    c_griperr = torch.zeros(N, device=dev); c_armerr = torch.zeros(N, device=dev)
+    C_TOTAL = 6 * args.carry_seg_steps
+
+    def c_dir_idx() -> torch.Tensor:
+        seg = (c_k // args.carry_seg_steps).clamp(max=5)
+        return c_order.gather(1, seg.view(-1, 1)).squeeze(1)
 
 
 def git_hash() -> str:
@@ -478,6 +518,45 @@ def finish_s2only(i: int) -> None:
         torch.save(dumps, os.path.join(args.out_dir, f"{args.name}_dump.pt"))
 
 
+def start_carry(ids: list[int]) -> None:
+    idt = torch.tensor(ids, dtype=torch.long, device=dev)
+    jp = env.robot.data.joint_pos
+    c_init6[idt] = torch.cat([jp[idt][:, ARM5], jp[idt][:, GRIP:GRIP + 1]], dim=-1)
+    for i in ids:
+        g = np.random.RandomState((slot_ep[i] * 1009 + slot_attempt[i] * 7 + 3) % (2 ** 31))
+        c_order[i] = torch.tensor(g.permutation(6), device=dev)
+    if args.carry_policy == "bcresip":
+        c_dp.reset_envs(idt, [S.dp_seed(slot_ep[i], slot_attempt[i], S.STREAM_S4_DP) for i in ids])
+    if args.carry_policy == "hold":
+        c_exp.reset(idt)
+    c_k[idt] = 0; c_done[idt] = False; c_drop[idt] = -1; c_loss[idt] = -1; c_fell[idt] = -1
+    c_lin[idt] = 0; c_ang[idt] = 0; c_cnt[idt] = 0; c_minz[idt] = 9.0; c_maxtilt[idt] = 0.0
+    c_griperr[idt] = 0.0; c_armerr[idt] = 0.0
+    phase[idt] = CARRY
+
+
+def finish_carry(i: int) -> None:
+    status = "drop" if c_drop[i] >= 0 else ("fell" if c_fell[i] >= 0 else "carry_ok")
+    cnt = c_cnt[i].clamp(min=1)
+    d_at = -1
+    if c_drop[i] >= 0:
+        d_at = int(c_order[i, min(int(c_drop[i]) // args.carry_seg_steps, 5)])
+    rec = {"seed": slot_ep[i], "mode": "s2carry", "status": status, "success": status == "carry_ok",
+           "carry_policy": args.carry_policy, "attempts": slot_attempt[i] + 1,
+           "s2_attempts": ep_attempts_log.get(slot_ep[i], []), "carry_steps": int(c_k[i]),
+           "drop_step": int(c_drop[i]), "drop_dir": DIR_NAMES[d_at] if d_at >= 0 else None,
+           "hold_loss_step": int(c_loss[i]), "fell_step": int(c_fell[i]),
+           "order": [DIR_NAMES[j] for j in c_order[i].tolist()],
+           "lin_err": {DIR_NAMES[j]: round(float(c_lin[i, j] / cnt[j]), 4) for j in range(6) if c_cnt[i, j] > 0},
+           "ang_err": {DIR_NAMES[j]: round(float(c_ang[i, j] / cnt[j]), 4) for j in range(6) if c_cnt[i, j] > 0},
+           "min_objz": round(float(c_minz[i]), 4), "max_obj_tilt": round(float(c_maxtilt[i]), 4),
+           "mean_arm_err": round(float(c_armerr[i] / max(int(c_k[i]), 1)), 4),
+           "mean_grip_err": round(float(c_griperr[i] / max(int(c_k[i]), 1)), 4),
+           "init6": [round(v, 4) for v in c_init6[i].tolist()], "env_reset": bool(auto_reset[i])}
+    write_episode(rec)
+    save_trace(i, slot_ep[i])
+
+
 def s4_status(i: int) -> str:
     if st["toppled"][i]:
         return "place_then_topple"
@@ -586,6 +665,27 @@ while (phase != IDLE).any():
             for i in act4.nonzero(as_tuple=False).flatten().tolist():
                 demo_buf[i].append((o4[i], a4c[i]))
 
+    if args.mode == "s2carry" and (phase == CARRY).any():
+        cm = phase == CARRY
+        di = c_dir_idx()
+        if args.carry_policy == "bcresip":
+            o39 = torch.cat([obs30, DIR_CMD[di], c_init6], dim=-1)
+            base = torch.nan_to_num(c_dp.act_normalized(o39, cm), nan=0.0)
+            nobs = torch.nan_to_num(c_dp.normalizer(o39, "obs", forward=True).clamp(-3, 3), nan=0.0)
+            _, _, _, _, ra = c_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
+            ac = c_dp.normalizer(base + ra.clamp(-1, 1) * c_scale, "action", forward=False).clamp(-1, 1)
+        elif args.carry_policy == "script":
+            ac = torch.zeros(N, 9, device=dev)
+            lim = env._arm_action_limits_override if env._arm_action_limits_override is not None \
+                else env.robot.data.soft_joint_pos_limits[:, list(env.arm_idx[:6])]
+            lo, hi = lim[..., 0], lim[..., 1]
+            fin = torch.isfinite(lo) & torch.isfinite(hi) & ((hi - lo) > 1e-6)
+            cen = torch.where(fin, 0.5 * (lo + hi), torch.zeros_like(lo)); hal = torch.where(fin, 0.5 * (hi - lo), torch.ones_like(lo))
+            ac[:, :6] = ((c_init6 - cen) / hal).clamp(-1, 1)
+            ac[:, 6:9] = DIR_ACT[di]
+        else:
+            ac = c_exp.act(cm, c_init6, DIR_ACT[di], c_k % args.carry_seg_steps)
+        action[cm] = ac[cm]
     if s2_mask.any():
         a2 = s2_action(obs30, s2_mask)
         action[s2_mask] = a2[s2_mask]
@@ -682,6 +782,33 @@ while (phase != IDLE).any():
         st["finish"][newd] = kk[newd]
         s4_k[s4_mask] += 1
 
+    # ---------- carry post-step ----------
+    if args.mode == "s2carry" and (phase == CARRY).any():
+        cm = phase == CARRY
+        di = c_dir_idx()
+        rd = env.robot.data
+        tv = DIR_ACT[di]
+        tvx, tvy, twz = tv[:, 0] * float(env.cfg.max_lin_vel), tv[:, 1] * float(env.cfg.max_lin_vel), tv[:, 2] * float(env.cfg.max_ang_vel)
+        lin_e = torch.sqrt((rd.root_lin_vel_b[:, 0] - tvx) ** 2 + (rd.root_lin_vel_b[:, 1] - tvy) ** 2)
+        ang_e = (rd.root_ang_vel_b[:, 2] - twz).abs()
+        oh = torch.nn.functional.one_hot(di, 6).float() * cm.float().unsqueeze(1)
+        c_lin += oh * lin_e.unsqueeze(1); c_ang += oh * ang_e.unsqueeze(1); c_cnt += oh
+        c_minz[cm] = torch.minimum(c_minz[cm], objz[cm])
+        tilt = torch.acos(upright_all().clamp(-1, 1))
+        c_maxtilt[cm] = torch.maximum(c_maxtilt[cm], tilt[cm])
+        c_armerr[cm] += torch.norm(rd.joint_pos[:, ARM5] - c_init6[:, :5], dim=-1)[cm]
+        c_griperr[cm] += (grip - c_init6[:, 5]).abs()[cm]
+        good_c = (grip < float(env.cfg.grasp_gripper_threshold)) & has_contact & (objz > 0.05)
+        nl = cm & ~good_c & (c_loss < 0) & (c_k > 0)
+        c_loss[nl] = c_k[nl]
+        rup = quat_apply(rd.root_quat_w, torch.tensor([[0.0, 0.0, 1.0]], device=dev).expand(N, -1))[:, 2]
+        nf = cm & (rup < 0.8) & (c_fell < 0)
+        c_fell[nf] = c_k[nf]
+        nd = cm & (objz < 0.03) & (c_k > 10) & (c_drop < 0)
+        c_drop[nd] = c_k[nd]
+        c_k[cm] += 1
+        c_done |= cm & ((c_drop >= 0) | (c_fell >= 0) | (c_k >= C_TOTAL))
+
     # ---------- per-step trace (paper §6 failure taxonomy, Phase 2 calibration) ----------
     if TRACE:
         rd = env.robot.data
@@ -696,10 +823,14 @@ while (phase != IDLE).any():
         up_w = quat_apply(env.object_rigid.data.root_quat_w, torch.tensor([[0.0, 0.0, 1.0]], device=dev).expand(N, -1))
         up_b = quat_apply_inverse(rd.root_quat_w, up_w)
         ee_b = quat_apply_inverse(rd.root_quat_w, ee - rd.root_pos_w)
+        cup_b = quat_apply_inverse(rd.root_quat_w, env.dest_object_pos_w - rd.root_pos_w)[:, :2]
+        obj_b = quat_apply_inverse(rd.root_quat_w, env.object_pos_w - rd.root_pos_w)[:, :2]
         q = rd.root_quat_w
         yaw = torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
         goodf = (grip < float(env.cfg.grasp_gripper_threshold)) & has_contact & (objz > 0.05)
         kcol = s2_t.float()
+        if args.mode == "s2carry":
+            kcol = torch.where(phase == CARRY, c_k.float(), kcol)
         if args.mode == "s2s4":
             kcol = torch.where(phase == S4, s4_k.float(), kcol)
             s4f = torch.stack([st["obs_a"].float(), st["obs_c"].float(), st["obs_d"].float(),
@@ -711,8 +842,8 @@ while (phase != IDLE).any():
                          rd.joint_pos[:, ARM5], rd.joint_pos_target[:, ARM5], cf[:, None], goodf.float()[:, None], objz[:, None],
                          upright_all()[:, None], env.object_pos_w[:, :2] - org[:, :2], eed[:, None], rd.root_pos_w[:, :2] - org[:, :2],
                          yaw[:, None], rd.root_lin_vel_b[:, :2], rd.root_ang_vel_b[:, 2:3], action,
-                         env.object_grasped.view(-1, 1).float(), s4f, up_b, ee_b], dim=1).float().cpu()
-        for i in ((phase == S2) | (phase == S2_WAIT) | (phase == S4)).nonzero(as_tuple=False).flatten().tolist():
+                         env.object_grasped.view(-1, 1).float(), s4f, up_b, ee_b, cup_b, obj_b], dim=1).float().cpu()
+        for i in ((phase == S2) | (phase == S2_WAIT) | (phase == S4) | (phase == CARRY)).nonzero(as_tuple=False).flatten().tolist():
             trace_rows[i].append(row[i])
 
     # ---------- transitions ----------
@@ -728,9 +859,9 @@ while (phase != IDLE).any():
             else:
                 ep_attempts_log[slot_ep[i]].append(s2_attempt_record(i))
                 if stt == "success":
-                    start_s4([i])
+                    start_carry([i]) if args.mode == "s2carry" else start_s4([i])
                 elif slot_attempt[i] + 1 >= args.max_attempts:
-                    write_episode({"seed": slot_ep[i], "mode": "s2s4", "status": "s2_exhausted", "success": False,
+                    write_episode({"seed": slot_ep[i], "mode": args.mode, "status": "s2_exhausted", "success": False,
                                    "placed_ok": False, "attempts": slot_attempt[i] + 1,
                                    "s2_attempts": ep_attempts_log[slot_ep[i]]})
                     save_trace(i, slot_ep[i])
@@ -738,6 +869,11 @@ while (phase != IDLE).any():
                 else:
                     slot_attempt[i] += 1
                     restart.append(i)
+        if args.mode == "s2carry":
+            endc = (phase == CARRY) & (c_done | auto_reset)
+            for i in endc.nonzero(as_tuple=False).flatten().tolist():
+                finish_carry(i)
+                finished.append(i)
         if args.mode == "s2s4":
             m4 = (phase == S4)
             end4 = m4 & (st["s4_done"] | (s4_k >= args.s4_max) | auto_reset)
@@ -807,7 +943,7 @@ while (phase != IDLE).any():
     if gstep % 200 == 0:
         el = time.time() - t0
         print(f"[runner] step={gstep} done={n_done}/{args.n} S2={int((phase == S2).sum())} "
-              f"S2w={int((phase == S2_WAIT).sum())} S4={int((phase == S4).sum())} "
+              f"S2w={int((phase == S2_WAIT).sum())} S4={int((phase == S4).sum())} C={int((phase == CARRY).sum())} "
               f"{gstep / max(el, 1e-6):.1f} steps/s ({gstep * N / max(el, 1e-6):.0f} env-steps/s)")
 
 el = time.time() - t0

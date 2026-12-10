@@ -1,11 +1,8 @@
 # thesis STATUS
 
 ## Decisions needed from the user
-- **GUI/rendering unavailable (2026-12-10 23:40).** Isaac Sim 5.0 segfaults in `librtx.scenedb.plugin.so` whenever RTX rendering starts. This happens with the GUI and also with offscreen headless+cameras, during app startup before any env is created. The cause is a known issue with the NVIDIA 595.x driver branch (this PC: 595.71.05, installed 2026-05-01); forums report a downgrade to 580/570 fixes it. Physics-only headless runs are unaffected. Options:
-  - (a) Downgrade the driver (sudo + reboot, done by the user).
-  - (b) Look only with the 6.0.1 stack in `~/.local/share/isaac-render-repair` (different PhysX version, so not a valid check).
-  - (c) Verify by headless numbers only.
-- **(§12) Phase 0 criteria not met.** S2 alone (nominal) needs ≥50% but got 17% [10.9, 25.5]. R0-ref S4 `place_rest` is 0/100 [0, 3.7], so the existing 11% doesn't reproduce. Details under "Phase 0 results" below. Waiting for the user's direction.
+- None open. (Resolved: GUI crash → 6.0.1 stack, decision 14. The §12 S2 17% item was the 100-env protocol; env=1 gives 52% on 6.0.1.)
+- **User directive 2026-12-11 (overrides the Phase 0/1 validation order):** stop validation, first improve S3 (carry) and S4 (place) success; S2 light tuning only. Thorough over fast. See decision 16.
 
 ## Decision log (paper.md §3)
 1. Robot contact prim path. The local `~/lekiwi/lekiwi_robot.usd` has default prim `/LeKiwi` with its bodies directly underneath. So every run uses `--gripper_contact_prim_path "/World/envs/env_.*/Robot/Moving_Jaw_08d_v1"`. The server default, `.../Robot/LeKiwi/...`, crashes the contact sensor here. Whether this USD is physically identical to the one used for server training can't be checked; R0 vs. the existing 11% and the S2 64% will indirectly test it.
@@ -39,6 +36,13 @@
     - So the v25 S4 figure of 11% (memory skill3_resip: deterministic, 64 eps, S3-conditional) came from the batched path. Running `eval_s3 --num_envs 1` would use latches that differ from training.
     - Runner S4 = batched train-mirror latches (line-for-line match) + immediate hand-off per env (no round-wait). Running it with num_envs=1 satisfies both the user's env=1 rule and training fidelity.
 11. Training-comparison fields added to the S2 record: `max_hold_run` (longest consecutive eval_s3 good_hold) and `max_grasp_run` (longest consecutive `env.object_grasped & objZ>0.05`).
+
+15. **Episode order-dependence fixed with a per-attempt `env.sim.reset()` (2026-12-11, num_envs=1 only).** PhysX internal state carried over between episodes in one process: the same seed succeeded as the 1st episode and toppled as the 4th (first divergence = object pose at step 4). Contact purge and `enable_enhanced_determinism` did not help. `sim.reset()` before `_reset_idx` (~0.35 s) makes episodes bitwise identical regardless of order (407/407 and 728/728 steps). GPU load does not change results; only order did. Throughput: ~36 steps/s single process, parallel processes share it (no gain). CPU PhysX (`--sim_device cpu`) is broken here (objZ stuck at 0.02, topple at step 22) → rejected.
+16. **Skill improvement plan (user directive 2026-12-11).** Evidence and plan:
+    - S4 data: `combined_skill3_55d_final.hdf5` has 710 eps but only 18 true full teleop episodes (duplicated/boosted). Start grip 0.46 vs the real S2 hand-off ~0.27; base commands saturated at ±1; demo retract flag (obs 54) turns on at release while the runtime latch turns it on only after rest+close.
+    - Plan: scripted privileged place expert from the real S2 hand-off (`thesis/src/place_expert.py`, waypoints = medians of the 18 teleop demos, `thesis/skills/place_waypoints.json`) → record runtime-latch-consistent 55D demos → retrain the 55D BC (no augmentation, memory rule) → env=1 eval → optionally ResiP on 6.0.1.
+    - Expert findings: env wz command sign is opposite to the measured yaw rate (corr −0.5..−0.9); bottle tilt in the arm plane during lowering ≈ 0.53·arm1 + 0.21·arm2 + 0.59·arm3 (R² 0.70) → arm3 tilt feedback; the runtime release latch needs "held & objZ<0.058 for 5 steps", so the expert sets down and holds 25 steps before opening.
+    - S3 carry: deployed BC v4 learned from `collect_carry.py` demos whose gripper target = measured position at hand-off (looser than the S2 target, no squeeze) and velocity steps (0 → 0.35 m/s). The carry ResiP training loop (`main_carry`) overrides the arm and has base scale 0, so the residual had no effect on the env during training. New runner mode `s2carry` (6 direction segments × 300 steps, seeded order) + `thesis/src/carry_expert.py` (S2 joint targets held, rate-limited base).
 
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.

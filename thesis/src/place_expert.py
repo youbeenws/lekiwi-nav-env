@@ -157,13 +157,15 @@ class PlaceExpert:
         out[s1, :6] = self._q_to_act(q1 + dq, self.g_hand)[s1]
         go2 = s1 & (k >= self.T["lower"])
 
-        # stage 2: release — hold the place pose, ramp the gripper open, wait for no contact
+        # stage 2: release — set down and hold (T_SET steps, so the runtime release latch "held + objZ<0.058 for 5
+        # steps" fires before opening, as in the teleop demos), then ramp the gripper open, wait for no contact
         s2 = st == 2
         q_place = self.lower[-1].expand(N, -1)
-        g2 = self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth(k.float() / 40.0)
+        T_SET = 25
+        g2 = self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth((k.float() - T_SET) / 40.0)
         out[s2, :6] = self._q_to_act(q_place + dq, g2)[s2]
         self.no_contact[:] = torch.where(s2 & ~has_contact, self.no_contact + 1, torch.zeros_like(self.no_contact))
-        go3 = s2 & (((k >= 50) & (self.no_contact >= 10)) | (k >= self.T["release"]))
+        go3 = s2 & (((k >= 50 + T_SET) & (self.no_contact >= 10)) | (k >= self.T["release"] + T_SET))
 
         # stage 3: retract along the demo waypoints, gripper open
         s3 = st == 3
