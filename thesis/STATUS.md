@@ -47,10 +47,18 @@
 - Seeded runner `thesis/src/runner.py` (s2only/s2s4 × rounds/async) and `seeds.py` / `summarize.py` done. Same seeds give identical results (`r4_g030_d1` vs `r4b_g030_d1`: 100/100 identical status and steps).
 - Throughput (RTX 3090, 100 envs, S2 only): about 25–31 steps/s = 2.5–3.1k env-steps/s. 100 S2 episodes take about 30 s.
 
-## Stack A/B (2026-12-10 23:56~, in progress)
+## Stack A/B (2026-12-10 23:56 – 12-11 00:30, done → 6.0.1)
 - Background: on 5.0 + driver 595 no rendering is possible at all, and VLM judge camera images + GUI checks are required → must pick either driver downgrade or Isaac Sim 6.0.1 (`~/.local/share/isaac-render-repair`: pip isaacsim 6.0.1 venv, py3.12, PhysX 110.1.13, torch 2.11, numpy 2.3, diffusers 0.39; Isaac Lab = 2.2.0 source + import-path shims in 14 files). The user confirmed the GUI works on 6.0.1.
 - Measurement: S2 alone, env=1, limits x2, calibration seeds 100000–100099, grip 0.30, delay 1, same robot USD (`~/lekiwi/lekiwi_robot.usd`). A = 5.0 headless (`s2_e1_g030_d1_x2`), B = 6.0.1 (`s2_e1_g030_d1_x2_i601`, `thesis/scripts/run_isaac601.sh`). Run sequentially (`thesis/scripts/run_stack_ab.sh`).
 - Decision rule: if B ≈ A or better → switch all thesis experiments to 6.0.1; if B is clearly worse → recommend driver downgrade.
+- **B (6.0.1, env=1, x2) result: S2 52/100 = 52% [42.3, 61.5]** (success 52, topple 44, nolift 4).
+  - Paired with A: discordant 25 (6.0.1 only) vs 17 (5.0 only), McNemar p=0.28, so no significant difference. Only 27 seeds succeed on both stacks: individual trajectories diverge a lot because of the physics version.
+  - Funnel: hold ≥15/50/200 = 66/60/52 (A: 63/55/44). Topples before grasp 20 (A: 22). One success after 900 steps (t=1597).
+  - **Repeatability:** a re-run of 10 seeds matches the A/B record on all 5 fields, 10/10. 6.0.1 is also deterministic, so a paired design (same seed, identical up to the intervention) is possible.
+- **Decision 14 (2026-12-11): switch all thesis experiments to Isaac Sim 6.0.1** (pre-registered rule: B ≈ A or better).
+  - Reasons: rendering works (needed for the VLM judge and GUI checks); S2 is not significantly different from 5.0 (point estimate +8%p); it is deterministic; no sudo or driver change.
+  - Cost: PhysX differs from training (107.3→110.1), so absolute numbers are not directly comparable with the 5.0 / server figures. All comparisons inside the thesis use the same stack, so internal validity holds. State this in the paper's limitations.
+  - **Phase 0 S2 criterion (≥50%): 52%, met** at the point estimate (95% CI lower bound 42%, so marginal).
 - **A (5.0, env=1, x2) result: S2 44/100 = 44% [34.7, 53.8]** (success 44, topple 55, nolift 1).
   - Same seeds at 100 env (R4 g030 d1): 17%. Discordant pairs 33 (env1 only) vs 6 (100env only), exact McNemar p=1.4e-5. **The env-count effect is statistically confirmed.**
   - All successes happened within 900 steps (max 891, median 410), so the 2x limit did not contribute.
