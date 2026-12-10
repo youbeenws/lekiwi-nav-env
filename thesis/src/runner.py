@@ -539,6 +539,8 @@ def start_carry(ids: list[int]) -> None:
     c_k[idt] = 0; c_done[idt] = False; c_drop[idt] = -1; c_loss[idt] = -1; c_fell[idt] = -1
     c_lin[idt] = 0; c_ang[idt] = 0; c_cnt[idt] = 0; c_minz[idt] = 9.0; c_maxtilt[idt] = 0.0
     c_griperr[idt] = 0.0; c_armerr[idt] = 0.0
+    for i in ids:
+        demo_buf[i] = []
     phase[idt] = CARRY
 
 
@@ -561,6 +563,15 @@ def finish_carry(i: int) -> None:
            "mean_grip_err": round(float(c_griperr[i] / max(int(c_k[i]), 1)), 4),
            "init6": [round(v, 4) for v in c_init6[i].tolist()], "env_reset": bool(auto_reset[i])}
     write_episode(rec)
+    if args.record_demos and status == "carry_ok" and demo_buf[i]:
+        import h5py
+        with h5py.File(args.record_demos, "a") as hf:
+            g = hf.create_group(f"episode_{slot_ep[i]}_{slot_attempt[i]}")
+            g.create_dataset("obs", data=torch.stack([o for o, _ in demo_buf[i]]).numpy())
+            g.create_dataset("actions", data=torch.stack([a for _, a in demo_buf[i]]).numpy())
+            g.attrs["seed"] = slot_ep[i]
+            g.attrs["order"] = ",".join(DIR_NAMES[j] for j in c_order[i].tolist())
+    demo_buf[i] = []
     save_trace(i, slot_ep[i])
 
 
@@ -693,6 +704,11 @@ while (phase != IDLE).any():
         else:
             ac = c_exp.act(cm, c_init6, DIR_ACT[di], c_k % args.carry_seg_steps)
         action[cm] = ac[cm]
+        if args.record_demos:   # carry BC obs (39D = 30D + dir_cmd + init_arm_pose6, as eval_vlm_rl/collect_carry)
+            o39r = torch.cat([obs30, DIR_CMD[di], c_init6], dim=-1).detach().cpu()
+            acr = ac.detach().cpu()
+            for i in cm.nonzero(as_tuple=False).flatten().tolist():
+                demo_buf[i].append((o39r[i], acr[i]))
     if s2_mask.any():
         a2 = s2_action(obs30, s2_mask)
         action[s2_mask] = a2[s2_mask]
