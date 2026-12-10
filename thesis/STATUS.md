@@ -51,7 +51,12 @@
 - Background: on 5.0 + driver 595 no rendering is possible at all, and VLM judge camera images + GUI checks are required → must pick either driver downgrade or Isaac Sim 6.0.1 (`~/.local/share/isaac-render-repair`: pip isaacsim 6.0.1 venv, py3.12, PhysX 110.1.13, torch 2.11, numpy 2.3, diffusers 0.39; Isaac Lab = 2.2.0 source + import-path shims in 14 files). The user confirmed the GUI works on 6.0.1.
 - Measurement: S2 alone, env=1, limits x2, calibration seeds 100000–100099, grip 0.30, delay 1, same robot USD (`~/lekiwi/lekiwi_robot.usd`). A = 5.0 headless (`s2_e1_g030_d1_x2`), B = 6.0.1 (`s2_e1_g030_d1_x2_i601`, `thesis/scripts/run_isaac601.sh`). Run sequentially (`thesis/scripts/run_stack_ab.sh`).
 - Decision rule: if B ≈ A or better → switch all thesis experiments to 6.0.1; if B is clearly worse → recommend driver downgrade.
-- **env count effect confirmed (preliminary):** same 8 seeds, 100 env 3/8 vs env=1 6/8 (all 6 env=1 successes are within 900 steps, so not a limit effect). Matches the user's observation → the earlier 100-env numbers (17% etc.) likely understate.
+- **A (5.0, env=1, x2) result: S2 44/100 = 44% [34.7, 53.8]** (success 44, topple 55, nolift 1).
+  - Same seeds at 100 env (R4 g030 d1): 17%. Discordant pairs 33 (env1 only) vs 6 (100env only), exact McNemar p=1.4e-5. **The env-count effect is statistically confirmed.**
+  - All successes happened within 900 steps (max 891, median 410), so the 2x limit did not contribute.
+  - Funnel, env1 vs 100env: hold-run ≥15 63% vs 33%; ≥50 55% vs 22%; ≥200 44% vs 17%. Topples: 22 of 55 happen before any grasp.
+  - The training SR definition (held ≥15) at env1 is ≈ 63–66%, which matches the ckpt name "64%". So the 64% is probably a held≥15 measurement with few envs (inference).
+- (prelim, 8 eps) **env count effect:** same 8 seeds, 100 env 3/8 vs env=1 6/8 (all 6 env=1 successes are within 900 steps, so not a limit effect). Matches the user's observation → the earlier 100-env numbers (17% etc.) likely understate.
 
 ## Phase 0 results (2026-12-10)
 | run | condition | result (Wilson 95%) |
