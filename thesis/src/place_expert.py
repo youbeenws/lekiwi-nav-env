@@ -194,18 +194,19 @@ class PlaceExpert:
         self.no_contact[:] = torch.where(s2 & ~has_contact, self.no_contact + 1, torch.zeros_like(self.no_contact))
         go3 = s2 & (self.open_k >= 0) & (((ko >= 50) & (self.no_contact >= 10)) | (ko >= self.T["release"]))
 
-        # stage 3: retract. First lift straight off the bottle (arm1 back, wrist kept: with a large tilt correction the
-        # direct path rotated the open jaw through the bottle and toppled it, demo seed 402004), then follow the demo
-        # retract waypoints.
+        # stage 3: retract. First back up along the last two lowering segments with the same wrist/arm1 corrections
+        # (that path brought the held bottle straight down, so the open jaws slide up along the bottle axis), then follow
+        # the demo retract waypoints. A direct path rotated the open jaw through the bottle (topples at demo seeds 402004,
+        # 402033; a 0.35 rad arm1 lift-off cleared only 2.3 cm).
         s3 = st == 3
-        T_LIFT = 60
-        lift = torch.zeros(N, 5, device=dev)
-        lift[:, 1] = -0.35 * _smooth(k.float() / T_LIFT)
-        q_off = q_place + dq + lift
-        q3 = torch.where((k < T_LIFT).unsqueeze(-1), q_off,
-                         self._path(q_off, self.retract, (k - T_LIFT).float() / self.T["retract"]))
+        T_UP = 120
+        up_wps = self.lower[[6, 5, 4]]
+        q_up = self._path(q_place, up_wps, k.float() / T_UP) + dq
+        q_top = self.lower[4].expand(N, -1) + dq
+        q3 = torch.where((k < T_UP).unsqueeze(-1), q_up,
+                         self._path(q_top, self.retract[1:], (k - T_UP).float() / self.T["retract"]))
         out[s3, :6] = self._q_to_act(q3, torch.full((N,), GRIP_OPEN, device=dev))[s3]
-        go4 = s3 & (k >= self.T["retract"] + T_LIFT)
+        go4 = s3 & (k >= self.T["retract"] + T_UP)
 
         # stage 4/5: rest pose, close the gripper
         s4 = st >= 4
