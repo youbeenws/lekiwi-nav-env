@@ -1,7 +1,7 @@
 # thesis STATUS
 
 ## Decisions needed from the user
-- None yet.
+- **(§12) Phase 0 criteria not met.** S2 alone (nominal) needs ≥50% but got 17% [10.9, 25.5]. R0-ref S4 `place_rest` is 0/100 [0, 3.7], so the existing 11% doesn't reproduce. Details under "Phase 0 results" below. Waiting for the user's direction.
 
 ## Decision log (paper.md §3)
 1. Robot contact prim path. The local `~/lekiwi/lekiwi_robot.usd` has default prim `/LeKiwi` with its bodies directly underneath. So every run uses `--gripper_contact_prim_path "/World/envs/env_.*/Robot/Moving_Jaw_08d_v1"`. The server default, `.../Robot/LeKiwi/...`, crashes the contact sensor here. Whether this USD is physically identical to the one used for server training can't be checked; R0 vs. the existing 11% and the S2 64% will indirectly test it.
@@ -17,12 +17,39 @@
 6. Cup during S2. The env spawns the reset-time cup relative to `env_origins`, but robot and object are placed in the local frame without the origin offset. So in more than 98% of training/eval episodes the cup is far from the robot during S2. In the seeded runner the cup is parked far away during S2 (it no longer depends on the env slot, which keeps episodes paired).
 7. Seeds. Calibration = 100000+i, dev = 200000+i, test = 300000+i. Initial conditions and DP noise are drawn from `(episode seed, attempt, skill)`.
 8. Env auto-reset (fell/oob) is detected and the episode marked invalid (`eval_s3` doesn't detect it).
+9. Rows of envs that have finished S4 in rounds mode get action 0 (`eval_s3`: `action[done]=0`). Auto-resets during S4 are recorded as `env_reset`.
+10. Isaac Sim `app.close()` hangs, so the runner calls `os._exit(0)` after flushing its results (results are written per episode, so nothing is lost).
+11. Training-comparison fields added to the S2 record: `max_hold_run` (longest consecutive eval_s3 good_hold) and `max_grasp_run` (longest consecutive `env.object_grasped & objZ>0.05`).
 
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
 - `thesis/src/per_env_dp.py` + `thesis/scripts/test_per_env_dp.py` done: test ALL PASS on S2 30D / S4 55D (equivalent to the original agent; independent of batch composition; per-env reset; inactive envs don't advance). TF32 is off (strict_fp32) so results don't depend on batch composition; R0-ref (eval_s3) runs with TF32 on, so expect ~1e-4 action-level differences.
-- Not started: seeded runner (`thesis/src/runner.py`, rounds/async modes), R0/R1/R2/R4/R5, throughput measurement.
+- Seeded runner `thesis/src/runner.py` (s2only/s2s4 × rounds/async) and `seeds.py` / `summarize.py` done. Same seeds give identical results (`r4_g030_d1` vs `r4b_g030_d1`: 100/100 identical status and steps).
+- Throughput (RTX 3090, 100 envs, S2 only): about 25–31 steps/s = 2.5–3.1k env-steps/s. 100 S2 episodes take about 30 s.
+
+## Phase 0 results (2026-12-10)
+| run | condition | result (Wilson 95%) |
+|---|---|---|
+| R0-ref | unmodified eval_s3, resip_final, 100 ep | place_rest **0/100 [0, 3.7]**; placed_ok 3/100; drop 78 (57 of them in Phase A within 11 steps of hand-off), timeout 19; mean attempts 7.7 |
+| R4 g0.30 d1 (nominal) | S2 alone, held-200 | **17% [10.9, 25.5]** (topple 81, nolift 2) |
+| R4 g0.30 d0 | | 14% [8.5, 22.1] |
+| R4 g0.25 d1 | | 16% [10.1, 24.4] |
+| R4 g0.25 d0 | | 19% [12.5, 27.8] |
+
+- Gripper scale and delay make no difference to S2 (14–19%, CIs overlap).
+- S2 funnel (R4 nominal): any good_hold 42% → consecutive hold ≥15 steps 33% → ≥50 steps 22% → ≥200 steps 17%. Most failures are topples (median step ~240); 57 of 81 topples happened before any grasp (the bottle tips over on approach).
+- R0-ref trace: of 92 lifted attempts, 37 already had objZ < 0.04 (dropped) before S4 started → `eval_s3`'s round-synchronous wait (S2 policy keeps running until step 800) is the main source of drops at S4 entry.
+- The training-reported "64%" = deterministic EVAL with 512 envs, a single 700-step attempt each (topple doesn't terminate; S2 env sets grasp_success_height=1.0), counting envs that held for 15 consecutive steps (held = verified grasp & dual contact & ee<0.10 & objZ>0.05). Max over EVAL iterations. Our comparable number (≥15-step hold, single attempt) = 33%.
+- **Training-code check:** ran unmodified `train_resip.py` locally (resume resip64% actor, 512 envs, 700 steps, first iteration = deterministic EVAL; log `thesis/logs/trainres_evalcheck_20261210_231344.log`) → **SR=31.84%** (G=188, n15+=163). Matches our runner's comparable number (33%) → the runner reproduces the training code, and this checkpoint scores ~32% locally on training's own metric. No log survives showing how "64%" was measured (repo, backup and memory searched). The only server-measured value in this lineage is v6.4b best SR=28.91% (consistent with ~32% here). → "64%" is probably not the deterministic EVAL SR (ckpt iter=100 isn't an EVAL iteration either).
+
+## Environment check (2026-12-10, at the user's request)
+- Only Isaac env = `env_isaaclab` (`~/IsaacLab/.conda_env` agrees). pip freeze matches `export/env_isaaclab.lock.txt` (2026-06-18) exactly (380 packages, 0 differences).
+- Runtime (measured in a headless app): binary Isaac Sim `~/isaacsim` 5.0.0, Kit 107.3.1, omni.physx 107.3.18, torch 2.7.0+cu128, numpy 1.26.0, scipy 1.15.3, warp 1.7.1, Isaac Lab 0.44.9 (2.2.0). Matches the server lock (`secondserver/env_rl_train.lock.txt`: isaacsim 5.0.0.0, torch 2.7.0+cu128, numpy 1.26.0, scipy 1.15.3).
+- Traces of other work: 3/9 numpy 2.4.3 / h5py installed into `~/isaacsim/kit/python` (filtered out of PYTHONPATH by `setup_conda_env.sh` → runtime numpy is 1.26.0, no conflict); IsaacLab `apps/*.kit` registry 106→107; ROS humble (py3.10) paths in sys.path (nothing core imported from them). Since 2026-06-18, Isaac Sim, the IsaacLab source and the robot/object assets are all unchanged.
+- Robot USD: the training contact path is `/Robot/LeKiwi/...` (ckpt args, Feb local teleop, every code default). The current `~/lekiwi/lekiwi_robot.usd` has defaultPrim LeKiwi, so the hierarchy differs (`~/Downloads/lekiwi_robot.usd` has been lost). `~/Downloads/lekiwi2.usd` has `/World/LeKiwi` but no defaultPrim → Isaac Lab spawn fails (run `r4usd_dl2` crashed). Composed physics of the two files: identical apart from 3 items (wrist-roll axis token blank vs X, 1–3 mm in localPos1 of axle_0/1).
+- Object USD: local `model_clean.usd` = 32 convex colliders + GraspFrictionMaterial (1.5/1.0). `model_clean_server_307.usd` has no colliders at all (run `r4obj307`: the bottle falls through the floor at objZ −1.46) → can't be the training file.
+- Conclusion: there's no evidence of a version conflict or a missing dedicated env.
 
 ## Known differences (training vs eval)
 - action delay: train 1 / eval_s3 0

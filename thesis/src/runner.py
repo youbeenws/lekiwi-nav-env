@@ -254,6 +254,10 @@ slot_attempt = [0] * N
 s2_t = torch.zeros(N, dtype=torch.long, device=dev)
 s2_cnt = torch.zeros(N, dtype=torch.long, device=dev)
 s2_first_hold = torch.full((N,), -1, dtype=torch.long, device=dev)
+# longest consecutive hold runs (for comparing with the training SR = held >=15 consecutive steps)
+s2_maxrun = torch.zeros(N, dtype=torch.long, device=dev)    # eval_s3 good_hold run
+s2_grun = torch.zeros(N, dtype=torch.long, device=dev)      # env.object_grasped & objZ>0.05 run
+s2_maxgrun = torch.zeros(N, dtype=torch.long, device=dev)
 s2_minz = torch.full((N,), 9.0, device=dev)
 s2_maxz = torch.zeros(N, device=dev)
 s2_status: list[str | None] = [None] * N
@@ -345,6 +349,7 @@ def start_s2(ids: list[int]) -> None:
     s2_dp.reset_envs(idt, dps)
     phase[idt] = S2
     s2_t[idt] = 0; s2_cnt[idt] = 0; s2_first_hold[idt] = -1
+    s2_maxrun[idt] = 0; s2_grun[idt] = 0; s2_maxgrun[idt] = 0
     s2_minz[idt] = 9.0; s2_maxz[idt] = 0.0
     for i in ids:
         s2_status[i] = None
@@ -380,7 +385,8 @@ def assign_new(ids: list[int]) -> list[int]:
 def s2_attempt_record(i: int) -> dict:
     return {"attempt": slot_attempt[i], "s2_status": s2_status[i], "s2_steps": int(s2_t[i]),
             "first_hold": int(s2_first_hold[i]), "success_t": s2_success_t[i],
-            "min_objz": round(float(s2_minz[i]), 4), "max_objz": round(float(s2_maxz[i]), 4)}
+            "min_objz": round(float(s2_minz[i]), 4), "max_objz": round(float(s2_maxz[i]), 4),
+            "max_hold_run": int(s2_maxrun[i]), "max_grasp_run": int(s2_maxgrun[i])}
 
 
 def finish_s2only(i: int) -> None:
@@ -519,6 +525,10 @@ while (phase != IDLE).any():
         s2_maxz[m2] = torch.maximum(s2_maxz[m2], objz[m2])
         good = m2 & (grip < float(env.cfg.grasp_gripper_threshold)) & has_contact & (objz > 0.05)
         s2_cnt[:] = torch.where(good, s2_cnt + 1, torch.where(m2, torch.zeros_like(s2_cnt), s2_cnt))
+        s2_maxrun[:] = torch.maximum(s2_maxrun, s2_cnt)
+        gg = m2 & env.object_grasped.view(-1).bool() & (objz > 0.05)
+        s2_grun[:] = torch.where(gg, s2_grun + 1, torch.where(m2, torch.zeros_like(s2_grun), s2_grun))
+        s2_maxgrun[:] = torch.maximum(s2_maxgrun, s2_grun)
         newhold = good & (s2_first_hold < 0)
         s2_first_hold[newhold] = s2_t[newhold]
         lifted = m2 & (s2_cnt >= args.s2_lift_hold)
