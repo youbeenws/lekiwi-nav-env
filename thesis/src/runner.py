@@ -209,7 +209,7 @@ if args.mode == "s2carry":
                            dtype=torch.float32, device=dev)
     if args.carry_policy == "bcresip":
         c_dp, c_cfg = load_dp(args.carry_bc, dev, N, args.inference_steps)
-        c_res = load_resip(args.carry_resip, c_cfg["obs_dim"], c_cfg["act_dim"], dev)
+        c_res = None if args.carry_resip.lower() in ("", "none") else load_resip(args.carry_resip, c_cfg["obs_dim"], c_cfg["act_dim"], dev)
         c_scale = torch.zeros(9, device=dev); c_scale[0:6] = 0.05   # eval_vlm_rl/eval_carry: arm+grip 0.05, base 0
     if args.carry_policy == "hold":
         from carry_expert import CarryExpert  # noqa: E402
@@ -690,8 +690,11 @@ while (phase != IDLE).any():
             o39 = torch.cat([obs30, DIR_CMD[di], c_init6], dim=-1)
             base = torch.nan_to_num(c_dp.act_normalized(o39, cm), nan=0.0)
             nobs = torch.nan_to_num(c_dp.normalizer(o39, "obs", forward=True).clamp(-3, 3), nan=0.0)
-            _, _, _, _, ra = c_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
-            ac = c_dp.normalizer(base + ra.clamp(-1, 1) * c_scale, "action", forward=False).clamp(-1, 1)
+            if c_res is None:
+                ac = c_dp.normalizer(base, "action", forward=False).clamp(-1, 1)
+            else:
+                _, _, _, _, ra = c_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
+                ac = c_dp.normalizer(base + ra.clamp(-1, 1) * c_scale, "action", forward=False).clamp(-1, 1)
         elif args.carry_policy == "script":
             ac = torch.zeros(N, 9, device=dev)
             lim = env._arm_action_limits_override if env._arm_action_limits_override is not None \
