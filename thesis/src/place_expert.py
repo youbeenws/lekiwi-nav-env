@@ -160,6 +160,17 @@ class PlaceExpert:
         out[s0, 6:9] = self.base_cmd[s0]
         go1 = s0 & ((self.settle >= 10) | (k >= self.T["approach"]))
 
+        # stages 1-2 (until the gripper opens): weak station-keeping on the cup target. With zero base command the base
+        # drifted (yaw 0.02-0.04 rad/s) during lowering and the bottle landed 0.189 m from the cup (> place radius 0.18,
+        # demo seed 402011).
+        keep = ((st == 1) | ((st == 2) & (self.open_k < 0))) & active
+        want_k = torch.stack([(0.5 * self.kp * ex).clamp(-0.03, 0.03) / mv,
+                              (0.5 * self.kp * ey).clamp(-0.03, 0.03) / mv,
+                              (0.5 * self.kw * eb).clamp(-0.10, 0.10) / mw], dim=-1)
+        self.base_cmd[keep] = self.base_cmd[keep] + (want_k[keep] - self.base_cmd[keep]).clamp(-acc, acc)
+        self.base_cmd[(st >= 2) & ~keep] = 0.0
+        out[keep, 6:9] = self.base_cmd[keep]
+
         # stage 1: lower along the demo waypoints, gripper held
         s1 = st == 1
         q1 = self._path(self.q_hand, self.lower, k.float() / self.T["lower"])
