@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 
+import numpy as np
 import torch
 from isaaclab.utils.math import quat_apply, quat_apply_inverse
 
@@ -33,7 +34,7 @@ class PlaceExpert:
                  t_retract: int = 310, t_close: int = 90, approach_max: int = 700,
                  v_max: float = 0.08, w_max: float = 0.3, kp: float = 1.0, kw: float = 1.2,
                  acc_v: float = 0.003, acc_w: float = 0.015, squeeze: float = 0.0, tilt_gain: float = 0.1,
-                 tilt_slope: float = 0.59):
+                 tilt_slope: float = 0.59, target_jitter=None):
         self.env, self.N, self.dev = env, num_envs, device
         wp = json.load(open(wp_path))
         self.lower = torch.tensor(wp["lower"], device=device)        # (7, 5); row 0 replaced by the hand-off pose
@@ -42,6 +43,11 @@ class PlaceExpert:
         tb = wp["dest_b_at_release"]
         self.target = torch.tensor([tb[0], tb[1]], device=device)    # cup position in the body frame at release
         self.bearing_t = math.atan2(tb[0], tb[1])
+        # per-episode approach target (= nominal + seeded jitter when target_jitter is set) and the hold pose for
+        # station-keeping during lowering (= cup body position when lowering starts)
+        self.target_jitter = target_jitter
+        self.tgt = self.target.expand(num_envs, -1).clone()
+        self.hold = self.target.expand(num_envs, -1).clone()
         self.T = dict(lower=t_lower, release=t_release, retract=t_retract, close=t_close, approach=approach_max)
         self.v_max, self.w_max, self.kp, self.kw, self.acc_v, self.acc_w = v_max, w_max, kp, kw, acc_v, acc_w
         self.stage = torch.zeros(num_envs, dtype=torch.long, device=device)
@@ -95,8 +101,17 @@ class PlaceExpert:
         return a + (b - a) * u
 
     # ---- API ----
-    def reset(self, ids: torch.Tensor) -> None:
-        """Call at S4 start: hold the current joint targets (continuity with the S2 policy's last command)."""
+    def reset(self, ids: torch.Tensor, seeds=None) -> None:
+        """Call at S4 start: hold the current joint targets (continuity with the S2 policy's last command).
+        seeds (one int per id) draw the approach-target jitter when target_jitter = (x_lo, x_hi, y_lo, y_hi) is set."""
+        self.tgt[ids] = self.target
+        if self.target_jitter is not None and seeds is not None:
+            x0, x1, y0, y1 = self.target_jitter
+            for j, sd in zip(ids.tolist(), seeds):
+                r = np.random.RandomState(int(sd) % (2 ** 32))
+                self.tgt[j, 0] = self.target[0] + float(r.uniform(x0, x1))
+                self.tgt[j, 1] = self.target[1] + float(r.uniform(y0, y1))
+        self.hold[ids] = self.tgt[ids]
         tgt = self.env.robot.data.joint_pos_target
         idx = list(self.env.arm_idx[:6])
         self.q_hand[ids] = tgt[ids][:, idx[:5]]
@@ -133,8 +148,8 @@ class PlaceExpert:
 
         # stage 0: approach — put the cup at the demo body-frame target, arm/grip held at hand-off targets
         rel = self.cup_body()[:, :2]
-        ex, ey = rel[:, 0] - self.target[0], rel[:, 1] - self.target[1]
-        eb = torch.atan2(rel[:, 0], rel[:, 1]) - self.bearing_t
+        ex, ey = rel[:, 0] - self.tgt[:, 0], rel[:, 1] - self.tgt[:, 1]
+        eb = torch.atan2(rel[:, 0], rel[:, 1]) - torch.atan2(self.tgt[:, 0], self.tgt[:, 1])
         mv = self.env.cfg.max_lin_vel
         mw = self.env.cfg.max_ang_vel
         want = torch.stack([(self.kp * ex).clamp(-self.v_max, self.v_max) / mv,
@@ -160,13 +175,16 @@ class PlaceExpert:
         out[s0, 6:9] = self.base_cmd[s0]
         go1 = s0 & ((self.settle >= 10) | (k >= self.T["approach"]))
 
-        # stages 1-2 (until the gripper opens): weak station-keeping on the cup target. With zero base command the base
+        self.hold[go1] = rel[go1]
+        # stages 1-2 (until the gripper opens): weak station-keeping on the cup position where lowering started. With zero base command the base
         # drifted (yaw 0.02-0.04 rad/s) during lowering and the bottle landed 0.189 m from the cup (> place radius 0.18,
         # demo seed 402011).
         keep = ((st == 1) | ((st == 2) & (self.open_k < 0))) & active
-        want_k = torch.stack([(0.5 * self.kp * ex).clamp(-0.03, 0.03) / mv,
-                              (0.5 * self.kp * ey).clamp(-0.03, 0.03) / mv,
-                              (0.5 * self.kw * eb).clamp(-0.10, 0.10) / mw], dim=-1)
+        hx, hy = rel[:, 0] - self.hold[:, 0], rel[:, 1] - self.hold[:, 1]
+        hb = torch.atan2(rel[:, 0], rel[:, 1]) - torch.atan2(self.hold[:, 0], self.hold[:, 1])
+        want_k = torch.stack([(0.5 * self.kp * hx).clamp(-0.03, 0.03) / mv,
+                              (0.5 * self.kp * hy).clamp(-0.03, 0.03) / mv,
+                              (0.5 * self.kw * hb).clamp(-0.10, 0.10) / mw], dim=-1)
         self.base_cmd[keep] = self.base_cmd[keep] + (want_k[keep] - self.base_cmd[keep]).clamp(-acc, acc)
         self.base_cmd[(st >= 2) & ~keep] = 0.0
         out[keep, 6:9] = self.base_cmd[keep]

@@ -80,6 +80,8 @@ p.add_argument("--s4_policy", choices=["bcresip", "expert"], default="bcresip",
 p.add_argument("--expert_wp", default=os.path.join(REPO, "thesis", "skills", "place_waypoints.json"))
 p.add_argument("--expert_squeeze", type=float, default=0.0)
 p.add_argument("--expert_tilt_gain", type=float, default=0.1)
+p.add_argument("--expert_target_jitter", type=float, nargs=4, default=None,
+               help="x_lo x_hi y_lo y_hi (m): seeded per-episode offset of the expert's approach target (v3 demos)")
 p.add_argument("--s4_stop_on_rest", type=int, default=0,
                help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
@@ -197,7 +199,8 @@ if args.mode == "s2s4":
     rest_pose_t = torch.tensor(REST_POSE, device=dev)
     if args.s4_policy == "expert":
         from place_expert import PlaceExpert  # noqa: E402
-        expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain)
+        expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain,
+                             target_jitter=args.expert_target_jitter)
 demo_buf: list = [[] for _ in range(N)]
 CARRY = 5
 if args.mode == "s2carry":
@@ -464,7 +467,7 @@ def start_s4(ids: list[int]) -> None:
     s4_dp.reset_envs(idt, [S.dp_seed(slot_ep[i], slot_attempt[i], S.STREAM_S4_DP) for i in ids])
     s4_state_reset(idt)
     if args.s4_policy == "expert":
-        expert.reset(idt)
+        expert.reset(idt, [S.dp_seed(slot_ep[i], slot_attempt[i], S.STREAM_S4_DP) + 17 for i in ids])
     for i in ids:
         demo_buf[i] = []
     phase[idt] = S4
