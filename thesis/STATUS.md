@@ -44,6 +44,14 @@
     - Expert findings: env wz command sign is opposite to the measured yaw rate (corr −0.5..−0.9); bottle tilt in the arm plane during lowering ≈ 0.53·arm1 + 0.21·arm2 + 0.59·arm3 (R² 0.70) → arm3 tilt feedback; the runtime release latch needs "held & objZ<0.058 for 5 steps", so the expert sets down and holds 25 steps before opening.
     - S3 carry: deployed BC v4 learned from `collect_carry.py` demos whose gripper target = measured position at hand-off (looser than the S2 target, no squeeze) and velocity steps (0 → 0.35 m/s). The carry ResiP training loop (`main_carry`) overrides the arm and has base scale 0, so the residual had no effect on the env during training. New runner mode `s2carry` (6 direction segments × 300 steps, seeded order) + `thesis/src/carry_expert.py` (S2 joint targets held, rate-limited base).
 
+17. **Skill-improvement results so far (2026-12-11, 6.0.1, env=1 unless noted).**
+    - S4 baseline (deployed 55D BC + v25 ResiP, R6 partial): place_rest 0/27, placed_ok 3/27.
+    - Place expert iterations (calibration seeds): v2 NaN fix → v3 yaw sign fix (placed_ok 1/8) → v4 tilt feedback (placed_ok 10/11, but release latch never fired: bottle left 3 cm above floor) → v7 GT set-down (arm1 descent until objZ<0.040, then open): place_rest 2/2.
+    - Grip squeeze (target tighter than S2 target) is harmful: paired test on early-drop seeds 100006/100003, squeeze 0.2–0.3 drops at S4 step 11 (jaw pushes the bottle out). Squeeze 0 kept. Remaining expert failures = marginal S2 grasps that slip within ~30–130 steps of approach (bottle held at an edge after a wild lift); these are hand-off quality failures (recovery scope), not expert faults.
+    - Demo collection (`demo_place_v1`, split demo = 400000+i, 8→24 envs, stop 40 steps after rest): 9/16 place_rest at 8 envs (more early drops than env=1: env-count effect). Only place_rest episodes are saved.
+    - Note: `place_open` can be scored when a bottle dropped during approach lands upright next to the cup (inherited eval_s3 latch semantics); primary metric place_rest requires the held-lowered latch and is not affected.
+    - S3 carry baseline (deployed BC v4 + ResiP v6, 6 seeded 300-step direction segments): carry_ok 10/17 = 59% [36, 78]. All drops are slow slips (EE–object distance 0.015→0.04 m, contact force 16→0 over hundreds of steps). The carry BC raises the gripper target from the S2 value (~0.19) to ~0.26 (it learned the measured hand-off position from collect_carry demos).
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
