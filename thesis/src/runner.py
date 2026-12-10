@@ -68,6 +68,11 @@ p.add_argument("--object_usd", default=f"{OBJ_DIR}/5_HTP/model_clean.usd")
 p.add_argument("--dest_object_usd", default=f"{OBJ_DIR}/ACE_Coffee_Mug_Kristen_16_oz_cup/model_clean.usd")
 p.add_argument("--gripper_contact_prim_path", default="/World/envs/env_.*/Robot/Moving_Jaw_08d_v1")
 p.add_argument("--out_dir", default=os.path.join(REPO, "thesis", "results"))
+p.add_argument("--sim_reset", type=int, default=-1,
+               help="full PhysX scene reset (sim.reset) at every S2 attempt start; 1/0, default on when num_envs == 1. "
+                    "Without it PhysX internal state carries over and an episode depends on the previous ones (STATUS decision 15)")
+p.add_argument("--seed_list", default="", help="comma-separated episode seeds (overrides split/n/offset; duplicates allowed)")
+p.add_argument("--dump_steps", type=int, default=0, help="diag: save obs/action/state of env 0 for the first K steps of each S2 attempt")
 AppLauncher.add_app_launcher_args(p)
 args = p.parse_args()
 app = AppLauncher(args).app
@@ -122,6 +127,10 @@ cfg.dest_spawn_dist_max = 0.9
 env = Skill2Env(cfg=cfg)
 dev = env.device
 N = args.num_envs
+SIM_RESET = (N == 1) if args.sim_reset < 0 else bool(args.sim_reset)
+if SIM_RESET and N != 1:
+    raise SystemExit("--sim_reset needs num_envs == 1 (sim.reset resets every env)")
+sim_reset_secs: list = []
 ARM5 = env.arm_idx[:5]
 GRIP = env.arm_idx[5]
 
@@ -176,6 +185,10 @@ def seeded_s2_reset(ids: list[int], inits: list[dict]) -> None:
     """env._reset_idx (joints, buffers) then overwrite robot/object/cup poses with seeded draws,
     reproducing Skill2Env._reset_idx's distribution (lekiwi_skill2_eval.py:1925-2037)."""
     idt = torch.tensor(ids, dtype=torch.long, device=dev)
+    if SIM_RESET:
+        t_r = time.time()
+        env.sim.reset()
+        sim_reset_secs.append(time.time() - t_r)
     env._reset_idx(idt)
     f = lambda k: torch.tensor([d[k] for d in inits], dtype=torch.float32, device=dev)  # noqa: E731
     root = env.robot.data.default_root_state[idt].clone()
@@ -262,6 +275,8 @@ s2_maxgrun = torch.zeros(N, dtype=torch.long, device=dev)
 s2_minz = torch.full((N,), 9.0, device=dev)
 s2_maxz = torch.zeros(N, device=dev)
 s2_status: list[str | None] = [None] * N
+dump_cur: list = []   # --dump_steps diag rows for env 0 (current attempt)
+dumps: list = []
 s2_success_t = [-1] * N
 
 if args.mode == "s2s4":
@@ -311,7 +326,8 @@ if args.mode == "s2s4":
 os.makedirs(args.out_dir, exist_ok=True)
 out_path = os.path.join(args.out_dir, f"{args.name}.jsonl")
 cfg_path = os.path.join(args.out_dir, f"{args.name}.config.json")
-ep_seeds = S.episode_seeds(args.split, args.n, args.offset)
+ep_seeds = ([int(x) for x in args.seed_list.split(",") if x.strip()] if args.seed_list
+            else S.episode_seeds(args.split, args.n, args.offset))
 done_seeds = set()
 if os.path.exists(out_path):
     with open(out_path) as fh:
@@ -324,7 +340,7 @@ pending = [s for s in ep_seeds if s not in done_seeds]
 with open(cfg_path, "w") as fh:
     json.dump({**{k: v for k, v in vars(args).items() if isinstance(v, (int, float, str, bool, type(None)))},
                "git": git_hash(), "S2_MAX": S2_MAX, "S2_NOLIFT_STEP": S2_NOLIFT_STEP,
-               "PARK_OFFSET": PARK_OFFSET, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, fh, indent=1)
+               "PARK_OFFSET": PARK_OFFSET, "SIM_RESET": SIM_RESET, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, fh, indent=1)
 print(f"[runner] {args.name}: mode={args.mode} schedule={args.schedule} n={args.n} pending={len(pending)} "
       f"delay={args.delay} s2_grip={args.s2_grip} rule={args.s2_rule} out={out_path}")
 out_fh = open(out_path, "a")
@@ -355,6 +371,8 @@ def start_s2(ids: list[int]) -> None:
     for i in ids:
         s2_status[i] = None
         s2_success_t[i] = -1
+    if args.dump_steps and 0 in ids:
+        dump_cur.clear()
 
 
 def start_s4(ids: list[int]) -> None:
@@ -393,6 +411,9 @@ def s2_attempt_record(i: int) -> dict:
 def finish_s2only(i: int) -> None:
     rec = {"seed": slot_ep[i], "mode": "s2only", **s2_attempt_record(i), "success": s2_status[i] == "success"}
     write_episode(rec)
+    if args.dump_steps and i == 0:
+        dumps.append({"seed": slot_ep[i], "rows": torch.stack(dump_cur) if dump_cur else None})
+        torch.save(dumps, os.path.join(args.out_dir, f"{args.name}_dump.pt"))
 
 
 def s4_status(i: int) -> str:
@@ -507,6 +528,10 @@ while (phase != IDLE).any():
     if s2_mask.any():
         a2 = s2_action(obs30, s2_mask)
         action[s2_mask] = a2[s2_mask]
+    if args.dump_steps and phase[0] == S2 and int(s2_t[0]) < args.dump_steps:
+        rd = env.robot.data
+        dump_cur.append(torch.cat([obs30[0], action[0], rd.joint_pos[0], rd.joint_vel[0], rd.root_pos_w[0],
+                                   rd.root_quat_w[0], rd.root_lin_vel_w[0], env.object_pos_w[0]]).float().cpu())
 
     obs_d, _, ter, tru, _ = env.step(action)
     obs = obs_d["policy"] if isinstance(obs_d, dict) else obs_d
@@ -692,6 +717,8 @@ while (phase != IDLE).any():
 
 el = time.time() - t0
 out_fh.close()
+if sim_reset_secs:
+    print(f"[runner] sim.reset: n={len(sim_reset_secs)} mean={sum(sim_reset_secs)/len(sim_reset_secs):.2f}s max={max(sim_reset_secs):.2f}s")
 print(f"[runner] FINISHED {args.name}: {gstep} steps in {el:.0f}s ({gstep / max(el, 1e-6):.1f} steps/s, num_envs={N})")
 with open(cfg_path) as fh:
     c = json.load(fh)
