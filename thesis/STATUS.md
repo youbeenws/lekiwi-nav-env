@@ -33,6 +33,11 @@
     - `eval_s3` has a separate sequential path for num_envs=1 (L1061-). The manual command uses `--num_envs 1`, so the existing 11% came from this path. R0-ref (batched, 100 envs) was a different protocol.
     - Mechanism confirmed in the batched path: lifted envs keep running the S2 policy until the round ends, and objects drop meanwhile (37 of 92 lifted). The single-env path hands off immediately.
     - The runner gets `--s2_limit_mult`.
+13. **S4 phase-latch source = `eval_s3` batched path (train mirror); env=1 is met by running the runner with num_envs=1 (2026-12-11).**
+    - `eval_s3`'s num_envs=1 path (L1320–1355) still has the old latches: B→C = grip>0.60 for 5 steps; C→D = grip≥0.95 & !holding for 3 steps; no A→B 300-step fallback.
+    - The v21 (`2954e9d`, `a534884`) and v25 (`4ec9d50`) "train mirror" latches are only in `run_batch_eval()`: B→C = lowered-complete (holding & closed & h<0.058 & sdxy<0.25); C→D = rest<0.70 & grip<0.05; plus the near_ct≥300 fallback. v25's eval hunks are all at L287–689.
+    - So the v25 S4 figure of 11% (memory skill3_resip: deterministic, 64 eps, S3-conditional) came from the batched path. Running `eval_s3 --num_envs 1` would use latches that differ from training.
+    - Runner S4 = batched train-mirror latches (line-for-line match) + immediate hand-off per env (no round-wait). Running it with num_envs=1 satisfies both the user's env=1 rule and training fidelity.
 11. Training-comparison fields added to the S2 record: `max_hold_run` (longest consecutive eval_s3 good_hold) and `max_grasp_run` (longest consecutive `env.object_grasped & objZ>0.05`).
 
 ## Progress (2026-12-10)
