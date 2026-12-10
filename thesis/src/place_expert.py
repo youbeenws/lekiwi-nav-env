@@ -82,12 +82,14 @@ class PlaceExpert:
         return a.clamp(-1.0, 1.0)
 
     def _path(self, start: torch.Tensor, wps: torch.Tensor, s: torch.Tensor) -> torch.Tensor:
-        """Piecewise smoothstep through start -> wps[1:] at progress s in [0, 1] (equal time per segment)."""
+        """Piecewise-linear path start -> wps[1:] driven by ONE global smoothstep progress (equal time per segment).
+        The joint velocity is zero only at the two ends, not at intermediate waypoints: per-segment smoothstep made the
+        arm stop at every waypoint, and the BC trained on it stalled at those static states (snap25 trial, 2026-12-11)."""
         pts = torch.cat([start.unsqueeze(1), wps[1:].unsqueeze(0).expand(start.shape[0], -1, -1)], dim=1)  # (n, K, 5)
         nseg = pts.shape[1] - 1
-        x = s.clamp(0.0, 1.0) * nseg
+        x = _smooth(s) * nseg
         i = x.floor().long().clamp(max=nseg - 1)
-        u = _smooth(x - i.float()).unsqueeze(-1)
+        u = (x - i.float()).clamp(0.0, 1.0).unsqueeze(-1)
         a = pts.gather(1, i.view(-1, 1, 1).expand(-1, 1, 5)).squeeze(1)
         b = pts.gather(1, (i + 1).view(-1, 1, 1).expand(-1, 1, 5)).squeeze(1)
         return a + (b - a) * u
@@ -173,7 +175,7 @@ class PlaceExpert:
         setting = s2 & (self.open_k < 0)
         self.corr1[:] = torch.where(setting & (objz > 0.037), (self.corr1 + 0.003).clamp(max=0.5), self.corr1)
         self.low_ct[:] = torch.where(setting & (objz < 0.040), self.low_ct + 1, torch.zeros_like(self.low_ct))
-        start_open = setting & ((self.low_ct >= 10) | (k >= 200))
+        start_open = setting & ((self.low_ct >= 20) | (k >= 200))
         self.open_k[start_open] = k[start_open]
         ko = (k - self.open_k).float()
         g2 = torch.where(self.open_k >= 0, self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth(ko / 40.0), self.g_hand)
