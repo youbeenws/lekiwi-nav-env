@@ -61,6 +61,7 @@ p.add_argument("--s4_resip", default="checkpoints/resip_s3_v25/resip_final.pt")
 p.add_argument("--s4_max", type=int, default=2000)
 p.add_argument("--dest_mass", type=float, default=50.0, help="train 50, eval_s3 env default 0.54")
 p.add_argument("--s2_lift_hold", type=int, default=200)
+p.add_argument("--s2_limit_mult", type=float, default=1.0, help="multiply S2 step limits (max, nolift step); user rule: eval >= 2x training")
 p.add_argument("--max_attempts", type=int, default=40)
 p.add_argument("--inference_steps", type=int, default=4)
 p.add_argument("--object_usd", default=f"{OBJ_DIR}/5_HTP/model_clean.usd")
@@ -96,8 +97,8 @@ S3_REST_DWELL_STEPS = 5
 REST_POSE = [-0.070, -0.207, 0.203, 0.121, 0.024]  # eval_s3.py:615 (= train V15_REST_POSE)
 PARK_OFFSET = (30.0, 0.0)  # cup parked away from the robot during S2 (STATUS decision 6)
 
-S2_MAX = 800 if args.s2_rule == "evals3" else 900
-S2_NOLIFT_STEP = None if args.s2_rule == "evals3" else 700
+S2_MAX = int(round((800 if args.s2_rule == "evals3" else 900) * args.s2_limit_mult))
+S2_NOLIFT_STEP = None if args.s2_rule == "evals3" else int(round(700 * args.s2_limit_mult))
 
 # ── Env (eval_s3.py:70-85 + switches) ──
 cfg = Skill2EnvCfg()

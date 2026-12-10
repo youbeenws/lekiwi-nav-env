@@ -1,6 +1,10 @@
 # thesis STATUS
 
 ## Decisions needed from the user
+- **GUI/rendering unavailable (2026-12-10 23:40).** Isaac Sim 5.0 segfaults in `librtx.scenedb.plugin.so` whenever RTX rendering starts. This happens with the GUI and also with offscreen headless+cameras, during app startup before any env is created. The cause is a known issue with the NVIDIA 595.x driver branch (this PC: 595.71.05, installed 2026-05-01); forums report a downgrade to 580/570 fixes it. Physics-only headless runs are unaffected. Options:
+  - (a) Downgrade the driver (sudo + reboot, done by the user).
+  - (b) Look only with the 6.0.1 stack in `~/.local/share/isaac-render-repair` (different PhysX version, so not a valid check).
+  - (c) Verify by headless numbers only.
 - **(§12) Phase 0 criteria not met.** S2 alone (nominal) needs ≥50% but got 17% [10.9, 25.5]. R0-ref S4 `place_rest` is 0/100 [0, 3.7], so the existing 11% doesn't reproduce. Details under "Phase 0 results" below. Waiting for the user's direction.
 
 ## Decision log (paper.md §3)
@@ -19,6 +23,16 @@
 8. Env auto-reset (fell/oob) is detected and the episode marked invalid (`eval_s3` doesn't detect it).
 9. Rows of envs that have finished S4 in rounds mode get action 0 (`eval_s3`: `action[done]=0`). Auto-resets during S4 are recorded as `env_reset`.
 10. Isaac Sim `app.close()` hangs, so the runner calls `os._exit(0)` after flushing its results (results are written per episode, so nothing is lost).
+12. **User rules (2026-12-10):**
+    - **Eval with num_envs=1, repeated many times.** Many envs lower success rates.
+    - **Eval step limits are at least 2x training.**
+    - **Check each skill's env/eval code separately** against the manual.
+
+    Notes from checking:
+    - `eval_resip` (S2) hardcodes env=1, uses 6000 steps / 240 s, and its success check is effectively disabled (grasp_success_height=1.0), so it's for visual checks.
+    - `eval_s3` has a separate sequential path for num_envs=1 (L1061-). The manual command uses `--num_envs 1`, so the existing 11% came from this path. R0-ref (batched, 100 envs) was a different protocol.
+    - Mechanism confirmed in the batched path: lifted envs keep running the S2 policy until the round ends, and objects drop meanwhile (37 of 92 lifted). The single-env path hands off immediately.
+    - The runner gets `--s2_limit_mult`.
 11. Training-comparison fields added to the S2 record: `max_hold_run` (longest consecutive eval_s3 good_hold) and `max_grasp_run` (longest consecutive `env.object_grasped & objZ>0.05`).
 
 ## Progress (2026-12-10)
