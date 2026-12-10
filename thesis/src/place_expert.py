@@ -19,7 +19,7 @@ import torch
 from isaaclab.utils.math import quat_apply, quat_apply_inverse
 
 REST_POSE = [-0.070, -0.207, 0.203, 0.121, 0.024]
-GRIP_OPEN = 1.0        # rad target when releasing (demo max opening median 1.25, release p50 ~0.6-1.0)
+GRIP_OPEN = 1.2        # rad target when releasing (demo max opening median 1.25, release p50 ~0.6-1.0)
 GRIP_CLOSED = -0.19    # rad (demo tail)
 
 
@@ -183,11 +183,18 @@ class PlaceExpert:
         self.no_contact[:] = torch.where(s2 & ~has_contact, self.no_contact + 1, torch.zeros_like(self.no_contact))
         go3 = s2 & (self.open_k >= 0) & (((ko >= 50) & (self.no_contact >= 10)) | (ko >= self.T["release"]))
 
-        # stage 3: retract along the demo waypoints, gripper open
+        # stage 3: retract. First lift straight off the bottle (arm1 back, wrist kept: with a large tilt correction the
+        # direct path rotated the open jaw through the bottle and toppled it, demo seed 402004), then follow the demo
+        # retract waypoints.
         s3 = st == 3
-        q3 = self._path(q_place + dq, self.retract, k.float() / self.T["retract"])
+        T_LIFT = 60
+        lift = torch.zeros(N, 5, device=dev)
+        lift[:, 1] = -0.35 * _smooth(k.float() / T_LIFT)
+        q_off = q_place + dq + lift
+        q3 = torch.where((k < T_LIFT).unsqueeze(-1), q_off,
+                         self._path(q_off, self.retract, (k - T_LIFT).float() / self.T["retract"]))
         out[s3, :6] = self._q_to_act(q3, torch.full((N,), GRIP_OPEN, device=dev))[s3]
-        go4 = s3 & (k >= self.T["retract"])
+        go4 = s3 & (k >= self.T["retract"] + T_LIFT)
 
         # stage 4/5: rest pose, close the gripper
         s4 = st >= 4
