@@ -1,0 +1,189 @@
+"""Scripted privileged (GT-state) place controller for S4 demo generation (skill improvement, STATUS decision 16).
+
+Why: the deployed S4 BC comes from only 18 full teleop episodes (duplicated/boosted to 710), with saturated base
+commands, a start grip (0.46) far from the real S2 hand-off (~0.27), and a retract flag that does not match the
+runtime latch. This expert starts from the real S2 hand-off state and produces smooth, flag-consistent demos.
+
+Stages (per env): 0 approach (base only) -> 1 lower (joint waypoints) -> 2 release (open gripper)
+-> 3 retract (joint waypoints) -> 4 close (rest pose + close gripper) -> 5 hold.
+Joint waypoints and the cup target in the body frame come from thesis/skills/place_waypoints.json
+(medians of the 18 full teleop demos). Body frame: x right, y forward (env._apply_action: IK vx = body vy).
+All outputs are normalized env actions (arm/grip: (q - center) / half of the soft limits; base: / max vel).
+"""
+from __future__ import annotations
+
+import json
+import math
+
+import torch
+from isaaclab.utils.math import quat_apply, quat_apply_inverse
+
+REST_POSE = [-0.070, -0.207, 0.203, 0.121, 0.024]
+GRIP_OPEN = 1.0        # rad target when releasing (demo max opening median 1.25, release p50 ~0.6-1.0)
+GRIP_CLOSED = -0.19    # rad (demo tail)
+
+
+def _smooth(s: torch.Tensor) -> torch.Tensor:
+    s = s.clamp(0.0, 1.0)
+    return s * s * (3.0 - 2.0 * s)
+
+
+class PlaceExpert:
+    def __init__(self, env, num_envs: int, device, wp_path: str, *, t_lower: int = 465, t_release: int = 90,
+                 t_retract: int = 310, t_close: int = 90, approach_max: int = 700,
+                 v_max: float = 0.08, w_max: float = 0.3, kp: float = 1.0, kw: float = 1.2,
+                 acc_v: float = 0.003, acc_w: float = 0.015, squeeze: float = 0.0, tilt_gain: float = 0.1,
+                 tilt_slope: float = 0.59):
+        self.env, self.N, self.dev = env, num_envs, device
+        wp = json.load(open(wp_path))
+        self.lower = torch.tensor(wp["lower"], device=device)        # (7, 5); row 0 replaced by the hand-off pose
+        self.retract = torch.tensor(wp["retract"], device=device)    # (7, 5)
+        self.retract[-1] = torch.tensor(REST_POSE, device=device)
+        tb = wp["dest_b_at_release"]
+        self.target = torch.tensor([tb[0], tb[1]], device=device)    # cup position in the body frame at release
+        self.bearing_t = math.atan2(tb[0], tb[1])
+        self.T = dict(lower=t_lower, release=t_release, retract=t_retract, close=t_close, approach=approach_max)
+        self.v_max, self.w_max, self.kp, self.kw, self.acc_v, self.acc_w = v_max, w_max, kp, kw, acc_v, acc_w
+        self.stage = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self.k = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self.q_hand = torch.zeros(num_envs, 5, device=device)
+        self.g_hand = torch.zeros(num_envs, device=device)
+        self.base_cmd = torch.zeros(num_envs, 3, device=device)       # normalized, rate-limited
+        self.settle = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self.no_contact = torch.zeros(num_envs, dtype=torch.long, device=device)
+        # grip squeeze: hold the gripper target `squeeze` rad tighter than the S2 hand-off target (slip fix, sweep)
+        self.squeeze = squeeze
+        # in-plane tilt feedback on arm3 (tilt ~ 0.53 arm1 + 0.21 arm2 + 0.59 arm3, R2 0.70 in expert_t3)
+        self.tilt_gain, self.tilt_slope = tilt_gain, tilt_slope
+        self.corr3 = torch.zeros(num_envs, device=device)
+        gi = env.arm_idx[5]
+        print(f"[expert] gripper stiffness={float(env.robot.data.joint_stiffness[0, gi]):.4f} "
+              f"damping={float(env.robot.data.joint_damping[0, gi]):.4f} "
+              f"effort={float(env.robot.data.joint_effort_limits[0, gi]):.3f} squeeze={squeeze} tilt_gain={tilt_gain}")
+
+    # ---- helpers ----
+    def _q_to_act(self, q5: torch.Tensor, g: torch.Tensor) -> torch.Tensor:
+        """Exact inverse of Skill2Env._apply_action's arm mapping (limits override if set, else soft limits;
+        non-finite limits fall back to action * arm_action_scale)."""
+        env = self.env
+        q6 = torch.cat([q5, g.unsqueeze(-1)], dim=-1)
+        if env._arm_action_limits_override is not None:
+            lim = env._arm_action_limits_override
+        else:
+            lim = env.robot.data.soft_joint_pos_limits[:, list(env.arm_idx[:6])]
+        lo, hi = lim[..., 0], lim[..., 1]
+        finite = torch.isfinite(lo) & torch.isfinite(hi) & ((hi - lo) > 1e-6)
+        center = torch.where(finite, 0.5 * (lo + hi), torch.zeros_like(lo))
+        half = torch.where(finite, 0.5 * (hi - lo), torch.ones_like(lo))
+        a = torch.where(finite, (q6 - center) / half, q6 / float(env.cfg.arm_action_scale))
+        return a.clamp(-1.0, 1.0)
+
+    def _path(self, start: torch.Tensor, wps: torch.Tensor, s: torch.Tensor) -> torch.Tensor:
+        """Piecewise smoothstep through start -> wps[1:] at progress s in [0, 1] (equal time per segment)."""
+        pts = torch.cat([start.unsqueeze(1), wps[1:].unsqueeze(0).expand(start.shape[0], -1, -1)], dim=1)  # (n, K, 5)
+        nseg = pts.shape[1] - 1
+        x = s.clamp(0.0, 1.0) * nseg
+        i = x.floor().long().clamp(max=nseg - 1)
+        u = _smooth(x - i.float()).unsqueeze(-1)
+        a = pts.gather(1, i.view(-1, 1, 1).expand(-1, 1, 5)).squeeze(1)
+        b = pts.gather(1, (i + 1).view(-1, 1, 1).expand(-1, 1, 5)).squeeze(1)
+        return a + (b - a) * u
+
+    # ---- API ----
+    def reset(self, ids: torch.Tensor) -> None:
+        """Call at S4 start: hold the current joint targets (continuity with the S2 policy's last command)."""
+        tgt = self.env.robot.data.joint_pos_target
+        idx = list(self.env.arm_idx[:6])
+        self.q_hand[ids] = tgt[ids][:, idx[:5]]
+        self.g_hand[ids] = tgt[ids][:, idx[5]] - self.squeeze
+        self.stage[ids] = 0
+        self.k[ids] = 0
+        self.base_cmd[ids] = self.env.actions[ids][:, 6:9]   # continue from the S2 policy's last base command
+        self.corr3[ids] = 0.0
+        self.settle[ids] = 0
+        self.no_contact[ids] = 0
+
+    def inplane_tilt(self) -> torch.Tensor:
+        """Bottle tilt in the arm plane (rad, + = top leaning away from the base), from GT orientation."""
+        env = self.env
+        rd = env.robot.data
+        up_w = quat_apply(env.object_rigid.data.root_quat_w, torch.tensor([[0.0, 0.0, 1.0]], device=self.dev).expand(self.N, -1))
+        up_b = quat_apply_inverse(rd.root_quat_w, up_w)
+        jaw = env._fixed_jaw_body_idx
+        ee_b = quat_apply_inverse(rd.root_quat_w, rd.body_pos_w[:, jaw] - rd.root_pos_w)
+        h = ee_b[:, :2] / ee_b[:, :2].norm(dim=-1, keepdim=True).clamp(min=1e-6)
+        return torch.atan2((up_b[:, :2] * h).sum(-1), up_b[:, 2])
+
+    def cup_body(self) -> torch.Tensor:
+        rd = self.env.robot.data
+        return quat_apply_inverse(rd.root_quat_w, self.env.dest_object_pos_w - rd.root_pos_w)
+
+    def act(self, active: torch.Tensor, has_contact: torch.Tensor) -> torch.Tensor:
+        env, N, dev = self.env, self.N, self.dev
+        out = torch.zeros(N, 9, device=dev)
+        st, k = self.stage, self.k
+
+        # stage 0: approach — put the cup at the demo body-frame target, arm/grip held at hand-off targets
+        rel = self.cup_body()[:, :2]
+        ex, ey = rel[:, 0] - self.target[0], rel[:, 1] - self.target[1]
+        eb = torch.atan2(rel[:, 0], rel[:, 1]) - self.bearing_t
+        mv = self.env.cfg.max_lin_vel
+        mw = self.env.cfg.max_ang_vel
+        want = torch.stack([(self.kp * ex).clamp(-self.v_max, self.v_max) / mv,
+                            (self.kp * ey).clamp(-self.v_max, self.v_max) / mv,
+                            # wz command sign is opposite to the measured yaw rate (corr(act8, yaw rate) = -0.5..-0.9 in
+                            # expert_t2), so +kw*eb is the stabilizing direction
+                            (self.kw * eb).clamp(-self.w_max, self.w_max) / mw], dim=-1)
+        acc = torch.tensor([self.acc_v / mv, self.acc_v / mv, self.acc_w / mw], device=dev)
+        s0 = st == 0
+        self.base_cmd[s0] = self.base_cmd[s0] + (want[s0] - self.base_cmd[s0]).clamp(-acc, acc)
+        close = (ex.abs() < 0.012) & (ey.abs() < 0.012) & (eb.abs() < 0.03)
+        self.settle[:] = torch.where(s0 & close, self.settle + 1, torch.zeros_like(self.settle))
+        holding_stage = st <= 2
+        if self.tilt_gain > 0:
+            tilt = self.inplane_tilt()
+            step = (-self.tilt_gain * tilt / self.tilt_slope).clamp(-0.01, 0.01)
+            self.corr3[:] = torch.where(holding_stage & active, (self.corr3 + step).clamp(-1.2, 0.6), self.corr3)
+        dq = torch.zeros(N, 5, device=dev)
+        dq[:, 3] = self.corr3
+        a0 = self._q_to_act(self.q_hand + dq, self.g_hand)
+        out[s0, :6] = a0[s0]
+        out[s0, 6:9] = self.base_cmd[s0]
+        go1 = s0 & ((self.settle >= 10) | (k >= self.T["approach"]))
+
+        # stage 1: lower along the demo waypoints, gripper held
+        s1 = st == 1
+        q1 = self._path(self.q_hand, self.lower, k.float() / self.T["lower"])
+        out[s1, :6] = self._q_to_act(q1 + dq, self.g_hand)[s1]
+        go2 = s1 & (k >= self.T["lower"])
+
+        # stage 2: release — hold the place pose, ramp the gripper open, wait for no contact
+        s2 = st == 2
+        q_place = self.lower[-1].expand(N, -1)
+        g2 = self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth(k.float() / 40.0)
+        out[s2, :6] = self._q_to_act(q_place + dq, g2)[s2]
+        self.no_contact[:] = torch.where(s2 & ~has_contact, self.no_contact + 1, torch.zeros_like(self.no_contact))
+        go3 = s2 & (((k >= 50) & (self.no_contact >= 10)) | (k >= self.T["release"]))
+
+        # stage 3: retract along the demo waypoints, gripper open
+        s3 = st == 3
+        q3 = self._path(q_place + dq, self.retract, k.float() / self.T["retract"])
+        out[s3, :6] = self._q_to_act(q3, torch.full((N,), GRIP_OPEN, device=dev))[s3]
+        go4 = s3 & (k >= self.T["retract"])
+
+        # stage 4/5: rest pose, close the gripper
+        s4 = st >= 4
+        g4 = GRIP_OPEN + (GRIP_CLOSED - GRIP_OPEN) * _smooth(k.float() / 60.0)
+        g4 = torch.where(st == 5, torch.full_like(g4, GRIP_CLOSED), g4)
+        rest = torch.tensor(REST_POSE, device=dev).expand(N, -1)
+        out[s4, :6] = self._q_to_act(rest, g4)[s4]
+        go5 = (st == 4) & (k >= self.T["close"])
+
+        # transitions
+        k[active] += 1
+        for go, nxt in ((go1, 1), (go2, 2), (go3, 3), (go4, 4), (go5, 5)):
+            m = go & active
+            st[m] = nxt
+            k[m] = 0
+        out[~active] = 0.0
+        return torch.nan_to_num(out, nan=0.0)

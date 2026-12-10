@@ -75,6 +75,12 @@ p.add_argument("--sim_device", default="cuda:0", help="physics/env device (cuda:
 p.add_argument("--torch_threads", type=int, default=0, help="torch.set_num_threads (0 = default)")
 p.add_argument("--trace", type=int, default=-1,
                help="save a per-step state trace per episode to thesis/data/traces/<name>/<seed>.npz (1/0; default on when num_envs == 1)")
+p.add_argument("--s4_policy", choices=["bcresip", "expert"], default="bcresip",
+               help="expert = scripted GT place controller (thesis/src/place_expert.py) for demo generation")
+p.add_argument("--expert_wp", default=os.path.join(REPO, "thesis", "skills", "place_waypoints.json"))
+p.add_argument("--expert_squeeze", type=float, default=0.0)
+p.add_argument("--expert_tilt_gain", type=float, default=0.1)
+p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
 p.add_argument("--seed_list", default="", help="comma-separated episode seeds (overrides split/n/offset; duplicates allowed)")
 p.add_argument("--dump_steps", type=int, default=0, help="diag: save obs/action/state of env 0 for the first K steps of each S2 attempt")
 AppLauncher.add_app_launcher_args(p)
@@ -83,7 +89,7 @@ app = AppLauncher(args).app
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from isaaclab.utils.math import quat_apply  # noqa: E402
+from isaaclab.utils.math import quat_apply, quat_apply_inverse  # noqa: E402
 
 from lekiwi_skill2_eval import Skill2Env, Skill2EnvCfg  # noqa: E402
 from skill3_bc_obs import build_s3_bc_obs  # noqa: E402
@@ -142,7 +148,8 @@ TRACE = (N == 1) if args.trace < 0 else bool(args.trace)
 TRACE_COLS = (["phase", "attempt", "k", "grip", "grip_tgt"] + [f"arm{j}" for j in range(5)] + [f"arm{j}_tgt" for j in range(5)]
               + ["cf", "good", "objz", "upright", "obj_x", "obj_y", "ee_obj", "base_x", "base_y", "base_yaw",
                  "base_vx", "base_vy", "base_wz"] + [f"act{j}" for j in range(9)]
-              + ["obj_grasped", "s4_obs_a", "s4_obs_c", "s4_obs_d", "cup_dxy"])
+              + ["obj_grasped", "s4_obs_a", "s4_obs_c", "s4_obs_d", "cup_dxy",
+                 "up_bx", "up_by", "up_bz", "ee_bx", "ee_by", "ee_bz"])
 trace_rows: list = [[] for _ in range(N)]
 TRACE_DIR = os.path.join(REPO, "thesis", "data", "traces", args.name)
 if TRACE:
@@ -175,6 +182,10 @@ if args.mode == "s2s4":
     sc_c = torch.zeros(AD, device=dev); sc_c[0:5] = 0.05; sc_c[5] = 0.50; sc_c[6:9] = 0.05
     sc_d = torch.zeros(AD, device=dev); sc_d[0:5] = 0.10; sc_d[5] = 0.30; sc_d[6:9] = 0.05
     rest_pose_t = torch.tensor(REST_POSE, device=dev)
+    if args.s4_policy == "expert":
+        from place_expert import PlaceExpert  # noqa: E402
+        expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain)
+demo_buf: list = [[] for _ in range(N)]
 
 
 def git_hash() -> str:
@@ -409,7 +420,32 @@ def start_s4(ids: list[int]) -> None:
     seeded_dest_respawn(ids, [S.draw_s4_init(slot_ep[i], slot_attempt[i]) for i in ids])
     s4_dp.reset_envs(idt, [S.dp_seed(slot_ep[i], slot_attempt[i], S.STREAM_S4_DP) for i in ids])
     s4_state_reset(idt)
+    if args.s4_policy == "expert":
+        expert.reset(idt)
+    for i in ids:
+        demo_buf[i] = []
     phase[idt] = S4
+
+
+def s4_bcresip_action(s4_obs: torch.Tensor, s4_mask: torch.Tensor, src_h: torch.Tensor, base_dst: torch.Tensor) -> torch.Tensor:
+    """get_s3_action (eval_s3.py:300-349): frozen 55D BC + v25 ResiP with phase-dependent residual scales."""
+    base = torch.nan_to_num(s4_dp.act_normalized(s4_obs, s4_mask), nan=0.0)
+    nobs = torch.nan_to_num(s4_dp.normalizer(s4_obs, "obs", forward=True).clamp(-3, 3), nan=0.0)
+    _, _, _, _, ra = s4_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
+    ra = torch.clamp(ra, -1.0, 1.0)
+    is_a = st["phase_a_active"]
+    is_d = st["obs_d"]
+    is_c = st["obs_c"] & (~is_d)
+    is_b = (~is_a) & (~is_c) & (~is_d)
+    sc = torch.zeros(N, AD, device=dev)
+    sc[is_a] = sc_a; sc[is_b] = sc_b; sc[is_c] = sc_c; sc[is_d] = sc_d
+    ok = is_b & (src_h < 0.06) & (upright_all() > 0.90) & (base_dst < 0.40)
+    sc[ok, 5] = 0.50
+    nact = base + ra * sc
+    nact[:, 5] = torch.clamp(nact[:, 5], -1.0, 1.0)
+    a4 = s4_dp.normalizer(nact, "action", forward=False)
+    a4[is_d, 6:9] = 0.0
+    return a4.clamp(-1, 1)
 
 
 def assign_new(ids: list[int]) -> list[int]:
@@ -470,6 +506,14 @@ def finish_s2s4(i: int) -> None:
            "min_src_dst": round(float(st["min_src"][i]), 4), "max_grip": round(float(st["max_grip"][i]), 4),
            "min_objz": round(float(st["min_objz"][i]), 4), "env_reset": bool(auto_reset[i])}
     write_episode(rec)
+    if args.record_demos and status == "place_rest" and demo_buf[i]:
+        import h5py
+        with h5py.File(args.record_demos, "a") as hf:
+            g = hf.create_group(f"episode_{slot_ep[i]}_{slot_attempt[i]}")
+            g.create_dataset("obs", data=torch.stack([o for o, _ in demo_buf[i]]).numpy())
+            g.create_dataset("actions", data=torch.stack([a for _, a in demo_buf[i]]).numpy())
+            g.attrs["seed"] = slot_ep[i]
+    demo_buf[i] = []
     save_trace(i, slot_ep[i])
 
 
@@ -531,26 +575,16 @@ while (phase != IDLE).any():
                                  place_open_flag=place_flag, release_phase_flag=release_latch.float(),
                                  retract_started_flag=retract_latch.float(),
                                  release_xy_thresh=0.16, release_ee_z_thresh=0.09, retract_grip_thresh=0.90)
-        # get_s3_action (eval_s3.py:300-349)
-        base = torch.nan_to_num(s4_dp.act_normalized(s4_obs, s4_mask), nan=0.0)
-        nobs = torch.nan_to_num(s4_dp.normalizer(s4_obs, "obs", forward=True).clamp(-3, 3), nan=0.0)
-        _, _, _, _, ra = s4_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
-        ra = torch.clamp(ra, -1.0, 1.0)
-        is_a = st["phase_a_active"]
-        is_d = st["obs_d"]
-        is_c = st["obs_c"] & (~is_d)
-        is_b = (~is_a) & (~is_c) & (~is_d)
-        sc = torch.zeros(N, AD, device=dev)
-        sc[is_a] = sc_a; sc[is_b] = sc_b; sc[is_c] = sc_c; sc[is_d] = sc_d
-        ok = is_b & (src_h < 0.06) & (upright_all() > 0.90) & (base_dst < 0.40)
-        sc[ok, 5] = 0.50
-        nact = base + ra * sc
-        nact[:, 5] = torch.clamp(nact[:, 5], -1.0, 1.0)
-        a4 = s4_dp.normalizer(nact, "action", forward=False)
-        a4[is_d, 6:9] = 0.0
-        a4 = a4.clamp(-1, 1)
+        if args.s4_policy == "expert":
+            a4 = expert.act(s4_mask & ~st["s4_done"], holding_pre)
+        else:
+            a4 = s4_bcresip_action(s4_obs, s4_mask, src_h, base_dst)
         act4 = s4_mask & ~st["s4_done"]  # eval_s3: action[done] = 0
         action[act4] = a4[act4]
+        if args.record_demos:
+            o4, a4c = s4_obs.detach().cpu(), a4.detach().cpu()
+            for i in act4.nonzero(as_tuple=False).flatten().tolist():
+                demo_buf[i].append((o4[i], a4c[i]))
 
     if s2_mask.any():
         a2 = s2_action(obs30, s2_mask)
@@ -657,7 +691,11 @@ while (phase != IDLE).any():
             ee = rd.body_pos_w[:, jaw] + quat_apply(rd.body_quat_w[:, jaw], env._ee_local_offset.expand(N, -1))
             eed = torch.norm(ee - env.object_pos_w, dim=-1)
         else:
+            ee = rd.root_pos_w.clone()
             eed = torch.full((N,), -1.0, device=dev)
+        up_w = quat_apply(env.object_rigid.data.root_quat_w, torch.tensor([[0.0, 0.0, 1.0]], device=dev).expand(N, -1))
+        up_b = quat_apply_inverse(rd.root_quat_w, up_w)
+        ee_b = quat_apply_inverse(rd.root_quat_w, ee - rd.root_pos_w)
         q = rd.root_quat_w
         yaw = torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2))
         goodf = (grip < float(env.cfg.grasp_gripper_threshold)) & has_contact & (objz > 0.05)
@@ -673,7 +711,7 @@ while (phase != IDLE).any():
                          rd.joint_pos[:, ARM5], rd.joint_pos_target[:, ARM5], cf[:, None], goodf.float()[:, None], objz[:, None],
                          upright_all()[:, None], env.object_pos_w[:, :2] - org[:, :2], eed[:, None], rd.root_pos_w[:, :2] - org[:, :2],
                          yaw[:, None], rd.root_lin_vel_b[:, :2], rd.root_ang_vel_b[:, 2:3], action,
-                         env.object_grasped.view(-1, 1).float(), s4f], dim=1).float().cpu()
+                         env.object_grasped.view(-1, 1).float(), s4f, up_b, ee_b], dim=1).float().cpu()
         for i in ((phase == S2) | (phase == S2_WAIT) | (phase == S4)).nonzero(as_tuple=False).flatten().tolist():
             trace_rows[i].append(row[i])
 
