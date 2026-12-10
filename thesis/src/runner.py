@@ -90,6 +90,7 @@ p.add_argument("--carry_bc", default="checkpoints/dp_bc_carry_v4/dp_bc_epoch300.
 p.add_argument("--carry_resip", default="checkpoints/resip_carry_v6/resip_carry_iter240.pt")
 p.add_argument("--carry_seg_steps", type=int, default=300, help="steps per direction segment (6 segments, seeded order)")
 p.add_argument("--carry_speed", type=float, default=0.7, help="script/hold linear action (collect_carry 0.7 = 0.35 m/s)")
+p.add_argument("--carry_squeeze", type=float, default=0.0, help="hold policy: gripper target tighter than the S2 target")
 p.add_argument("--carry_turn", type=float, default=0.33, help="script/hold turn action (collect_carry 0.33)")
 p.add_argument("--seed_list", default="", help="comma-separated episode seeds (overrides split/n/offset; duplicates allowed)")
 p.add_argument("--dump_steps", type=int, default=0, help="diag: save obs/action/state of env 0 for the first K steps of each S2 attempt")
@@ -212,7 +213,7 @@ if args.mode == "s2carry":
         c_scale = torch.zeros(9, device=dev); c_scale[0:6] = 0.05   # eval_vlm_rl/eval_carry: arm+grip 0.05, base 0
     if args.carry_policy == "hold":
         from carry_expert import CarryExpert  # noqa: E402
-        c_exp = CarryExpert(env, N, dev)
+        c_exp = CarryExpert(env, N, dev, squeeze=args.carry_squeeze)
     c_k = torch.zeros(N, dtype=torch.long, device=dev)
     c_init6 = torch.zeros(N, 6, device=dev)
     c_order = torch.zeros(N, 6, dtype=torch.long, device=dev)

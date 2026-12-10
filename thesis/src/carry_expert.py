@@ -13,12 +13,13 @@ import torch
 
 
 class CarryExpert:
-    def __init__(self, env, num_envs: int, device, *, acc_lin: float = 0.006, acc_ang: float = 0.004):
+    def __init__(self, env, num_envs: int, device, *, acc_lin: float = 0.006, acc_ang: float = 0.004, squeeze: float = 0.0):
         # acc_* in normalized action units per step (0.006 * 0.5 m/s / 0.04 s = 0.075 m/s^2 -> 0.35 m/s in ~2.3 s)
         self.env, self.N, self.dev = env, num_envs, device
         self.acc = torch.tensor([acc_lin, acc_lin, acc_ang], device=device)
         self.q_tgt = torch.zeros(num_envs, 6, device=device)
         self.base = torch.zeros(num_envs, 3, device=device)
+        self.squeeze = squeeze   # gripper target this much tighter than the S2 hand-off target (slip fix)
 
     def _q_to_act(self, q6: torch.Tensor) -> torch.Tensor:
         env = self.env
@@ -33,6 +34,7 @@ class CarryExpert:
     def reset(self, ids: torch.Tensor) -> None:
         tgt = self.env.robot.data.joint_pos_target
         self.q_tgt[ids] = tgt[ids][:, list(self.env.arm_idx[:6])]
+        self.q_tgt[ids, 5] -= self.squeeze
         self.base[ids] = self.env.actions[ids][:, 6:9]
 
     def act(self, active: torch.Tensor, init6: torch.Tensor, dir_act: torch.Tensor, k_seg: torch.Tensor) -> torch.Tensor:
