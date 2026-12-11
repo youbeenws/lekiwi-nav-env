@@ -278,7 +278,8 @@ class Restart:
         if k >= 20:
             cmd[0] = max(-0.2, min(0.2, 1.0 * ex))
             cmd[1] = max(-0.2, min(0.2, 1.0 * ey))
-            cmd[2] = max(-0.6, min(0.6, 1.5 * e_yaw))
+            # the wz command sign is opposite to the measured yaw rate (place_expert.py, expert_t2)
+            cmd[2] = max(-0.6, min(0.6, -1.5 * e_yaw))
         lim = torch.tensor([0.004, 0.004, 0.02], device=dev)
         self.v = self.v + (cmd - self.v).clamp(-lim, lim)
         a[6] = self.v[0] / MAXV
@@ -357,7 +358,7 @@ for n_ep, seed in enumerate(pending):
     good_off = 0
     trig_run = 0
     in_window, win_k, jd_check = False, 0, 0
-    att_closed, att_good = False, False     # attempt-level GT history for the §6 failure type
+    att_closed, att_good, att_opened = False, False, False     # attempt-level history for the §6 failure type
     first_close_t = -1
     rel_last = obs[0, 21:24].clone()
     hist = collections.deque(maxlen=400)
@@ -368,6 +369,7 @@ for n_ep, seed in enumerate(pending):
     topple_run = 0
     rows = []
     rec_info = None
+    arm_prev = None
     for t in range(args.budget):
         # ---- observation conditioning (C2) ----
         o = obs.clone()
@@ -410,18 +412,21 @@ for n_ep, seed in enumerate(pending):
         gq.append((grip - grip_tgt, cf))
         if mode == POLICY:
             t_att += 1
-            if grip < GTHR:
+            if grip > GTHR + 0.1:
+                att_opened = True     # the S2 reset pose has the gripper at 0 (closed); a closure counts after opening
+            if att_opened and grip < GTHR:
                 att_closed = True
                 if first_close_t < 0:
                     first_close_t = t
             att_good = att_good or good
         topple_run = topple_run + 1 if (up < UP_THR and not good) else 0
-        armv = rd.joint_vel[0, ARM5]
-        arm = rd.joint_pos[0, ARM5]
+        arm = rd.joint_pos[0, ARM5].clone()
+        armv = (arm - arm_prev) / 0.04 if arm_prev is not None else torch.zeros_like(arm)   # measured positions only
+        arm_prev = arm
         if args.judge != "none" and mode == POLICY:
             near = float((arm - LIFT).abs().max()) < TRIG["pose_tol"]
             still = float(armv.abs().max()) < TRIG["vel_tol"]
-            trig_run = trig_run + 1 if (grip < GTHR and near and still) else 0
+            trig_run = trig_run + 1 if (att_opened and grip < GTHR and near and still) else 0
         if args.trace:
             ee_d = float(torch.norm(ee_world() - env.object_pos_w[0]))
             rows.append(np.array([t, attempt, mode, grip, grip_tgt] + arm.tolist() + rd.joint_pos_target[0, ARM5].tolist()
@@ -449,7 +454,7 @@ for n_ep, seed in enumerate(pending):
                 s2_dp.reset_envs([0], [S.dp_seed(seed, attempt, S.STREAM_S2_DP)])
                 mode, t_att, trig_run = POLICY, 0, 0
                 in_window = False
-                att_closed, att_good, first_close_t = False, False, -1
+                att_closed, att_good, att_opened, first_close_t = False, False, False, -1
                 hist.clear()
             continue
         # ---- judgment points ----
@@ -484,7 +489,9 @@ for n_ep, seed in enumerate(pending):
         if fail_point is None:
             continue
         # ---- failure: GT type + object state (paper §6), J3, recovery rule (§7) ----
-        if fail_point == "Jd" or att_good:
+        if good:
+            ftype = "false_alarm"      # GT still holds: the judge was wrong
+        elif fail_point == "Jd" or att_good:
             ftype = "lift_drop" if att_good else "grasp_fail"
         elif att_closed:
             ftype = "grasp_fail"
