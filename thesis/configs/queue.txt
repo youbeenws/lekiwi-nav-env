@@ -16,7 +16,7 @@ e1cal_c0_bt51 thesis/src/rec_runner.py --headless --name e1cal_c0_bt51 --split c
 e1cal_c0_bt102 thesis/src/rec_runner.py --headless --name e1cal_c0_bt102 --split calibration --n 60 --judge gt --action backtrack --bt_k 102 --cond C0
 # Exp3 image collection on dev seeds (prompt development); GT judge closed loop, robot cameras at judgment events
 e3dev_s2_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e3dev_s2_gt --split dev --n 100 --judge gt --action restart --cond C0
-e3dev_s4 thesis/src/runner.py --headless --enable_cameras --cams 1 --name e3dev_s4 --mode s2s4 --split dev --n 60 --num_envs 1 --s2_grip 0.25 --delay 1 --s2_rule nominal --s2_limit_mult 2 --s4_bc checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt --s4_resip none --s4_max 6000 --s4_stop_on_rest 300 --s4_post_done 60 --dest_mass 50
+e3dev_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e3dev_s4 --split dev --n 60 --judge none
 # ===== Exp1 main, C0 (test seeds 300000+, N=200). GT arm also saves judgment-event images (Exp3 test set) =====
 e1_c0_none thesis/src/rec_runner.py --headless --name e1_c0_none --split test --n 200 --judge none --cond C0
 e1_c0_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_gt --split test --n 200 --judge gt --action restart --cond C0
