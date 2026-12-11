@@ -1,0 +1,71 @@
+{
+ "n_keys": 2709,
+ "A_vs_B": [],
+ "B_vs_C": [],
+ "A_values_sample": {
+  "robot.get_dof_stiffnesses": [
+   2.8447353839874268,
+   0.0,
+   0.0,
+   0.0,
+   103.13240051269531,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "robot.get_dof_dampings": [
+   0.3982056677341461,
+   10000.0,
+   10000.0,
+   10000.0,
+   1.2966035604476929,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "object.get_masses": [
+   0.30000001192092896
+  ],
+  "object.get_material_properties": [
+   0.5,
+   0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.0
+  ],
+  "dest.get_masses": [
+   50.0
+  ],
+  "simcfg.physx.solver_type": 1,
+  "simcfg.physx.min_position_iteration_count": 1,
+  "simcfg.physx.max_position_iteration_count": 255,
+  "simcfg.physx.min_velocity_iteration_count": 0,
+  "simcfg.physx.max_velocity_iteration_count": 255,
+  "simcfg.physx.enable_ccd": false,
+  "simcfg.physx.enable_stabilization": false,
+  "simcfg.physx.bounce_threshold_velocity": 0.5,
+  "simcfg.physx.friction_offset_threshold": 0.04,
+  "simcfg.physx.friction_correlation_distance": 0.025,
+  "simcfg.dt": 0.02,
+  "simcfg.gravity": [
+   0.0,
+   0.0,
+   -9.81
+  ]
+ }
+}

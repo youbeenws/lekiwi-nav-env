@@ -16,9 +16,11 @@ place_then_topple within the following 300 steps (runner.py --s4_stop_on_rest 30
                after phase B started; the S4 attempt limit 2000. Rules (§7): Js / limit while held -> S4 restart (max
                2); Jd / J4 fail / limit while not held -> J3: toppled -> terminate, standing (or unknown) -> S2 restart
                -> re-grasp (S2 policy until GT hold 200, max 1400 steps) -> S4 restart (max 1 per row).
-  S4 restart : the gripper target is kept (holding), the arm interpolates to the saved hand-off pose, the base drives
-               (scripted, GT cup position) to 0.75 m from the cup with the cup at a seeded bearing |e| <= 0.3; then
-               the phase latches and the S4 DP are reset with the hand-off pose as init_pose (cup not respawned).
+  S4 restart : the gripper target is kept (holding), the arm interpolates (joint targets) to the saved hand-off pose,
+               the base drives (velocity commands) to 0.75 m from the cup as the S4 policy observes it (obs [21:24],
+               no GT) with the cup at a seeded bearing |e| <= 0.3; not there within 600 steps -> recovery_timeout.
+               Then the phase latches and the S4 DP are reset with the hand-off pose as init_pose (cup not respawned).
+  Nothing is teleported during recovery; every recovery step counts against the 6000-step budget.
 """
 from __future__ import annotations
 
@@ -78,7 +80,7 @@ app = AppLauncher(args).app
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from isaaclab.utils.math import quat_apply  # noqa: E402
+from isaaclab.utils.math import quat_apply, quat_apply_inverse  # noqa: E402
 
 from lekiwi_skill2_eval import Skill2Env, Skill2EnvCfg  # noqa: E402
 from skill3_bc_obs import build_s3_bc_obs  # noqa: E402
@@ -273,26 +275,20 @@ def s2_action(obs30: torch.Tensor) -> torch.Tensor:
 
 
 class BaseDrive:
-    """Rate-limited scripted base P control to `dist` from a GT point, facing it with a heading offset
-    (wz command sign is opposite to the measured yaw rate, place_expert.py)."""
+    """Rate-limited scripted base P control to `dist` from a target, facing it with a heading offset. Input = the
+    target position in the body frame (+x right, +y forward) as the policy observes it (no GT); the wz command sign is
+    opposite to the measured yaw rate (place_expert.py)."""
 
     def __init__(self, dist, h_off):
         self.dist, self.h_off = dist, h_off
         self.v = torch.zeros(3, device=dev)
 
-    def cmd(self, target_xy, enable=True):
-        pr = env.robot.data.root_pos_w[0, :2]
-        d = pr - target_xy
-        dn = float(torch.norm(d))
-        u = d / max(dn, 1e-6)
-        tgt = target_xy + u * self.dist
-        face = math.atan2(-float(u[1]), -float(u[0])) - math.pi / 2
-        yaw = robot_yaw()
-        e_yaw = wrap(face + self.h_off - yaw)
-        ew = tgt - pr
-        c, s_ = math.cos(yaw), math.sin(yaw)
-        ex = c * float(ew[0]) + s_ * float(ew[1])
-        ey = -s_ * float(ew[0]) + c * float(ew[1])
+    def cmd(self, rel_b, enable=True):
+        rx, ry = float(rel_b[0]), float(rel_b[1])
+        dn = math.hypot(rx, ry)
+        bearing = math.atan2(rx, ry)
+        ex, ey = rx - rx * self.dist / max(dn, 1e-6), ry - ry * self.dist / max(dn, 1e-6)
+        e_yaw = wrap(self.h_off - bearing)
         want = torch.zeros(3, device=dev)
         if enable:
             want[0] = max(-0.2, min(0.2, 1.0 * ex))
@@ -304,8 +300,14 @@ class BaseDrive:
         return torch.stack([self.v[0] / MAXV, self.v[1] / MAXV, self.v[2] / MAXW]), done, dn
 
 
+def dest_rel_b() -> torch.Tensor:
+    """Cup position in the body frame = what the S4 policy observes (skill3_bc_obs: S4 obs [21:24])."""
+    return quat_apply_inverse(env.robot.data.root_quat_w, env.dest_object_pos_w - env.robot.data.root_pos_w)[0]
+
+
 class S2Restart:
-    """rec_runner.Restart: open, arm to the S2 reset pose, base to 1.0 m from the object (seeded heading error)."""
+    """rec_runner.Restart: open, arm to the S2 reset pose (joint targets), base (velocity commands) to 1.0 m from the
+    object as the S2 policy observes it (obs [21:24]); not arrived within 600 steps -> recovery failed."""
 
     def __init__(self, seed, k_id):
         g = np.random.default_rng([int(seed), int(k_id), STREAM_REC])
@@ -313,7 +315,7 @@ class S2Restart:
         self.q0 = env.robot.data.joint_pos[0, list(env.arm_idx[:6])].clone()
         self.k = 0
 
-    def act(self):
+    def act(self, obs30):
         k = self.k
         self.k += 1
         q = self.q0.clone()
@@ -324,13 +326,15 @@ class S2Restart:
             q[:5] = self.q0[:5] + (DEFAULT_Q6[:5] - self.q0[:5]) * s
         a = torch.zeros(9, device=dev)
         a[:6] = q_to_act(q)
-        b, done, _ = self.drive.cmd(env.object_pos_w[0, :2], enable=k >= 20)
+        b, done, _ = self.drive.cmd(obs30[0, 21:23], enable=k >= 20)
         a[6:9] = b
-        return a, (k >= 140 and done) or k >= 600
+        arrived = k >= 140 and done
+        return a, arrived or k >= 600, not arrived and k >= 600
 
 
 class S4Restart:
-    """paper §7: keep holding, arm back to the saved hand-off pose, base to 0.75 m from the cup (bearing |e| <= 0.3)."""
+    """paper §7: keep holding, arm back to the saved hand-off pose (joint targets), base (velocity commands) to 0.75 m
+    from the cup as the S4 policy observes it, bearing |e| <= 0.3; not arrived within 600 steps -> recovery failed."""
 
     def __init__(self, seed, k_id, handoff6):
         g = np.random.default_rng([int(seed), int(k_id), STREAM_REC + 1])
@@ -340,7 +344,7 @@ class S4Restart:
         self.h6 = handoff6.clone()
         self.k = 0
 
-    def act(self):
+    def act(self, obs30):
         k = self.k
         self.k += 1
         s = min(1.0, k / 80.0)
@@ -350,9 +354,10 @@ class S4Restart:
         q[5] = self.g_tgt
         a = torch.zeros(9, device=dev)
         a[:6] = q_to_act(q)
-        b, done, _ = self.drive.cmd(env.dest_object_pos_w[0, :2], enable=k >= 10)
+        b, done, _ = self.drive.cmd(dest_rel_b()[:2], enable=k >= 10)
         a[6:9] = b
-        return a, (k >= 90 and done) or k >= 600
+        arrived = k >= 90 and done
+        return a, arrived or k >= 600, not arrived and k >= 600
 
 
 # ── S4 latch state (runner.py s4_state_reset, N = 1) ──
@@ -605,7 +610,7 @@ for n_ep, seed in enumerate(pending):
         elif mode == S2M:
             a = s2_action(obs)
         else:
-            a1, fin = rec.act()
+            a1, fin, rec_to = rec.act(obs)
             a = a1.view(1, 9)
         obs_d, _, ter, tru, _ = env.step(a)
         obs = obs_d["policy"] if isinstance(obs_d, dict) else obs_d
@@ -669,6 +674,9 @@ for n_ep, seed in enumerate(pending):
                 recs[-1].update({"steps": t + 1 - recs[-1]["t"], "upright_after": round(up, 3)})
                 if up < UP_THR:
                     status = "toppled_during_recovery"
+                    break
+                if rec_to:
+                    status = "recovery_timeout"   # did not reach the restart pose within 600 steps
                     break
                 if mode == R2:            # S2 restart done -> re-grasp with the S2 policy
                     s2_dp.reset_envs([0], [S.dp_seed(seed, 100 + len(recs), S.STREAM_S2_DP)])

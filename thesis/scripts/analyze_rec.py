@@ -37,12 +37,37 @@ def load(p):
     return {r["seed"]: r for r in (json.loads(l) for l in open(p))}
 
 
+def hold15(name, r):
+    """Auxiliary metric (training's SR definition): eval_s3 good_hold for >= 15 consecutive steps within the budget.
+    From the record when logged, else from the trace's `good` column; None if neither exists."""
+    if "hold15" in r:
+        return bool(r["hold15"])
+    try:
+        import os
+        import numpy as np
+        d = np.load(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                 "thesis", "data", "traces", os.path.basename(name)[:-6], f"{r['seed']}.npz"))
+        g = d["data"][:, list(d["cols"]).index("good")] > 0.5
+        run = best = 0
+        for x in g:
+            run = run + 1 if x else 0
+            best = max(best, run)
+        return best >= 15
+    except Exception:
+        return None
+
+
 def summarize(name, R, base=None):
     n = len(R)
     k = sum(r["success"] for r in R.values())
     lo, hi = wilson(k, n)
     st = collections.Counter(r["status"] for r in R.values())
     out = [f"## {name}", f"success {k}/{n} = {100 * k / max(1, n):.1f}% [{lo:.1f}, {hi:.1f}]   status {dict(st)}"]
+    h = [hold15(name, r) for r in R.values()]
+    if all(x is not None for x in h) and h:
+        k15 = sum(h)
+        lo15, hi15 = wilson(k15, n)
+        out.append(f"aux: held >= 15 steps {k15}/{n} = {100 * k15 / n:.1f}% [{lo15:.1f}, {hi15:.1f}]")
     stp = [r["steps"] for r in R.values()]
     succ_t = sorted(r["success_t"] for r in R.values() if r["success"])
     out.append(f"steps mean {sum(stp) / max(1, n):.0f}; success time median {succ_t[len(succ_t) // 2] if succ_t else '-'}")

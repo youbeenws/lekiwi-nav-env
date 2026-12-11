@@ -17,6 +17,34 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 
 - Exp3 (judge accuracy) is run **offline on the images saved at the judgment points** (`thesis/scripts/vlm_offline.py`), so it doesn't share the GPU with the simulator. Closed-loop VLM/Fusion arms (paper §9: Exp1 C0, C2) use the same server and settings.
 
+### Simulator stack (which version produced which result)
+- **Known difference: training on Isaac Sim 5.0 (server; PhysX 107.3), evaluation on Isaac Sim 6.0.1 (local, pip; PhysX 110.1.13).**
+  - 5.0 cannot render on this machine's driver, and the VLM judge needs camera images (STATUS decision 14, user-confirmed).
+  - Evidence that the policy behaves the same on both, same seeds, S2 alone, env=1 (§1 rows c, d):
+    - held ≥ 15: 63% on 5.0 vs 66% on 6.0.1.
+    - held ≥ 200: 44% vs 52%, paired McNemar p = 0.28.
+  - On 6.0.1 with `sim.reset()` and the Exp1 runner, the no-detection arm gives held ≥ 15 = **64%** (`e1cal_c0_none`), which matches the checkpoint name.
+- **Every thesis result is from 6.0.1**: all calibration runs (`e1cal_*`), Phase 0 S2 (`p0_s2_c0_cal`), S4/S3 skill evals (`s4eval_*`, `carry_eval_*`), image sets (`e3dev_*`). Each run's log shows `omni.physx.gpu-110.1.13`.
+- 5.0 numbers appear only as labelled context rows in §1 and §4: R0-ref, R4, R5, stack-A run `s2_e1_g030_d1_x2`, the training-code check. Their logs load `~/isaacsim` Kit `Isaac-Sim/5.0`. Each has a 6.0.1 counterpart, so nothing needs re-running.
+- Crash handling: the job queue (`thesis/scripts/run_queue.sh`) watches each job. It kills a job whose log is silent for 30 min and retries a crashed or killed job up to 3 times. Results are resumable per seed, so a retry continues where the job died. Tested with dummy jobs: retry after exit 3; stall kill twice, then marked failed.
+
+### sim.reset changes no physics value (checked 12/11, `thesis/scripts/simreset_props_diag.py`)
+- The runners call `sim.reset()` before every episode. 2709 values were compared after `env.reset()`, after `sim.reset()`, and after a second `sim.reset()` following 200 steps: **0 differ**.
+  - Values compared: joint stiffness / damping / armature / friction / limits / max force / max velocity, masses, inertias, COMs, shape materials (static/dynamic friction, restitution), contact/rest offsets, Isaac Lab actuator buffers, USD physics attributes incl. solver iteration counts.
+  - Measured values: arm stiffness 2.84 / 103.1, damping 0.40 / 1.30, bottle 0.3 kg, cup 50 kg, bottle shape friction 0.5/0.5, TGS solver, dt 0.02.
+- Two training settings the eval might have missed, also checked:
+  - Training's `dynamics_json` (tuned joint dynamics) is not used by any eval code, so there's nothing for a reset to lose.
+  - Training's `arm_limits_measured.json` equals the eval's baked limits to every digit (margin 0), so the action-to-joint-target mapping is the same.
+
+### Recovery mechanics (paper §7; audited 12/11)
+- **Nothing is teleported during recovery.** State is set directly only at episode start (seeded init) and, in Exp2, at the GT hand-off cup respawn (paper §4).
+- Restart and backtrack act only through `env.step`:
+  - arm and gripper by joint targets;
+  - base by rate-limited velocity commands.
+- Every recovery step counts against the budget (S2: 4200, S4: 6000).
+- Restart base controllers see only what the policy observes: S2 the object at obs [21:24] (C2 noise and occlusion included); S4 the cup at S4 obs [21:24]. No GT. (Before 12/11 they read the GT object pose. In C0 this is the same target, and calibration is re-run as `e1cal_c0_gt2`.)
+- A restart that has not arrived within 600 steps ends the episode as `recovery_timeout` (a failure).
+
 ## 1. Why S2 is 42% here and the checkpoint is named "64%" (no new runs: Phase 0, stack A/B and calibration results)
 
 Same S2 policy throughout (`dp_bc_small/dp_bc_epoch150.pt` + ResiP `resip64%.pt`). Calibration seeds 100000–100099; each row changes one thing from the row above.
@@ -29,7 +57,7 @@ Same S2 policy throughout (`dp_bc_small/dp_bc_epoch150.pt` + ResiP `resip64%.pt`
 | d | **Isaac 5.0 → 6.0.1** | held ≥ 15 | 66% [56, 75] | `s2_e1_g030_d1_x2_i601` |
 | e | **success criterion held ≥ 15 → held ≥ 200 consecutive** (the S2→S4 hand-off rule) | held ≥ 200 | 52% [42, 62] | same run |
 | f | **`sim.reset()` before every episode** (order-independent, reproducible) | held ≥ 200 | 39% [30, 49] (held ≥ 15: 62%) | `p0_s2_c0_cal` |
-| g | Exp1 runner, no-detection arm (one continuous run, budget 4200, the policy may re-try by itself) | held ≥ 200 within budget | **42%** [33, 52] | `e1cal_c0_none` |
+| g | Exp1 runner, no-detection arm (one continuous run, budget 4200, the policy may re-try by itself) | held ≥ 200 within budget | **42%** [33, 52] (held ≥ 15: **64%** [54, 73]) | `e1cal_c0_none` |
 
 Settings that make no difference:
 - **Delay and gripper scale** (R4, 100 envs, held ≥ 200): g0.30/d1 17%, g0.30/d0 14%, g0.25/d1 16%, g0.25/d0 19%. The CIs all overlap.
@@ -43,7 +71,7 @@ Paired tests on the same seeds:
 Reading:
 - "64%" matches the **held ≥ 15 steps, single attempt, few envs** number (62–66% at env=1 in every stack and protocol: rows c, d, f). No surviving log shows how "64%" was measured. With 512 envs, training's own EVAL code gives 31.8% locally.
 - The thesis counts S2 success as **held for 200 consecutive steps** (training's S2→S4 hand-off rule). This criterion accounts for 14–23 points of the drop.
-- Running every episode from a fresh `sim.reset()` makes results reproducible and order-independent. It costs another 13 points on held ≥ 200, but not on held ≥ 15 (66 → 62). The 52% without reset was one draw of an order-dependent process. Why carried-over simulator state helps long holds was not investigated.
+- Running every episode from a fresh `sim.reset()` makes results reproducible and order-independent. It costs another 13 points on held ≥ 200, but not on held ≥ 15 (66 → 62). The 52% without reset was one draw of an order-dependent process. `sim.reset()` changes no physics parameter (§0, 2709 values identical). What carries over without it is the simulator's internal state from the previous episode (solver/contact caches). Why that helps long holds was not investigated.
 - The env-count effect (row b → c) is large and statistically confirmed. Every thesis run uses env=1. Its cause (multi-env GPU PhysX) was not investigated.
 - Decision: proceed with this S2 policy without retraining (user-approved 12/11). The paper's question doesn't depend on the absolute baseline.
 
@@ -51,17 +79,19 @@ Reading:
 
 Strength rule (revised 12/11, STATUS decision 23): pick the strongest queued variant with success ≥ 20%. The condition is kept only if that success is < 35%, i.e. clearly below C0 = 42%. No further calibration after the queued variants.
 
-| condition | setting | N | success |
-|---|---|---|---|
-| C0 | nominal | 100 | 42.0% [32.8, 51.8] |
-| C1a | obj dist 0.6–1.5 m, heading std 0.6, clip ±1.0 | 50 | 46% |
-| C1b | dist 0.6–1.8, heading std 1.0, clip ±1.5 | 50 | 38.0% [25.9, 51.8] |
-| C1c | dist 0.6–1.8, heading std 2.0, clip ±π | (running) | 10/39 = 25.6% |
-| C2a | rel-obs noise σ 0.02, occlusion < 0.15 m | 50 | 32% |
-| C2b | σ 0.04, occlusion < 0.20 m | (queued) | |
-| C3a | delay 2, arm noise σ 0.02 | 50 | 34.0% [22.4, 47.8] |
-| C3b | delay 3, arm noise σ 0.02 | (queued) | |
-| C3c | delay 3, arm noise σ 0.05 | (queued) | |
+| condition | setting | N | success (held ≥ 200) | aux: held ≥ 15 | |
+|---|---|---|---|---|---|
+| C0 | nominal | 100 | 42.0% [32.8, 51.8] | 64.0% |  |
+| C1a | obj dist 0.6–1.5 m, heading std 0.6, clip ±1.0 | 50 | 46.0% [33.0, 59.6] | 62.0% |  |
+| C1b | dist 0.6–1.8, heading std 1.0, clip ±1.5 | 50 | 38.0% [25.9, 51.8] | 52.0% |  |
+| C1c | dist 0.6–1.8, heading std 2.0, clip ±π | 50 | 24.0% [14.3, 37.4] | 46.0% | → **C1** |
+| C2a | rel-obs noise σ 0.02, occlusion < 0.15 m | 50 | 32.0% [20.8, 45.8] | 48.0% | → **C2** |
+| C2b | σ 0.04, occlusion < 0.20 m | 50 | 6.0% [2.1, 16.2] | 18.0% | too strong |
+| C3a | delay 2, arm noise σ 0.02 | 50 | 34.0% [22.4, 47.8] | 58.0% |  |
+| C3b | delay 3, arm noise σ 0.02 | 50 | 28.0% [17.5, 41.7] | 48.0% | → **C3** |
+| C3c | delay 3, arm noise σ 0.05 | 50 | 14.0% [7.0, 26.2] | 38.0% | too strong |
+
+The held ≥ 15 column is for comparison with training's "64%". Note: training's "held" also required verified grasp, dual contact and EE < 0.10. Here held = eval_s3 good_hold (gripper < 0.65, contact > 0.55, objZ > 0.05), the same signal as the primary metric.
 
 ## 3. Exp1 C0, first-failure analysis (calibration pair `e1cal_c0_none` vs `e1cal_c0_gt`, N = 50; `thesis/scripts/analyze_first_failure.py`)
 
@@ -83,8 +113,29 @@ Strength rule (revised 12/11, STATUS decision 23): pick the strongest queued var
 - In the 13 recoverable cases the no-detection policy toppled the bottle a median 129 steps after the first failure decision (range 24–867).
 - So the final "100% toppled" overstates what recovery can't fix: **44.8% [28.4, 62.5] of failures are recoverable at the first failure** (paper's 30% threshold met).
 - Upper bound (no-detection successes + recoverable first failures) = **34/50 = 68.0%** [54.2, 79.2].
-- GT restart rescued 5 of the 13 recoverable ones. The other 8: second failure after the retry (exhausted) 5, retry ended toppled 2, toppled during the recovery motion 1.
+- GT restart rescued 5 of the 13 recoverable ones. Why the other 8 were not rescued:
+
+| reason | n | how the episode ended |
+|---|---|---|
+| retries used up, bottle still standing | 5 | all lift_drop again; §7 allows 1 retry after a lift drop |
+| knocked over by the policy during the retry | 2 | grasp_fail, toppled |
+| toppled during the scripted recovery motion | 1 | |
+
+  5 of the 8 end with the bottle still standing, so the recovery-count limit (pre-registered, §7) is the main cap on GT recovery here, not the recovery motion.
 - GT arm: 26/50 = 52.0%, broken 0 (exact McNemar 5 vs 0, p = 0.0625 at N = 50).
 - The unrecoverable 32% of episodes (16/50) are mostly topples during the grasp attempt itself (grasp_fail toppled 10). Earlier detection can't help those. The policy needs to get better.
 
 Main experiment numbers (test seeds, N = 200) will replace these.
+
+## 4. S4 place: history before Exp2a (lifted hand-off, place_rest = success)
+
+| result | stack | protocol | policy | S4 success |
+|---|---|---|---|---|
+| "11%" (old manual) | 5.0 | eval_s3 batched path, S2 grip 0.25, delay 0, lifted episodes as denominator; logs lost (paper §3) | deployed 55D BC + ResiP v25 (`resip_final`, iter 83) | 11% (unverifiable) |
+| R0-ref | 5.0 | unmodified eval_s3, 100 envs, 100 episodes, round-synchronous hand-off | same | 0/100 [0, 3.7] |
+| `s4eval_base_v25` | **6.0.1** | thesis runner, env=1, immediate GT hand-off (hold 200), cup 50 kg, limit 4000, calibration seeds | same | 1/30 = 3.3% |
+| `s4eval_bcv4` | **6.0.1** | same as above | **new BC v4** (`thesis_s4bc_v4`, no ResiP; STATUS decision 21) | **23/30 = 76.7%** (paired p = 4.8e-7) |
+| Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner`, test seeds N = 200, budget 6000 | BC v4 | (queued) |
+
+- The old 11% and the thesis numbers differ in stack, protocol and denominator. On the same 6.0.1 protocol the deployed policy reaches 3.3% and the thesis S4 policy 76.7%.
+

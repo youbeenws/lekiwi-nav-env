@@ -137,6 +137,22 @@
       - Calibration → dev S2 images → exec / backtrack-K calibration → dev S4 images → Exp1 C0 arms → Exp1 C1–C3 arms → Exp2a (P2, also the Exp3 S4 test images, P1) → Exp1b C0, C1 (P2) → closed-loop VLM / Fusion (Exp1 C0, C2) → Exp2b (P3) → Exp1b C2/C3.
       - If time runs short, drop in this order: P4 → P3 → Exp1b extra conditions.
 
+24. **User feedback 2026-12-11 17:30 (second round; all items checked against code/data, RESULTS.md §0–§4):**
+    - **Simulator version.** The feedback's prose said "run the paper experiments on 5.0" but its instructions said "unify on 6.0.1". Followed 6.0.1: 5.0 can't render on this driver and the VLM judge needs images (decision 14).
+      - Every thesis result is 6.0.1 (each log loads PhysX 110.1.13). 5.0 appears only in labelled context rows (R0-ref, R4, R5, stack-A, training-code check), each with a 6.0.1 counterpart. Nothing to re-run.
+      - RESULTS §0 records "training 5.0 / evaluation 6.0.1" with the held ≥ 15 evidence (63% vs 66%; Exp1 runner 64%).
+    - **sim.reset vs physics values:** 0 of 2709 values change (`thesis/scripts/simreset_props_diag.py`). Training's tuned `dynamics_json` is not used by any eval code. The measured arm limits equal the baked ones. The 13-point no-reset/reset gap is not a reverted parameter.
+    - **Recovery mechanics.** No teleporting (only episode start and the Exp2 hand-off set state directly); all recovery steps are in the budget.
+      - The restart base controllers used the GT object/cup pose. They now drive from the policy's own observation (S2 obs [21:24] incl. C2 noise/occlusion; S4 obs [21:24]).
+      - Not arrived within 600 steps → `recovery_timeout` (failure).
+      - C0 smoke test: same end pose as before (100005: dist 0.983, e_yaw −0.004, 141 steps).
+      - Calibration re-run `e1cal_c0_gt2` (N=50) queued next, to compare with the old 52%.
+    - **Crash handling:** `run_queue.sh` now has a per-job stall watchdog (30 min) and up to 3 retries (resume per seed). The queue was switched to it at a job boundary 17:46 (old loop stopped by PID, running job left to finish).
+    - **Not-rescued 8 (C0 GT):** 5 retries used up with the bottle still standing (lift_drop again, limit 1), 2 knocked over by the policy during the retry, 1 toppled during the recovery motion.
+    - **held ≥ 15** is now logged per episode (`max_good_run`, `hold15`) and reported by `analyze_rec.py` for every arm (from traces for older runs). Primary metric stays held ≥ 200. C0 no-detection: 64%.
+    - **C3 = C3b** (delay 3, arm noise 0.02: 28%; C3c 14% too strong). Exp1 main C3 arms queued after C2.
+    - **CPU (read only, not changed):** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).

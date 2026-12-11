@@ -30,6 +30,11 @@
  "n_first_decisions": 29,
  "upper_bound": 34,
  "gt_rescued": 5,
+ "not_rescued_why": {
+  "knocked over during a retry (by the policy) | grasp_fail | toppled": 2,
+  "retries used up, bottle still standing | lift_drop | standing": 5,
+  "toppled during the recovery motion | grasp_fail | standing": 1
+ },
  "gt_success": 26,
  "broken": 0,
  "rows": [
@@ -79,7 +84,11 @@
    "state": "standing",
    "t_topple": 1107,
    "up_at_t1": 0.9999933242797852,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "knocked over during a retry (by the policy)",
+   "last_ftype": "grasp_fail",
+   "last_state": "toppled",
+   "gt_n_rec": 1
   },
   {
    "seed": 100006,
@@ -115,7 +124,11 @@
    "state": "standing",
    "t_topple": 340,
    "up_at_t1": 0.9716770648956299,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "retries used up, bottle still standing",
+   "last_ftype": "lift_drop",
+   "last_state": "standing",
+   "gt_n_rec": 1
   },
   {
    "seed": 100014,
@@ -127,7 +140,11 @@
    "state": "standing",
    "t_topple": 364,
    "up_at_t1": 0.9999956488609314,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "retries used up, bottle still standing",
+   "last_ftype": "lift_drop",
+   "last_state": "standing",
+   "gt_n_rec": 1
   },
   {
    "seed": 100015,
@@ -151,7 +168,11 @@
    "state": "standing",
    "t_topple": 316,
    "up_at_t1": 0.9999948740005493,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "retries used up, bottle still standing",
+   "last_ftype": "lift_drop",
+   "last_state": "standing",
+   "gt_n_rec": 1
   },
   {
    "seed": 100017,
@@ -223,7 +244,11 @@
    "state": "standing",
    "t_topple": 1051,
    "up_at_t1": 0.9999914765357971,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "knocked over during a retry (by the policy)",
+   "last_ftype": "grasp_fail",
+   "last_state": "toppled",
+   "gt_n_rec": 1
   },
   {
    "seed": 100026,
@@ -247,7 +272,11 @@
    "state": "standing",
    "t_topple": 690,
    "up_at_t1": 0.9887627959251404,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "retries used up, bottle still standing",
+   "last_ftype": "lift_drop",
+   "last_state": "standing",
+   "gt_n_rec": 1
   },
   {
    "seed": 100032,
@@ -307,7 +336,11 @@
    "state": "standing",
    "t_topple": 421,
    "up_at_t1": 0.9999933242797852,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "retries used up, bottle still standing",
+   "last_ftype": "lift_drop",
+   "last_state": "standing",
+   "gt_n_rec": 1
   },
   {
    "seed": 100041,
@@ -379,7 +412,11 @@
    "state": "standing",
    "t_topple": 381,
    "up_at_t1": 0.9998671412467957,
-   "timing": "after_first_decision"
+   "timing": "after_first_decision",
+   "lost_why": "toppled during the recovery motion",
+   "last_ftype": "grasp_fail",
+   "last_state": "standing",
+   "gt_n_rec": 1
   }
  ]
 }

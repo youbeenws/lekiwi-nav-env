@@ -154,6 +154,20 @@ def main():
     resc = sum(r["gt_success"] for r in recov)
     print(f"GT restart on the recoverable ones: rescued {resc}/{len(recov)}; outcomes "
           f"{dict(Counter(r['gt_status'] for r in recov))}")
+    # why the recoverable ones were not rescued (status of the GT arm + the failure that ended it)
+    WHY = {"exhausted": "retries used up, bottle still standing", "terminated_toppled": "knocked over during a retry "
+           "(by the policy)", "toppled_during_recovery": "toppled during the recovery motion",
+           "recovery_timeout": "recovery motion did not arrive", "budget": "budget ran out"}
+    lost = [r for r in recov if not r["gt_success"]]
+    why = Counter()
+    for r in lost:
+        g = G0[r["seed"]]
+        last = [e for e in g["events"] if e["pt"] == "J3"][-1]
+        why[(WHY.get(g["status"], g["status"]), last.get("ftype"), last.get("ostate"))] += 1
+        r["lost_why"] = WHY.get(g["status"], g["status"])
+        r["last_ftype"], r["last_state"], r["gt_n_rec"] = last.get("ftype"), last.get("ostate"), g["n_rec"]
+    print(f"not rescued {len(lost)}: " + "; ".join(f"{k[0]} [last failure {k[1]}, {k[2]}] x{v}" for k, v in
+                                               sorted(why.items(), key=lambda kv: -kv[1])))
     S_gt = sum(G0[s]["success"] for s in seeds)
     broken = sum(N0[s]["success"] and not G0[s]["success"] for s in seeds)
     print(f"GT arm success {wilson(S_gt, len(seeds))}; broken (no-detection success -> GT failure) {broken}")
@@ -161,7 +175,8 @@ def main():
                 "timing": {str(k): v for k, v in tim.items()},
                 "ftype_state": {f"{k[0]}|{k[1]}": v for k, v in ft.items()},
                 "recoverable_first": len(recov), "n_first_decisions": n_dec, "upper_bound": ub,
-                "gt_rescued": resc, "gt_success": S_gt, "broken": broken, "rows": rows})
+                "gt_rescued": resc, "not_rescued_why": {" | ".join(map(str, k)): v for k, v in why.items()},
+                "gt_success": S_gt, "broken": broken, "rows": rows})
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
 

@@ -321,8 +321,11 @@ def s2_policy_action(obs30: torch.Tensor) -> torch.Tensor:
 
 
 class Restart:
-    """paper §7 S2 restart: open the gripper -> arm to the S2 reset pose while the base drives (scripted, GT object
-    position like the GT commander) to 1.0 m from the object, facing it with a seeded heading error |e| <= 0.3."""
+    """paper §7 S2 restart: open the gripper -> arm to the S2 reset pose (joint targets) while the base drives
+    (velocity commands) to 1.0 m from the object, facing it with a seeded heading error |e| <= 0.3. No state is set
+    directly; every step goes through env.step and counts against the budget. The base controller sees only the
+    object position the policy sees (obs [21:24], body frame, C2 noise / occlusion included), no GT. Not arrived
+    within --rec_max steps -> the recovery failed (episode status recovery_timeout)."""
 
     def __init__(self, seed, attempt):
         g = np.random.default_rng([int(seed), int(attempt), STREAM_REC])
@@ -331,7 +334,7 @@ class Restart:
         self.q0 = env.robot.data.joint_pos[0, list(env.arm_idx[:6])].clone()
         self.v = torch.zeros(3, device=dev)
 
-    def act(self):
+    def act(self, o):
         k = self.k
         self.k += 1
         a = torch.zeros(9, device=dev)
@@ -344,20 +347,13 @@ class Restart:
             s = s * s * (3 - 2 * s)
             q[:5] = self.q0[:5] + (DEFAULT_Q6[:5] - self.q0[:5]) * s
         a[:6] = q_to_act(q)
-        pr = env.robot.data.root_pos_w[0, :2]
-        po = env.object_pos_w[0, :2]
-        d = pr - po
-        dn = float(torch.norm(d))
-        u = d / max(dn, 1e-6)
-        tgt = po + u * 1.0
-        face = math.atan2(-float(u[1]), -float(u[0])) - math.pi / 2
-        yaw = robot_yaw()
-        e_yaw = wrap(face + self.h_off - yaw)
-        ew = tgt - pr
-        c, s_ = math.cos(yaw), math.sin(yaw)
-        # body frame: +x right, +y forward; world = R(yaw) * (x_b, y_b) with forward = (-sin, cos)
-        ex = c * float(ew[0]) + s_ * float(ew[1])
-        ey = -s_ * float(ew[0]) + c * float(ew[1])
+        # perceived object position in the body frame (+x right, +y forward) = the policy's obs [21:24]
+        rx, ry = float(o[0, 21]), float(o[0, 22])
+        dn = math.hypot(rx, ry)
+        bearing = math.atan2(rx, ry)                 # > 0: object to the right
+        # target = the point on the robot-object line 1.0 m from the object; face the object with offset h_off
+        ex, ey = rx - rx / max(dn, 1e-6), ry - ry / max(dn, 1e-6)
+        e_yaw = wrap(self.h_off - bearing)          # > 0: turn counter-clockwise
         done_pos = abs(ex) < 0.03 and abs(ey) < 0.03 and abs(e_yaw) < 0.05
         cmd = torch.zeros(3, device=dev)
         if k >= 20:
@@ -370,8 +366,9 @@ class Restart:
         a[6] = self.v[0] / MAXV
         a[7] = self.v[1] / MAXV
         a[8] = self.v[2] / MAXW
-        finished = (k >= 140 and done_pos) or k >= args.rec_max
-        return a, finished, {"h_off": self.h_off, "dist": dn, "e_yaw": e_yaw}
+        arrived = k >= 140 and done_pos
+        finished = arrived or k >= args.rec_max
+        return a, finished, {"h_off": self.h_off, "dist": dn, "e_yaw": e_yaw, "timeout": float(finished and not arrived)}
 
 
 class Backtrack:
@@ -383,7 +380,7 @@ class Backtrack:
         self.b = [h[1] for h in hist][-K:][::-1]
         self.k = 0
 
-    def act(self):
+    def act(self, o=None):
         a = torch.zeros(9, device=dev)
         if self.k < len(self.q):
             a[:6] = q_to_act(self.q[self.k])
@@ -441,6 +438,7 @@ for n_ep, seed in enumerate(pending):
     mode, rec = POLICY, None
     t_att = 0
     good_run = 0
+    max_good_run, hold15_t = 0, -1      # auxiliary metric: held >= 15 consecutive steps (training's SR definition)
     good_off = 0
     trig_run = 0
     win_k, jd_check, close_run, j1_done = 0, 0, 0, False
@@ -471,7 +469,7 @@ for n_ep, seed in enumerate(pending):
         if mode == POLICY:
             act = s2_policy_action(o)[0]
         else:
-            act, fin, rec_info = rec.act()
+            act, fin, rec_info = rec.act(o)
         if args.arm_noise > 0:
             act = act.clone()
             act[:5] = (act[:5] + torch.tensor(gcond.normal(0.0, args.arm_noise, 5), dtype=act.dtype, device=dev)).clamp(-1, 1)
@@ -502,6 +500,9 @@ for n_ep, seed in enumerate(pending):
         oz = objz(); up = upright()
         good = (grip < GTHR) and (cf > CTHR) and (oz > 0.05)
         good_run = good_run + 1 if good else 0
+        max_good_run = max(max_good_run, good_run)
+        if hold15_t < 0 and good_run >= 15:
+            hold15_t = t + 1
         good_off = 0 if good else good_off + 1
         gq.append((grip - grip_tgt, cf))
         if mode == POLICY:
@@ -547,6 +548,9 @@ for n_ep, seed in enumerate(pending):
                                  "upright_after": round(up, 3), "toppled_during": up < UP_THR})
                 if up < UP_THR:
                     status = "toppled_during_recovery"
+                    break
+                if rec_info.get("timeout"):
+                    status = "recovery_timeout"   # did not reach the restart pose within --rec_max: recovery failed
                     break
                 attempt += 1
                 s2_dp.reset_envs([0], [S.dp_seed(seed, attempt, S.STREAM_S2_DP)])
@@ -644,6 +648,7 @@ for n_ep, seed in enumerate(pending):
                "action": args.action, "success": status == "success", "status": status, "success_t": success_t,
                "steps": steps_used, "saved": (args.budget - steps_used) if status != "success" else 0,
                "attempts": attempt + 1, "n_rec": n_rec, "events": events, "recs": recs,
+               "max_good_run": max_good_run, "hold15": hold15_t > 0, "hold15_t": hold15_t,
                "obj_moved": round(float(torch.norm(env.object_pos_w[0, :2] - obj0)), 3),
                "vlm_calls": getattr(judge, "log", None) if judge is not None else None,
                "fusion_split": ([judge.n_exec, judge.n_vlm] if args.judge == "fusion" else None),
