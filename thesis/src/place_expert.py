@@ -55,10 +55,10 @@ class PlaceExpert:
         # station-keeping during lowering (= cup body position when lowering starts)
         self.target_jitter = target_jitter
         self.setdown_rate = setdown_rate
-        # DART-style execution pauses (v4c demos): up to pause_n seeded pauses of 8-16 steps during the late lowering /
+        # DART-style execution pauses (v4c demos): up to pause_n seeded pauses of 6-12 steps during the late lowering /
         # pre-touch set-down. The EXECUTED arm/grip target freezes while the expert's clock keeps running; the recorded
         # label (last_label) stays the expert's own action, so the demos contain static-arm, bottle-in-the-air states
-        # labelled with the continuing descent (the BC stalled exactly there). Catch-up after a pause <= 16*0.004 rad.
+        # labelled with the continuing descent (the BC stalled exactly there). Catch-up after a pause <= 12*0.004 rad.
         self.pause_n = int(pause_n)
         self.p_start = torch.full((num_envs, max(self.pause_n, 1)), -1, dtype=torch.long, device=device)
         self.p_len = torch.zeros((num_envs, max(self.pause_n, 1)), dtype=torch.long, device=device)
@@ -138,10 +138,16 @@ class PlaceExpert:
             for j, sd in zip(ids.tolist(), seeds):
                 r = np.random.RandomState((int(sd) + 31) % (2 ** 32))
                 n = int(r.randint(1, self.pause_n + 1))
-                st_ = np.sort(r.randint(T // 2, T + 60, size=n))
-                for q in range(n):
-                    self.p_start[j, q] = int(st_[q])
-                    self.p_len[j, q] = int(r.randint(8, 17))
+                st_ = []
+                for _ in range(50):   # starts >= 40 steps apart (back-to-back pauses gave a 23-step freeze)
+                    c_ = int(r.randint(T // 2, T + 60))
+                    if all(abs(c_ - x) >= 40 for x in st_):
+                        st_.append(c_)
+                    if len(st_) == n:
+                        break
+                for q, c_ in enumerate(sorted(st_)):
+                    self.p_start[j, q] = c_
+                    self.p_len[j, q] = int(r.randint(6, 13))
         tgt = self.env.robot.data.joint_pos_target
         idx = list(self.env.arm_idx[:6])
         self.q_hand[ids] = tgt[ids][:, idx[:5]]
@@ -308,7 +314,10 @@ class PlaceExpert:
             pre_touch = (self.stage == 1) | ((self.stage == 2) & (self.open_k < 0) & (self.low_ct == 0))
             inside = ((lk.unsqueeze(1) >= self.p_start) & (lk.unsqueeze(1) < self.p_start + self.p_len) & (self.p_start >= 0)).any(1)
             first = ((lk.unsqueeze(1) == self.p_start) & (self.p_start >= 0)).any(1)
-            pz = inside & pre_touch & active
+            # only while the bottle is > 2 cm above the floor: the catch-up after a pause near the floor drove it down at
+            # 0.65 m/s (demo 410000)
+            objz_now = self.env.object_pos_w[:, 2] - self.env.scene.env_origins[:, 2]
+            pz = inside & pre_touch & active & (objz_now > 0.055)
             self.frozen[first & pz] = self.prev_applied[first & pz, :6]
             out[pz, :6] = self.frozen[pz]
         self.prev_applied = out.clone()
