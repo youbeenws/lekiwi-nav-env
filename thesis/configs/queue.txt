@@ -27,5 +27,7 @@ e1_c0_nfa01 thesis/src/rec_runner.py --headless --name e1_c0_nfa01 --split test 
 e1_c0_nfa03 thesis/src/rec_runner.py --headless --name e1_c0_nfa03 --split test --n 200 --judge noisy --noisy_mode fa --noisy_p 0.3 --action restart --cond C0
 e1_c0_nmiss01 thesis/src/rec_runner.py --headless --name e1_c0_nmiss01 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.1 --action restart --cond C0
 e1_c0_nmiss03 thesis/src/rec_runner.py --headless --name e1_c0_nmiss03 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.3 --action restart --cond C0
-# ===== Exp2a: S4 judgments without recovery (test seeds, N=200), new S4 BC v4, images at Js / J4 / post-drop J3 =====
-e2a_s4 thesis/src/runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --mode s2s4 --split test --n 200 --num_envs 1 --s2_grip 0.25 --delay 1 --s2_rule nominal --s2_limit_mult 2 --s4_bc checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt --s4_resip none --s4_max 6000 --s4_stop_on_rest 300 --s4_post_done 60 --dest_mass 50
+# ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
+e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none
+e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt
+e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec
