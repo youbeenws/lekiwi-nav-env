@@ -1,0 +1,6 @@
+A mobile robot arm was asked to place a small white bottle upright on the floor next to a cup, and has just opened its gripper to let go of it.
+The image is from a camera on the robot's wrist, looking along the gripper; the two grey gripper fingers are always visible at the bottom of the image.
+If the bottle was placed, it stands upright right in front of the open fingers: you see its round white cap from above, close to the fingers.
+If no bottle is there (only the floor, a wall or the cup are visible), or the bottle is lying on its side, it was not placed.
+Question: was the bottle placed upright right in front of the gripper?
+Answer with exactly one word: PLACED or NOT_PLACED.

@@ -1,0 +1,5 @@
+The image is from a camera on a robot's wrist; the two grey gripper fingers are always visible at the bottom of the image.
+Look only at the area directly above and between the two fingers.
+Is the top of a white bottle (a round white cap) visible there, standing on the grey floor?
+Answer PLACED if a white bottle cap is clearly visible right there, or NOT_PLACED if that area shows only floor, a plain wall, or no bottle.
+Answer with exactly one word: PLACED or NOT_PLACED.
