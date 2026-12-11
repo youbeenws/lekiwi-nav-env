@@ -2,11 +2,13 @@
 
 ## Exp1: judges per condition (restart), paired with the no-detection arm
 
+Steps: per episode, mean over all episodes; the no-detection arm's failures count at the full budget (4200; its early stop of toppled episodes is only a compute shortcut). Steps saved = budget - steps on failed episodes, mean over all episodes.
+
 ### C0
 
 | arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_none | 200 | 41.5% [34.9, 48.4] |  |  |  | 56% | 493 | 2170 | 0 (0/0) | 0 (0 early) | - |
+| e1_c0_none | 200 | 41.5% [34.9, 48.4] |  |  |  | 56% | 2662 | 0 | 0 (0/0) | 0 (0 early) | - |
 | e1_c0_gt | 200 | 44.0% [37.3, 50.9] | +2.5 | 16 / 11 (0) | 0.442 | 60% | 501 | 2078 | 73 (19/68) | 0 (0 early) | - |
 | e1_c0_exec | 200 | 43.0% [36.3, 49.9] | +1.5 | 15 / 12 (5) | 0.701 | 59% | 531 | 2082 | 132 (18/132) | 10 (8 early) | - |
 
