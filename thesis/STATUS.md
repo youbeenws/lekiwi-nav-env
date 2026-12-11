@@ -1,6 +1,9 @@
 # thesis STATUS
 
 ## Decisions needed from the user
+- **(§12, 2026-12-11 15:40) Phase 0 S2 criterion missed under the deterministic protocol.** S2 alone, nominal (grip 0.30, delay 1, env=1, sim.reset per episode), calibration 100 seeds: **39/100 = 39% [30.0, 48.8]** (criterion ≥ 50%). The earlier 52% was measured before decision 15 (no per-episode sim.reset → episodes depended on run order); paired difference 23 vs 10, exact McNemar p = 0.035. Other sim.reset runs give S2 per-attempt success 43–54% (grip 0.25). Recoverable ratio of the failures is 65.6% (≥ 30%, no §10 flag).
+  - **Default if no answer (what I'm doing now): proceed with the current S2 checkpoint, no S2 retraining** (S2 policy changes are outside the paper's scope; your earlier directive was "S2 light tuning only"). A lower first-attempt rate leaves more failures for detection/recovery, so the paper's questions don't change.
+  - Alternative: spend ~half a day on S2 light tuning first (Exp1 would then start 12/12 noon).
 - None open. (Resolved: GUI crash → 6.0.1 stack, decision 14. The §12 S2 17% item was the 100-env protocol; env=1 gives 52% on 6.0.1.)
 - **User directive 2026-12-11 (overrides the Phase 0/1 validation order):** stop validation, first improve S3 (carry) and S4 (place) success; S2 light tuning only. Thorough over fast. See decision 16.
 
@@ -83,6 +86,33 @@
     - S4 BC v4 failures (7): 4 drops within 37–193 steps of the hand-off (S2 grasp slips, baseline also dropped on all 4), 3 timeouts (baseline also failed all 3): 100012 released 0.20 m from the cup (outside the 0.18 radius; the BC then hovered half-retracted, an out-of-distribution state), 100015 arm1 at its cap with the bottle 1.3 cm up and the gripper never opened (the demos' 10-step static wait before opening is still an ambiguous label), plus one more. Follow-ups: open immediately at the cap; stronger base station-keeping during lowering.
     - Checkpoints: `checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt` (S4), `checkpoints/thesis_carrybc_v2/dp_bc_epoch300.pt` (carry). Results: `thesis/results/s4eval_{base_v25,bcv4}.jsonl`, `thesis/results/carry_eval_{base,bcv2}.jsonl` (carry_eval_base: first 17 seeds from `thesis/data/diag/carry_base_bcresip`, same protocol).
     - Carry BC v2 turns at 0.2 action (0.6 rad/s) vs 0.33 for the deployed BC (its demos' turn rate); the carry_ok comparison is otherwise the same protocol.
+
+22. **Exp1/1b design details (2026-12-11 15:40, `thesis/src/rec_runner.py`, `judges.py`).** Filled in per the paper's principles (training conditions first, same conditions for every arm, no GT help for the no-detection arm).
+    - **Runner.** num_envs=1, sequential (user rule, decision 12), so the vectorized per-env structure of §9 isn't needed. Bitwise deterministic: the same seed repeats exactly across runs and processes, so arms are paired up to the first intervention. Not bitwise equal to `runner.py` (1e-7 float differences grow chaotically). So the Exp1 baseline is the rec_runner `none` arm, not R4.
+    - **Budget.** Attempt limit 1400 (= 2 × training 700, user rule), total budget 4200 (1 attempt + 2 retries) for every arm, including the steps scripted recovery uses. Primary metric for every arm: GT eval_s3 good_hold for 200 consecutive steps within the budget.
+    - **No-detection arm.** The policy runs for the whole budget (it may re-grasp by itself). Computational shortcut: stop once the object has lain toppled (upright < 0.7, not held) for 100 steps (outcome fixed). `runner.py`'s topple rule (objZ < 0.026) is NOT used: seed 100004 went below 0.026 at step 288 and the policy still succeeded at step 581.
+    - **J1 trigger (non-GT).**
+      - Fires when the gripper is measured closed (< 0.65, counted only after it has opened; the reset pose has it at 0 rad) and the arm is within 0.15 rad (L∞) of the lift pose with max |finite-difference joint velocity| < 0.5 rad/s for 5 steps. Otherwise it fires at the attempt limit.
+      - The lift pose is the median arm pose over hold-run ≥ 180 steps in successful calibration attempts: [-0.022, -0.193, 0.274, -1.408, -0.045]. The S2 policy lifts for ~150–180 steps after grasping, so earlier hold steps are mid-motion.
+      - On calibration it fires while holding, before GT success, in 35/39 successful attempts (median 156 steps after the first hold).
+    - **Jd over the whole lift phase.**
+      - Every 10 steps once the gripper has been measured closed for ≥ 30 steps, until it re-opens. Question: "is the object out of the gripper now?" GT = good_hold off ≥ 5 steps.
+      - Why: 30 of 37 calibration lift drops are still standing 30 steps after the hold breaks and topple later. A Jd that only starts after J1 would judge them at the attempt limit, when they are already down.
+      - Failure type comes from GT history: lift_drop if held earlier in the attempt, else grasp_fail; a judge failure while GT still holds = false_alarm.
+    - **J3.** GT upright ≥ 0.7 = standing. ExecFeedback → "unknown" (recover once, §7 table).
+    - **Recovery limits (§7 table).** grasp_fail / J1 fail + standing → 2. lift_drop + standing → 1. unknown → 1. toppled → terminate. Toppled after a recovery → "toppled_during_recovery".
+    - **NoisyGT.**
+      - J1: one flip per decision.
+      - Jd: noise drawn once per lift window. A false alarm falls on one of the first 15 checks w.p. p; a real drop is missed for the whole window w.p. p. A per-check flip would make the false-alarm rate grow with the number of checks.
+      - J3 flips only in sym mode (fa/miss keep J3 = GT).
+    - **ExecFeedback thresholds** (calibration p0_s2_c0_cal, `thesis/configs/exec_thr.json`). block = mean over 5 steps of (measured − commanded gripper angle): the jaw is held open by the bottle.
+      - J1 held iff block > 0.0066 (bal. acc 1.000, n=100).
+      - Jd dropped iff block < 0.0093 (bal. acc 0.988, n=1455).
+      - Contact force is not needed (kept as an optional auxiliary gate).
+    - **Restart (scripted).** Gripper opens to 1.2 rad; the arm interpolates to the S2 reset pose (all zeros) over 80 steps while the base drives (rate-limited P control on the GT object position, like the GT commander) to 1.0 m from the object along the current object→robot ray, facing it with a seeded heading error N(0, 0.3) clipped to ±0.3. The gripper returns to 0 at the end. ~140–600 steps. wz command sign is opposite to the yaw rate (as in place_expert).
+    - **Backtrack.** The last K measured arm+gripper positions replayed in reverse as targets, recorded base commands reversed with flipped sign, then DP reset (seed of the next attempt). K candidates from calibration: median steps from first closure to the failure moment m = 51 → {25, 51, 102}.
+    - **Select.** Gripper–object distance from the policy's own object-relative input (C2 noise included) minus the FK EE position, and object bearing; backtrack iff distance ≤ r_thr and |bearing| ≤ 0.5.
+    - **Phase 0 S2 nominal on 6.0.1 with sim.reset: 39%; recoverable ratio 40/61 = 65.6%** (standing 38, holding 2, toppled 21; grasp_fail 24 = 8 standing / 16 toppled; lift_drop 37 = 30 standing / 2 holding / 5 toppled).
 
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
