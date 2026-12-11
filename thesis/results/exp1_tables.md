@@ -16,11 +16,13 @@ Steps: per episode, mean over all episodes; the no-detection arm's failures coun
 
 | arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 14 | 21.4% [7.6, 47.6] | -21.4 | 0 / 3 (2) | 0.25 | 57% | 491 (p 0.016) | 2896 | 8 (0/7) | 2 (0 early) | - |
+| e1_c0_nsym01 | 200 | 35.5% [29.2, 42.3] | -6.0 | 11 / 23 (13) | 0.0576 | 59% | 592 (p 1.1e-22) | 2303 | 96 (16/86) | 26 (2 early) | - |
+| e1_c0_nsym03 | 68 | 26.5% [17.4, 38.0] | -17.6 | 2 / 14 (11) | 0.00418 | 57% | 705 (p 4.9e-08) | 2530 | 35 (4/32) | 15 (0 early) | - |
 
 Same arms paired with the GT arm (cost of judge errors relative to a perfect judge):
 
 | arm | N | success [95% CI] | Δ vs GT (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs GT) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 14 | 21.4% [7.6, 47.6] | -14.3 | 0 / 2 (2) | 0.5 | 57% | 491 (p 0.0076) | 2896 | 8 (0/7) | 2 (0 early) | - |
+| e1_c0_nsym01 | 200 | 35.5% [29.2, 42.3] | -8.5 | 1 / 18 (16) | 7.63e-05 | 59% | 592 (p 2.6e-21) | 2303 | 96 (16/86) | 26 (2 early) | - |
+| e1_c0_nsym03 | 68 | 26.5% [17.4, 38.0] | -17.6 | 1 / 13 (10) | 0.00183 | 57% | 705 (p 2.2e-08) | 2530 | 35 (4/32) | 15 (0 early) | - |
 
