@@ -12,8 +12,9 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 | precision | **bf16** weights and compute (`torch_dtype=torch.bfloat16`), no quantization; 16.3 GiB on the GPU |
 | decoding | greedy (`do_sample=False`) = temperature 0; `max_new_tokens` 8; answers parsed to fixed words, anything else = "unknown" |
 | serving | local, Hugging Face transformers 5.27.0 + torch 2.11.0+cu128, OpenAI-compatible `/v1/chat/completions` (`thesis/scripts/local_vlm_server.py`), one request at a time, on the same RTX 3090 as the simulator (no A100 rental, user-approved 12/11) |
-| input | 2 images per question: wrist camera, then base camera, 640x400 JPEG (base64), prompt files `thesis/prompts/<ver>/` |
-| latency | ~0.3 s per question (smoke test) |
+| input | 640x400 JPEG (base64), prompt files `thesis/prompts/<ver>/`; cameras per question from `keys.json`. **Frozen prompt v7** (chosen on dev images only, STATUS decision 24): J1, Jd = wrist image only, binary answer (HELD / NOT_HELD, HELD / DROPPED); J3 = wrist + base images (STANDING / TOPPLED / UNKNOWN); J4 = base image |
+| dev accuracy (v7, `e3dev_s2_gt`, 100 dev episodes) | balanced accuracy J1 0.97 (n=51), Jd 0.95 (n=154), J3 0.83 (n=85). J3 errors: toppled bottles hidden behind the arm in the base view |
+| latency | p50 0.23–0.28 s per question (dev run) |
 
 - Exp3 (judge accuracy) is run **offline on the images saved at the judgment points** (`thesis/scripts/vlm_offline.py`), so it doesn't share the GPU with the simulator. Closed-loop VLM/Fusion arms (paper §9: Exp1 C0, C2) use the same server and settings.
 

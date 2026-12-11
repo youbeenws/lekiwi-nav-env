@@ -11,5 +11,84 @@
   "n_j1": 100,
   "n_jd": 1455
  },
- "fit_on": "thesis/data/traces/p0_s2_c0_cal"
+ "fit_on": "thesis/data/traces/p0_s2_c0_cal",
+ "fusion_margin": 0.03,
+ "fusion_fit": {
+  "runs": [
+   "e1cal_c0_gt",
+   "e1cal_c0_gt2",
+   "e1cal_c0_exec"
+  ],
+  "vlm_dev": "thesis/results/vlm_offline_dev_s2_full_v7.json",
+  "vlm_jd_error": 0.0519,
+  "n_checks": 671,
+  "share_to_vlm": 0.1133,
+  "exec_errors_outside": 0,
+  "bands": [
+   {
+    "band": [
+     0.0,
+     0.002
+    ],
+    "n": 4,
+    "exec_error_rate": 0.75
+   },
+   {
+    "band": [
+     0.002,
+     0.005
+    ],
+    "n": 3,
+    "exec_error_rate": 0.0
+   },
+   {
+    "band": [
+     0.005,
+     0.01
+    ],
+    "n": 47,
+    "exec_error_rate": 0.1277
+   },
+   {
+    "band": [
+     0.01,
+     0.015
+    ],
+    "n": 11,
+    "exec_error_rate": 0.2727
+   },
+   {
+    "band": [
+     0.015,
+     0.02
+    ],
+    "n": 3,
+    "exec_error_rate": 0.0
+   },
+   {
+    "band": [
+     0.02,
+     0.03
+    ],
+    "n": 8,
+    "exec_error_rate": 0.125
+   },
+   {
+    "band": [
+     0.03,
+     0.05
+    ],
+    "n": 204,
+    "exec_error_rate": 0.0
+   },
+   {
+    "band": [
+     0.05,
+     1.0
+    ],
+    "n": 391,
+    "exec_error_rate": 0.0
+   }
+  ]
+ }
 }
