@@ -12,6 +12,14 @@ Steps: per episode, mean over all episodes; the no-detection arm's failures coun
 | e1_c0_gt | 200 | 44.0% [37.3, 50.9] | +2.5 | 16 / 11 (0) | 0.442 | 60% | 501 (p 1.2e-22) | 2078 | 73 (19/68) | 0 (0 early) | - |
 | e1_c0_exec | 200 | 43.0% [36.3, 49.9] | +1.5 | 15 / 12 (5) | 0.701 | 59% | 531 (p 1.1e-22) | 2082 | 132 (18/132) | 10 (8 early) | - |
 
+### C1
+
+| arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| e1_c1_none | 200 | 43.0% [36.3, 49.9] |  |  |  | 58% | 2611 | 0 | 0 (0/0) | 0 (0 early) | - |
+| e1_c1_gt | 200 | 47.0% [40.2, 53.9] | +4.0 | 18 / 10 (0) | 0.185 | 64% | 539 (p 4.4e-22) | 1948 | 76 (23/71) | 0 (0 early) | - |
+| e1_c1_exec | 200 | 48.0% [41.2, 54.9] | +5.0 | 20 / 10 (0) | 0.0987 | 64% | 571 (p 4.2e-22) | 1880 | 129 (25/129) | 8 (6 early) | - |
+
 ## NoisyGT (C0, restart): error mode × rate, paired with the no-detection arm
 
 | arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
