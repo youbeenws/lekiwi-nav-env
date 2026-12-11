@@ -80,6 +80,8 @@ p.add_argument("--dest_object_usd", default=f"{OBJ_DIR}/ACE_Coffee_Mug_Kristen_1
 p.add_argument("--gripper_contact_prim_path", default="/World/envs/env_.*/Robot/Moving_Jaw_08d_v1")
 p.add_argument("--out_dir", default=os.path.join(REPO, "thesis", "results"))
 p.add_argument("--trace", type=int, default=1)
+p.add_argument("--cams", type=int, default=0,
+               help="1: render robot cameras at judgment events and save PNGs + labels (needs --enable_cameras)")
 AppLauncher.add_app_launcher_args(p)
 args = p.parse_args()
 app = AppLauncher(args).app
@@ -132,6 +134,30 @@ s2_scale[0:5] = 0.20
 s2_scale[5] = args.s2_grip
 s2_scale[6:9] = 0.35
 ACTIVE = torch.ones(1, dtype=torch.bool, device=dev)
+CAMS = None
+if args.cams:
+    from cams import RobotCams  # noqa: E402
+    from PIL import Image  # noqa: E402
+    CAMS = RobotCams(env)
+    IMG_DIR = os.path.join(REPO, "thesis", "data", "images", args.name)
+    os.makedirs(IMG_DIR, exist_ok=True)
+    img_meta = open(os.path.join(IMG_DIR, "meta.jsonl"), "a")
+
+
+def save_event_images(seed, ev):
+    """Render at a judgment event and save base/wrist PNGs with the event's GT label (Exp 3 / VLM dev set)."""
+    if CAMS is None:
+        return
+    ims = CAMS.capture()
+    stem = f"{seed}_{ev['t']:05d}_{ev['pt']}"
+    files = {}
+    for k, im in ims.items():
+        if im is not None:
+            fn = f"{stem}_{k}.png"
+            Image.fromarray(im).save(os.path.join(IMG_DIR, fn))
+            files[k] = fn
+    img_meta.write(json.dumps({"seed": seed, "run": args.name, **ev, "files": files}) + "\n")
+    img_meta.flush()
 TRIG = json.load(open(args.trigger)) if args.judge != "none" else {}
 LIFT = torch.tensor(TRIG.get("lift_pose", [0.0] * 5), device=dev)
 DEFAULT_Q6 = env.robot.data.default_joint_pos[0, list(env.arm_idx[:6])].clone()
@@ -475,6 +501,7 @@ for n_ep, seed in enumerate(pending):
             events.append({"pt": "J1", "t": t + 1, "t_att": t_att, "at_limit": t_att >= args.att_limit, "gt": gt,
                            "dec": d, "grip": round(grip, 3), "block": round(bm, 4), "cf": round(cm, 2),
                            "good_run": good_run, "first_close_t": first_close_t})
+            save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)})
             if d != "held":
                 fail_point = "J1"
         # Jd: lift-phase window = gripper measured closed (after opening) for >= JD_GRACE steps (non-GT start);
@@ -491,6 +518,8 @@ for n_ep, seed in enumerate(pending):
                 gt = "dropped" if good_off >= 5 else "ok"
                 events.append({"pt": "Jd", "t": t + 1, "gt": gt, "dec": d, "check": jd_check, "grip": round(grip, 3),
                                "block": round(bm, 4), "cf": round(cm, 2), "held_before": att_good})
+                if gt == "dropped" or d == "dropped" or jd_check == 1:
+                    save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)})
                 if d == "dropped":
                     fail_point = "Jd"
         if fail_point is None:
@@ -509,6 +538,7 @@ for n_ep, seed in enumerate(pending):
         ev3 = {"pt": "J3", "t": t + 1, "gt": "standing" if up >= UP_THR else "toppled", "dec": s3, "after": fail_point,
                "ftype": ftype, "ostate": ostate, "moved": round(float(torch.norm(env.object_pos_w[0, :2] - obj0)), 3)}
         events.append(ev3)
+        save_event_images(seed, {**ev3, "upright": round(up, 3), "objz": round(oz, 3)})
         if s3 == "toppled":
             status = "terminated_toppled"
             break
