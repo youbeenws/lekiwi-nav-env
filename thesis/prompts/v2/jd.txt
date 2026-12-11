@@ -1,0 +1,5 @@
+You are monitoring a mobile robot arm that grasped a small white bottle and is lifting it.
+Image 1 is from a camera on the robot's wrist that looks along the gripper: the two grey gripper fingers are at the bottom of the image. When the gripper holds the bottle, the white bottle is seen very close, filling the space between the fingers. When the gripper is empty, only the fingers and the grey floor are visible.
+Image 2 is from a camera on the front of the robot base that looks down at the floor in front of the robot. A bottle lifted by the gripper is usually above this view and not visible in it; a bottle on the floor near the robot is visible in it.
+Question: is the bottle still held between the gripper fingers?
+Answer with exactly one word: HELD, DROPPED, or UNKNOWN (only if you cannot tell).

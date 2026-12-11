@@ -1,7 +1,7 @@
 # thesis STATUS
 
 ## Decisions needed from the user
-- None open (2026-12-11 17:20). Answered by the user on 12/11 (feedback relayed in chat):
+- None open (2026-12-11 17:00). Answered by the user on 12/11 (feedback relayed in chat):
   - **S2 at 42% without retraining: approved.** Required: a per-setting table explaining training "64%" vs 42%, built from existing results → `thesis/RESULTS.md` §1 (no new runs needed).
   - **No A100 rental: approved.** Record the VLM model, precision and temperature → RESULTS.md §0 (Qwen3-VL-8B-Instruct, bf16, greedy = temperature 0). Exp3 runs offline on saved images.
 - None open. (Resolved: GUI crash → 6.0.1 stack, decision 14. The §12 S2 17% item was the 100-env protocol; env=1 gives 52% on 6.0.1.)
@@ -120,11 +120,19 @@
       - Recoverable at the first failure = 13/29 = 44.8%. Upper bound = 34/50 = 68%. GT restart rescued 5/13.
       - The feedback's own figures (12/29 recoverable, 66% bound) were approximations. The measured ones are above.
     - **Pairing check:** 50/50 pairs bitwise identical up to the first failure decision, except float32 rounding in the logged contact-force magnitude (≤ 3.5e-7 relative, no effect on any state or decision). All 20 no-decision episodes have identical results.
-    - **Camera check before image collection (done 17:50): rendering works (no driver change needed), but it found a capture bug, now fixed.**
+    - **Camera check before image collection (done ~17:00): rendering works (no driver change needed), but it found a capture bug, now fixed.**
       - The rgb annotators lag the scene by two renders (`thesis/scripts/cam_latency_diag.py`, 3 trials: renders 1–2 return the old frame, render 3 is mixed, current from render 4). With the old 2 renders per capture every image showed the state of the previous capture. E.g. a held, lifted bottle came out as empty jaws plus a bottle lying far away; Jd and J3 images of the same step differed.
       - Fix: `capture()` renders 6 times. Event saves reuse the capture the judge made at the same step, so the VLM arm saves exactly what the VLM saw.
       - Re-check on the same 8 seeds: held → bottle between the jaws (wrist); dropped-standing → upright bottle in front of the base camera; toppled → lying bottle. Pairing with the camera-less arm still 8/8 bitwise.
       - Images captured before this fix (smoke / camdiag / pipeline-test sets, incl. the 2B/8B pipeline answers) are invalid. No queued image job had run yet.
+    - **Phase 4 (VLM) progress:**
+      - Closed-loop VLM arm smoke-tested: `rec_runner --judge vlm|fusion` starts `local_vlm_server.py` itself (`--vlm_autostart`, dies with the runner) and stops it at the end.
+      - Prompt versions are self-contained: text plus optional `keys.json` naming the cameras per question.
+      - First check on 37 calibration images (8B, bf16):
+        - v1 (both images, generic) gave false "DROPPED" on held bottles.
+        - Wrist-only prompts answered UNKNOWN on every empty-gripper image (plain grey floor).
+        - v5 (wrist only, binary HELD/DROPPED for J1/Jd; base only for J3/J4) gave Jd 10/10, J1 2/2, J3 5/6 (1 unknown).
+      - Prompt selection will be done on the dev images (`e3dev_s2_gt`, `e3dev_s4`) and frozen before any test image is judged.
     - **Queue order (paper §5 priorities):**
       - Calibration → dev S2 images → exec / backtrack-K calibration → dev S4 images → Exp1 C0 arms → Exp1 C1–C3 arms → Exp2a (P2, also the Exp3 S4 test images, P1) → Exp1b C0, C1 (P2) → closed-loop VLM / Fusion (Exp1 C0, C2) → Exp2b (P3) → Exp1b C2/C3.
       - If time runs short, drop in this order: P4 → P3 → Exp1b extra conditions.

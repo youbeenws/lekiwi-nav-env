@@ -144,10 +144,15 @@ class VLMJudge:
     name = "vlm"
 
     def __init__(self, url: str, model: str, prompt_dir: str, timeout: float = 30.0, keys=("wrist", "base")):
+        import json
         import os
         self.url, self.model, self.timeout, self.keys = url.rstrip("/"), model, timeout, keys
         self.prompts = {p: open(os.path.join(prompt_dir, f"{p}.txt")).read().strip() for p in VLM_WORDS}
         self.prompt_dir = prompt_dir
+        # optional <prompt_dir>/keys.json: {point: [camera, ...]} (image order); default = all cameras in `keys` order
+        kf = os.path.join(prompt_dir, "keys.json")
+        kc = json.load(open(kf)) if os.path.exists(kf) else {}
+        self.point_keys = {p: list(kc.get(p, keys)) for p in VLM_WORDS}
         self.log = []
 
     @staticmethod
@@ -164,7 +169,7 @@ class VLMJudge:
         import time
         import requests
         content = [{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{self._b64(images[k])}"}}
-                   for k in self.keys if images.get(k) is not None]
+                   for k in self.point_keys[point] if images.get(k) is not None]
         content.append({"type": "text", "text": self.prompts[point]})
         t0 = time.time()
         raw, ans = "", "unknown"

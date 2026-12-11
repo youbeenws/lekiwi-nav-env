@@ -58,6 +58,9 @@ p.add_argument("--arm_noise", type=float, default=0.0, help="C3: sigma on the no
 p.add_argument("--judge", choices=["none", "gt", "noisy", "exec", "vlm", "fusion"], default="none")
 p.add_argument("--vlm_url", default="http://localhost:8000")
 p.add_argument("--vlm_model", default="Qwen/Qwen3-VL-8B-Instruct")
+p.add_argument("--vlm_autostart", type=int, default=1,
+               help="judge vlm/fusion: if --vlm_url is not answering, start thesis/scripts/local_vlm_server.py (VLM venv) "
+                    "as a child process for this run and stop it at the end")
 p.add_argument("--prompt_dir", default=os.path.join(REPO, "thesis", "prompts", "v1"))
 p.add_argument("--noisy_p", type=float, default=0.1)
 p.add_argument("--noisy_mode", choices=["sym", "fa", "miss"], default="sym")
@@ -145,6 +148,55 @@ if args.cams or args.judge in ("vlm", "fusion"):
     IMG_DIR = os.path.join(REPO, "thesis", "data", "images", args.name)
     os.makedirs(IMG_DIR, exist_ok=True)
     img_meta = open(os.path.join(IMG_DIR, "meta.jsonl"), "a")
+
+
+VLM_PROC = None
+
+
+def vlm_alive() -> bool:
+    import urllib.request
+    try:
+        urllib.request.urlopen(args.vlm_url.rstrip("/") + "/health", timeout=2).read()
+        return True
+    except Exception:
+        return False
+
+
+def start_vlm_server() -> None:
+    """Local Qwen3-VL server for this run (bf16, greedy; RESULTS.md §0). Dies with this process (PR_SET_PDEATHSIG)."""
+    global VLM_PROC
+    import ctypes
+    import signal
+    import subprocess
+    port = args.vlm_url.rstrip("/").rsplit(":", 1)[-1]
+    py = os.path.expanduser("~/.local/share/thesis-vlm-env/bin/python")
+    log = os.path.join(REPO, "thesis", "logs", f"local_vlm_{args.name}_{time.strftime('%Y%m%d_%H%M%S')}.log")
+
+    def pdeath():
+        ctypes.CDLL("libc.so.6").prctl(1, signal.SIGTERM)
+    env_ = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "LD_"))}
+    VLM_PROC = subprocess.Popen([py, os.path.join(REPO, "thesis", "scripts", "local_vlm_server.py"), "--model",
+                                 args.vlm_model, "--port", port], stdout=open(log, "w"), stderr=subprocess.STDOUT,
+                                preexec_fn=pdeath, env=env_)
+    t0 = time.time()
+    while not vlm_alive():
+        if VLM_PROC.poll() is not None or time.time() - t0 > 900:
+            raise RuntimeError(f"local VLM server did not come up (see {log})")
+        time.sleep(3)
+    print(f"[rec] local VLM server up in {time.time() - t0:.0f}s (pid {VLM_PROC.pid}, log {log})")
+
+
+def stop_vlm_server() -> None:
+    if VLM_PROC is not None and VLM_PROC.poll() is None:
+        VLM_PROC.terminate()
+        try:
+            VLM_PROC.wait(timeout=30)
+        except Exception:
+            VLM_PROC.kill()
+
+
+if args.judge in ("vlm", "fusion") and args.vlm_autostart and not vlm_alive():
+    start_vlm_server()
 
 
 def save_event_images(seed, ev, ims=None):
@@ -611,4 +663,5 @@ c.update({"finished": time.strftime("%Y-%m-%d %H:%M:%S"), "wall_s": round(el, 1)
           "steps_per_s": round(tot_steps / max(el, 1e-6), 2)})
 json.dump(c, open(cfg_path, "w"), indent=1)
 print(f"[rec] FINISHED {args.name}: {tot_steps} steps in {el:.0f}s")
+stop_vlm_server()
 os._exit(0)

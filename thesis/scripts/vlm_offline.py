@@ -87,7 +87,8 @@ def main():
     ap.add_argument("--prompt_dir", default=os.path.join(REPO, "thesis", "prompts", "v1"))
     ap.add_argument("--split", default="all")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--keys", default="wrist,base")
+    ap.add_argument("--keys", default="", help="override cameras for every point; default = <prompt_dir>/keys.json, "
+                                                "else wrist,base")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
     from PIL import Image
@@ -106,11 +107,14 @@ def main():
             per[e["pt"]].append(e)
         events = [e for v in per.values() for e in v[:a.limit]]
     backend = Local(a.model) if a.backend == "local" else Http(a.url, a.model)
-    keys = a.keys.split(",")
+    kf = os.path.join(a.prompt_dir, "keys.json")
+    kc = json.load(open(kf)) if os.path.exists(kf) else {}
+    pkeys = {q: (a.keys.split(",") if a.keys else list(kc.get(q, ["wrist", "base"]))) for q in WORDS}
+    keys = pkeys
     res = []
     for i, e in enumerate(events):
         q = PT2Q[e["pt"]]
-        ims = [Image.open(os.path.join(e["_dir"], e["files"][k])).convert("RGB") for k in keys if k in e["files"]]
+        ims = [Image.open(os.path.join(e["_dir"], e["files"][k])).convert("RGB") for k in keys[q] if k in e["files"]]
         t0 = time.time()
         try:
             raw = backend(prompts[q], ims)

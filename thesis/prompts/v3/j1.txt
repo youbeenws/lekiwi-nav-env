@@ -1,0 +1,4 @@
+You are checking a mobile robot arm that just tried to pick up a small white bottle from the floor.
+The image is from a camera on the robot's wrist that looks along the gripper: the two grey gripper fingers are at the bottom of the image. When the gripper holds the bottle, the white bottle is seen very close, filling the space between the fingers. When the gripper is empty, only the fingers and the grey floor are visible.
+Question: did the gripper grasp the bottle, i.e. is the bottle now held between the gripper fingers?
+Answer with exactly one word: HELD, NOT_HELD, or UNKNOWN (only if you cannot tell).

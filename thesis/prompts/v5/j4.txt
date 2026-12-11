@@ -1,0 +1,4 @@
+A mobile robot arm was asked to place a small white bottle upright on the floor next to a cup.
+The image is from a camera on the front of the robot base that looks down at the floor in front of the robot.
+Question: is the bottle standing upright on the floor, released from the gripper, right next to the cup (within about 15 cm)?
+Answer with exactly one word: PLACED, NOT_PLACED, or UNKNOWN (only if the bottle cannot be seen).
