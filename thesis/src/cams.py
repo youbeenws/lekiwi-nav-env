@@ -15,24 +15,34 @@ import numpy as np
 
 
 class RobotCams:
-    def __init__(self, env, width=640, height=400, pitch_deg=30.0, robot_prim="/World/envs/env_0/Robot", third=False):
+    def __init__(self, env, width=640, height=400, pitch_deg=30.0, robot_prim="/World/envs/env_0/Robot", third=False,
+                 offset=(0.0, 0.15, 0.09)):
         import omni.replicator.core as rep
         import omni.usd
         from pxr import Gf, UsdGeom
 
         self.env = env
         stage = omni.usd.get_context().get_stage()
-        base_path = f"{robot_prim}/base_plate_layer1_v5/thesis_base_cam"
+        # a camera prim created under a rigid body after the simulation started is not moved by physics (it stayed at
+        # the robot's initial pose), so the base camera is a world prim posed from the base body before every capture
+        base_path = "/World/thesis_base_cam"
+        names = list(env.robot.data.body_names)
+        self.base_body = names.index("base_plate_layer1_v5") if "base_plate_layer1_v5" in names else 0
+        self.pitch = math.radians(pitch_deg)
+        # base-body local eye position: just in front of / above the D455 mount (0, 0.124, 0.047), which is inside the
+        # base plate mesh of this USD (renders black)
+        self.offset = offset
         cam = UsdGeom.Camera.Define(stage, base_path)
         cam.CreateFocalLengthAttr(10.0)
         cam.CreateHorizontalApertureAttr(20.0)     # 2*atan(10/10) = 90 deg horizontal
         cam.CreateVerticalApertureAttr(20.0 * height / width)
         cam.CreateClippingRangeAttr(Gf.Vec2f(0.01, 50.0))
-        xf = UsdGeom.Xformable(cam.GetPrim())
-        xf.ClearXformOpOrder()
-        xf.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.124, 0.047))
-        a = math.radians(90.0 - pitch_deg)        # camera -Z -> body +Y, tilted down by pitch
-        xf.AddOrientOp().Set(Gf.Quatf(math.cos(a / 2), math.sin(a / 2), 0.0, 0.0))
+        self._base_xf = UsdGeom.Xformable(cam.GetPrim())
+        self._base_xf.ClearXformOpOrder()
+        self._base_t = self._base_xf.AddTranslateOp()
+        self._base_r = self._base_xf.AddOrientOp()
+        self._base_t.Set(Gf.Vec3d(0.0, 0.0, 0.3))
+        self._base_r.Set(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
         wrist_path = f"{robot_prim}/Wrist_Roll_08c_v1/visuals/mesh_002_3/wrist_camera"
         self.paths = {"base": base_path, "wrist": wrist_path}
         if third:
@@ -65,7 +75,43 @@ class RobotCams:
         self._third.ClearXformOpOrder()
         self._third.AddTransformOp().Set(m)
 
+    def world_pose(self, key="base"):
+        import omni.usd
+        from pxr import Usd, UsdGeom
+        prim = omni.usd.get_context().get_stage().GetPrimAtPath(self.paths[key])
+        m = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+        t = m.ExtractTranslation()
+        fwd = m.TransformDir((0, 0, -1))
+        return [round(float(x), 3) for x in t], [round(float(x), 3) for x in fwd]
+
+    def _pose_base(self):
+        """D455 mount: base-body local (0, 0.124, 0.047), looking along body +y, pitched down."""
+        import torch
+        from pxr import Gf
+        d = self.env.robot.data
+        p = d.body_pos_w[0, self.base_body].detach().cpu().double().numpy()
+        q = d.body_quat_w[0, self.base_body].detach().cpu().double().numpy()   # w, x, y, z
+        w, x, y, z = q
+        R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                      [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                      [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+        eye = p + R @ np.array(self.offset)
+        c, s_ = math.cos(self.pitch), math.sin(self.pitch)
+        fwd_b = np.array([0.0, c, -s_])          # body +y, tilted down
+        up_b = np.array([0.0, s_, c])
+        fwd, up = R @ fwd_b, R @ up_b
+        right = np.cross(fwd, up)
+        m = Gf.Matrix4d(right[0], right[1], right[2], 0, up[0], up[1], up[2], 0, -fwd[0], -fwd[1], -fwd[2], 0,
+                        0, 0, 0, 1)
+        qd = m.ExtractRotationQuat()
+        im = qd.GetImaginary()
+        self._base_t.Set(Gf.Vec3d(float(eye[0]), float(eye[1]), float(eye[2])))
+        self._base_r.Set(Gf.Quatf(float(qd.GetReal()), float(im[0]), float(im[1]), float(im[2])))
+        del torch
+
     def capture(self, keys=("base", "wrist"), n_render=2):
+        if "base" in keys:
+            self._pose_base()
         for _ in range(n_render):        # first render after a pose change can lag one frame
             self.env.sim.render()
         out = {}

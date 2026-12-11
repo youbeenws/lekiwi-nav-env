@@ -427,6 +427,14 @@ for n_ep, seed in enumerate(pending):
         obs_d, _, ter, tru, _ = env.step(act.view(1, -1))
         obs = obs_d["policy"] if isinstance(obs_d, dict) else obs_d
         tot_steps += 1
+        if os.environ.get("REC_CAMDIAG") and CAMS is not None and t in (0, 1):
+            print("[camdiag] base cam", CAMS.world_pose("base"), "wrist", CAMS.world_pose("wrist"), "robot",
+                  [round(x, 3) for x in env.robot.data.root_pos_w[0].tolist()], "yaw", round(robot_yaw(), 3),
+                  "obj", [round(x, 3) for x in env.object_pos_w[0].tolist()])
+            ims = CAMS.capture()
+            for k, im in ims.items():
+                if im is not None:
+                    Image.fromarray(im).save(os.path.join(IMG_DIR, f"camdiag_{seed}_{t}_{k}.png"))
         if os.environ.get("REC_DEBUG") and t < 2:
             print("[dbg] step", t, "obj", env.object_rigid.data.root_pos_w[0].tolist(), "cache", env.object_pos_w[0].tolist(),
                   "robot", env.robot.data.root_pos_w[0].tolist())

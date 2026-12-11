@@ -90,6 +90,9 @@ p.add_argument("--expert_pause_n", type=int, default=0,
                     "own (unpaused) action as the label")
 p.add_argument("--s4_stop_on_rest", type=int, default=0,
                help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
+p.add_argument("--cams", type=int, default=0,
+               help="num_envs=1, needs --enable_cameras: save robot-camera images at S4 judgment points (first Js stall, "
+                    "S4 end = J4 / post-drop J3) with GT labels to thesis/data/images/<name>/")
 p.add_argument("--s4_post_done", type=int, default=0,
                help="keep simulating this many steps (action 0) after an S4 drop/topple end event, for the settled state")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
@@ -188,6 +191,35 @@ def save_trace(i: int, seed: int) -> None:
     trace_rows[i] = []
 ARM5 = env.arm_idx[:5]
 GRIP = env.arm_idx[5]
+CAMS = None
+if args.cams:
+    if N != 1:
+        raise SystemExit("--cams needs num_envs == 1")
+    from cams import RobotCams  # noqa: E402
+    from PIL import Image  # noqa: E402
+    CAMS = RobotCams(env)
+    IMG_DIR = os.path.join(REPO, "thesis", "data", "images", args.name)
+    os.makedirs(IMG_DIR, exist_ok=True)
+    img_meta = open(os.path.join(IMG_DIR, "meta.jsonl"), "a")
+
+
+def save_s4_images(i: int, pt: str, extra: dict) -> None:
+    if CAMS is None:
+        return
+    ims = CAMS.capture()
+    stem = f"{slot_ep[i]}_{int(s4_k[i]):05d}_{pt}"
+    files = {}
+    for k, im in ims.items():
+        if im is not None:
+            Image.fromarray(im).save(os.path.join(IMG_DIR, f"{stem}_{k}.png"))
+            files[k] = f"{stem}_{k}.png"
+    up_ = float(upright_all()[i])
+    held_ = bool(contact_all()[i] > float(env.cfg.grasp_contact_threshold)) and bool(env.robot.data.joint_pos[i, GRIP] < 0.65)
+    cupd = float(torch.norm(env.object_pos_w[i, :2] - env.dest_object_pos_w[i, :2]))
+    img_meta.write(json.dumps({"seed": slot_ep[i], "run": args.name, "pt": pt, "k": int(s4_k[i]), "upright": round(up_, 3),
+                               "held": held_, "cup_dxy": round(cupd, 3), "objz": round(float(objz_all()[i]), 3),
+                               **extra, "files": files}) + "\n")
+    img_meta.flush()
 
 # ── Policies ──
 s2_dp, s2_cfg = load_dp(args.s2_bc, dev, N, args.inference_steps)
@@ -466,9 +498,13 @@ def start_s2(ids: list[int]) -> None:
         dump_cur.clear()
 
 
+cam_state = {"ph": -1, "since": 0, "js_done": False}
+
+
 def start_s4(ids: list[int]) -> None:
     if not ids:
         return
+    cam_state.update({"ph": -1, "since": 0, "js_done": False})
     idt = torch.tensor(ids, dtype=torch.long, device=dev)
     jp = env.robot.data.joint_pos
     init_pose6[idt] = torch.cat([jp[idt][:, ARM5], jp[idt][:, GRIP:GRIP + 1]], dim=-1)
@@ -603,6 +639,11 @@ def s4_status(i: int) -> str:
 
 def finish_s2s4(i: int) -> None:
     status = s4_status(i)
+    if CAMS is not None:
+        placed_gt = status in ("place", "place_open", "place_rest") and float(upright_all()[i]) >= 0.7
+        save_s4_images(i, "J3s4" if status == "drop" else "J4",
+                       {"status": status, "gt": ("standing" if float(upright_all()[i]) >= 0.7 else "toppled")
+                        if status == "drop" else ("placed" if placed_gt else "not_placed")})
     rec = {"seed": slot_ep[i], "mode": "s2s4", "status": status,
            "success": status == "place_rest",
            "placed_ok": status in ("place", "place_open", "place_rest"),
@@ -820,6 +861,14 @@ while (phase != IDLE).any():
         st["dropped"] |= newd
         st["s4_done"] |= newd
         st["finish"][newd] = kk[newd]
+        if CAMS is not None:
+            phi = 3 if bool(st["obs_d"][0]) else 2 if bool(st["obs_c"][0]) else 0 if bool(st["obs_a"][0]) else 1
+            if phi != cam_state["ph"] or int(s4_k[0]) == 0:
+                cam_state["ph"], cam_state["since"] = phi, int(s4_k[0])
+            held0 = bool(has_contact[0]) and float(grip[0]) < 0.65
+            if (not cam_state["js_done"]) and int(s4_k[0]) - cam_state["since"] >= 600 and held0 and bool(active[0]):
+                cam_state["js_done"] = True
+                save_s4_images(0, "Js", {"gt": "stall", "phase": phi})
         s4_k[s4_mask] += 1
 
     # ---------- carry post-step ----------
