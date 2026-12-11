@@ -82,6 +82,8 @@ p.add_argument("--expert_squeeze", type=float, default=0.0)
 p.add_argument("--expert_tilt_gain", type=float, default=0.1)
 p.add_argument("--expert_target_jitter", type=float, nargs=4, default=None,
                help="x_lo x_hi y_lo y_hi (m): seeded per-episode offset of the expert's approach target (v3 demos)")
+p.add_argument("--expert_setdown_lead", type=float, default=0.0,
+               help="v4 set-down: arm1 target = measured arm1 + lead until the bottle touches (0 = v2/v3 slow ramp)")
 p.add_argument("--s4_stop_on_rest", type=int, default=0,
                help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
@@ -200,7 +202,7 @@ if args.mode == "s2s4":
     if args.s4_policy == "expert":
         from place_expert import PlaceExpert  # noqa: E402
         expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain,
-                             target_jitter=args.expert_target_jitter)
+                             target_jitter=args.expert_target_jitter, setdown_lead=args.expert_setdown_lead)
 demo_buf: list = [[] for _ in range(N)]
 CARRY = 5
 if args.mode == "s2carry":
