@@ -73,6 +73,17 @@
     - S4 baseline (deployed 55D BC + ResiP v25), calibration 100000–100029: **place_rest 1/30**, placed_ok 2/30 (drop 18, timeout 10).
     - **S3 carry, 38 paired seeds: deployed v4+v6 19/38 (50%) → carry BC v2 32/38 (84%), discordant 14 vs 1, exact McNemar p = 0.001.**
 
+21. **Skill-improvement results (2026-12-11 14:34, 6.0.1, env=1, sim.reset per attempt, paired seeds, exact McNemar).**
+
+    | skill | deployed | new | paired |
+    |---|---|---|---|
+    | S4 place (S2→S4, calibration 100000–100029, place_rest) | 55D BC + ResiP v25: **1/30 = 3.3%** [0.6, 16.7] | S4 BC v4 (v4b+v4c expert demos, no ResiP): **23/30 = 76.7%** [59.1, 88.2] | 22 vs 0, p = 4.8e-7 |
+    | S3 carry (S2→carry, 6×300-step directions, 38 common seeds) | carry BC v4 + ResiP v6: **19/38 = 50%** | carry BC v2 (hold-expert demos, no ResiP): **32/38 = 84%** | 14 vs 1, p = 0.001 |
+
+    - S4 BC v4 failures (7): 4 drops within 37–193 steps of the hand-off (S2 grasp slips, baseline also dropped on all 4), 3 timeouts (baseline also failed all 3): 100012 released 0.20 m from the cup (outside the 0.18 radius; the BC then hovered half-retracted, an out-of-distribution state), 100015 arm1 at its cap with the bottle 1.3 cm up and the gripper never opened (the demos' 10-step static wait before opening is still an ambiguous label), plus one more. Follow-ups: open immediately at the cap; stronger base station-keeping during lowering.
+    - Checkpoints: `checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt` (S4), `checkpoints/thesis_carrybc_v2/dp_bc_epoch300.pt` (carry). Results: `thesis/results/s4eval_{base_v25,bcv4}.jsonl`, `thesis/results/carry_eval_{base,bcv2}.jsonl` (carry_eval_base: first 17 seeds from `thesis/data/diag/carry_base_bcresip`, same protocol).
+    - Carry BC v2 turns at 0.2 action (0.6 rad/s) vs 0.33 for the deployed BC (its demos' turn rate); the carry_ok comparison is otherwise the same protocol.
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
