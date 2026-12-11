@@ -165,6 +165,7 @@
       - J4 is checked on `e3dev_s4` images before any test image is judged.
       - Closed-loop arms queued: e1_c0_vlm/fusion after the Exp1 C1–C3 arms; e1_c2_vlm/fusion after Exp1b. **Fusion margin = 0.03** (`thesis/scripts/fit_fusion_margin.py`, calibration runs e1cal_c0_gt/gt2/exec, 671 unique Jd checks). Paper §7.5 says only "Exec when confident, VLM when ambiguous". Operational rule: a |block − jd_block| band goes to the VLM if Exec's error rate there exceeds the VLM's dev Jd error (0.052). Result: 11% of Jd checks go to the VLM, and all 13 Exec errors fall inside the margin.
       - Exec arm J3 = "unknown" by design (L102); 19/50 `toppled_during_recovery` in `e1cal_c0_exec` were already toppled at the decision (Exec can't see object state). Analyses split them by the GT state at the decision.
+    - **Exp1b parameters (RESULTS §2):** K = 25 (backtrack success 29 / 27 / 28 of 60 for K = 25 / 51 / 102). Select r_thr = 0.0416 m (composite 24/50 vs restart 23/50; one discordant seed, so weakly determined). The 8 Exp1b arms (C0, C1 × backtrack/select × GT/exec) are queued after `e2a_s4`; the restart and no-detection arms are shared with Exp1.
     - **CPU (read only, not changed):** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
 
 ## Progress (2026-12-10)

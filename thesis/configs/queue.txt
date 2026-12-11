@@ -43,7 +43,15 @@ e1_c0_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e
 e1_c0_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_fusion --split test --n 200 --judge fusion --action restart --cond C0 --prompt_dir thesis/prompts/v7
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
 e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none
-# ===== Exp1b (backtrack / select x GT / exec, C0 and C1): inserted here after the backtrack-K calibration =====
+# ===== Exp1b (P2): backtrack K=25, select r_thr=0.0416 (thesis/configs/exp1b_params.json, calibration) x {GT, exec}; restart and none arms come from Exp1 ====
+e1b_c0_bt_gt thesis/src/rec_runner.py --headless --name e1b_c0_bt_gt --split test --n 200 --judge gt --action backtrack --bt_k 25 --cond C0
+e1b_c0_bt_exec thesis/src/rec_runner.py --headless --name e1b_c0_bt_exec --split test --n 200 --judge exec --action backtrack --bt_k 25 --cond C0
+e1b_c0_sel_gt thesis/src/rec_runner.py --headless --name e1b_c0_sel_gt --split test --n 200 --judge gt --action select --bt_k 25 --sel_r 0.0416 --cond C0
+e1b_c0_sel_exec thesis/src/rec_runner.py --headless --name e1b_c0_sel_exec --split test --n 200 --judge exec --action select --bt_k 25 --sel_r 0.0416 --cond C0
+e1b_c1_bt_gt thesis/src/rec_runner.py --headless --name e1b_c1_bt_gt --split test --n 200 --judge gt --action backtrack --bt_k 25 --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1b_c1_bt_exec thesis/src/rec_runner.py --headless --name e1b_c1_bt_exec --split test --n 200 --judge exec --action backtrack --bt_k 25 --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1b_c1_sel_gt thesis/src/rec_runner.py --headless --name e1b_c1_sel_gt --split test --n 200 --judge gt --action select --bt_k 25 --sel_r 0.0416 --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1b_c1_sel_exec thesis/src/rec_runner.py --headless --name e1b_c1_sel_exec --split test --n 200 --judge exec --action select --bt_k 25 --sel_r 0.0416 --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
 # ===== Exp1 closed-loop VLM / Fusion, C2 (after Exp1b) =====
 e1_c2_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_vlm --split test --n 200 --judge vlm --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7
 e1_c2_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_fusion --split test --n 200 --judge fusion --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7

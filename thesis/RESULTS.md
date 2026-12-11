@@ -98,6 +98,22 @@ Strength rule (revised 12/11, STATUS decision 23): pick the strongest queued var
 
 The held ≥ 15 column is for comparison with training's "64%". Note: training's "held" also required verified grasp, dual contact and EE < 0.10. Here held = eval_s3 good_hold (gripper < 0.65, contact > 0.55, objZ > 0.05), the same signal as the primary metric.
 
+### Exp1b parameters (calibration seeds, GT judge; `thesis/scripts/fit_exp1b_params.py` → `thesis/configs/exp1b_params.json`)
+- m (median steps from gripper close to the failure decision) = 51 → backtrack K ∈ {25, 51, 102}, N = 60 each:
+
+| K | success | held ≥ 15 | recoveries | toppled during the recovery motion | mean recovery steps |
+|---|---|---|---|---|---|
+| **25** | **29/60 = 48.3%** [36.2, 60.7] | 70.0% | 19 | 5 | 26 |
+| 51 | 27/60 = 45.0% | 66.7% | 20 | 8 | 52 |
+| 102 | 28/60 = 46.7% | 70.0% | 19 | 8 | 99 |
+
+  K = 25 (highest success). The three are within 2 episodes of each other.
+  - Backtrack knocks the bottle over more often than restart: 5–8 of ~19 recoveries, vs restart 2 of 15 (`e1cal_c0_gt2`). Reversing the arm passes it close to the bottle.
+- **Select r_thr = 0.0416 m** (gripper–object distance in the policy's view; plus |bearing| ≤ 0.5):
+  - On the 50 seeds shared with `e1cal_c0_gt2`, 14 first recoveries started from a standing bottle. Restart only: 23/50; backtrack only: 22/50; best select composite: 24/50 (r_thr 0.042–0.089 tie, smallest taken).
+  - The fit rests on **one** discordant seed (100044, backtrack succeeded where restart failed). It's the pre-registered procedure, but r_thr is weakly determined.
+- Smoke test of select on two calibration seeds: 0.013 m → backtrack, 0.093 m → restart. Both outcomes match the backtrack/restart runs on those seeds.
+
 ## 3. Exp1 C0, first-failure analysis (calibration pair `e1cal_c0_none` vs `e1cal_c0_gt`, N = 50; `thesis/scripts/analyze_first_failure.py`)
 
 **Pairing check.**

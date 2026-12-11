@@ -1,0 +1,113 @@
+{
+ "bt_k": 25,
+ "bt_runs": [
+  {
+   "run": "e1cal_c0_bt25",
+   "K": 25,
+   "n": 60,
+   "success": 29,
+   "held15": 42
+  },
+  {
+   "run": "e1cal_c0_bt51",
+   "K": 51,
+   "n": 60,
+   "success": 27,
+   "held15": 40
+  },
+  {
+   "run": "e1cal_c0_bt102",
+   "K": 102,
+   "n": 60,
+   "success": 28,
+   "held15": 42
+  }
+ ],
+ "m": 51.0,
+ "sel_r": 0.0416,
+ "sel_fit": {
+  "bt_run": "e1cal_c0_bt25",
+  "restart_run": "e1cal_c0_gt2",
+  "n_common": 50,
+  "n_cases": 14,
+  "first_decision_mismatch": 0,
+  "composite_best": 24,
+  "grid": [
+   {
+    "r": 0.0,
+    "success": 23,
+    "n_backtrack": 0
+   },
+   {
+    "r": 0.0131,
+    "success": 23,
+    "n_backtrack": 1
+   },
+   {
+    "r": 0.0211,
+    "success": 23,
+    "n_backtrack": 2
+   },
+   {
+    "r": 0.0292,
+    "success": 23,
+    "n_backtrack": 3
+   },
+   {
+    "r": 0.0321,
+    "success": 23,
+    "n_backtrack": 4
+   },
+   {
+    "r": 0.0367,
+    "success": 23,
+    "n_backtrack": 5
+   },
+   {
+    "r": 0.0416,
+    "success": 24,
+    "n_backtrack": 6
+   },
+   {
+    "r": 0.0502,
+    "success": 24,
+    "n_backtrack": 7
+   },
+   {
+    "r": 0.0579,
+    "success": 24,
+    "n_backtrack": 8
+   },
+   {
+    "r": 0.0655,
+    "success": 24,
+    "n_backtrack": 9
+   },
+   {
+    "r": 0.0777,
+    "success": 24,
+    "n_backtrack": 10
+   },
+   {
+    "r": 0.0888,
+    "success": 24,
+    "n_backtrack": 11
+   },
+   {
+    "r": 0.0945,
+    "success": 23,
+    "n_backtrack": 12
+   },
+   {
+    "r": 0.1111,
+    "success": 23,
+    "n_backtrack": 13
+   },
+   {
+    "r": 0.1367,
+    "success": 22,
+    "n_backtrack": 14
+   }
+  ]
+ }
+}
