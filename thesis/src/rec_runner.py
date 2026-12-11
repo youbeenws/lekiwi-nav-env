@@ -147,11 +147,13 @@ if args.cams or args.judge in ("vlm", "fusion"):
     img_meta = open(os.path.join(IMG_DIR, "meta.jsonl"), "a")
 
 
-def save_event_images(seed, ev):
-    """Render at a judgment event and save base/wrist PNGs with the event's GT label (Exp 3 / VLM dev set)."""
+def save_event_images(seed, ev, ims=None):
+    """Save base/wrist PNGs with the event's GT label (Exp 3 / VLM dev set). `ims` = the images the judge already
+    captured at this step (VLM / Fusion arms: the saved images are exactly what the VLM saw), else render now."""
     if not args.cams:
         return
-    ims = CAMS.capture()
+    if not ims:
+        ims = CAMS.capture()
     stem = f"{seed}_{ev['t']:05d}_{ev['pt']}"
     files = {}
     for k, im in ims.items():
@@ -519,7 +521,7 @@ for n_ep, seed in enumerate(pending):
             events.append({"pt": "J1", "t": t + 1, "t_att": t_att, "at_limit": t_att >= args.att_limit, "gt": gt,
                            "dec": d, "grip": round(grip, 3), "block": round(bm, 4), "cf": round(cm, 2),
                            "good_run": good_run, "first_close_t": first_close_t})
-            save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)})
+            save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)}, get_images() if args.cams else None)
             if d not in ("held", "unknown"):     # VLM "unknown" at J1: no intervention
                 fail_point = "J1"
         # Jd: lift-phase window = gripper measured closed (after opening) for >= JD_GRACE steps (non-GT start);
@@ -537,7 +539,7 @@ for n_ep, seed in enumerate(pending):
                 events.append({"pt": "Jd", "t": t + 1, "gt": gt, "dec": d, "check": jd_check, "grip": round(grip, 3),
                                "block": round(bm, 4), "cf": round(cm, 2), "held_before": att_good})
                 if gt == "dropped" or d == "dropped" or jd_check == 1:
-                    save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)})
+                    save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)}, get_images() if args.cams else None)
                 if d == "dropped":
                     fail_point = "Jd"
         if fail_point is None:
@@ -556,7 +558,7 @@ for n_ep, seed in enumerate(pending):
         ev3 = {"pt": "J3", "t": t + 1, "gt": "standing" if up >= UP_THR else "toppled", "dec": s3, "after": fail_point,
                "ftype": ftype, "ostate": ostate, "moved": round(float(torch.norm(env.object_pos_w[0, :2] - obj0)), 3)}
         events.append(ev3)
-        save_event_images(seed, {**ev3, "upright": round(up, 3), "objz": round(oz, 3)})
+        save_event_images(seed, {**ev3, "upright": round(up, 3), "objz": round(oz, 3)}, get_images() if args.cams else None)
         if s3 == "toppled":
             status = "terminated_toppled"
             break

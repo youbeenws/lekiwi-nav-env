@@ -120,7 +120,11 @@
       - Recoverable at the first failure = 13/29 = 44.8%. Upper bound = 34/50 = 68%. GT restart rescued 5/13.
       - The feedback's own figures (12/29 recoverable, 66% bound) were approximations. The measured ones are above.
     - **Pairing check:** 50/50 pairs bitwise identical up to the first failure decision, except float32 rounding in the logged contact-force magnitude (≤ 3.5e-7 relative, no effect on any state or decision). All 20 no-decision episodes have identical results.
-    - **Camera check before image collection:** an 8-seed GT run with cameras, which also tests that rendering keeps the camera arm paired with the camera-less no-detection arm. If the render fails: stop the image jobs and ask (the user will change the driver).
+    - **Camera check before image collection (done 17:50): rendering works (no driver change needed), but it found a capture bug, now fixed.**
+      - The rgb annotators lag the scene by two renders (`thesis/scripts/cam_latency_diag.py`, 3 trials: renders 1–2 return the old frame, render 3 is mixed, current from render 4). With the old 2 renders per capture every image showed the state of the previous capture. E.g. a held, lifted bottle came out as empty jaws plus a bottle lying far away; Jd and J3 images of the same step differed.
+      - Fix: `capture()` renders 6 times. Event saves reuse the capture the judge made at the same step, so the VLM arm saves exactly what the VLM saw.
+      - Re-check on the same 8 seeds: held → bottle between the jaws (wrist); dropped-standing → upright bottle in front of the base camera; toppled → lying bottle. Pairing with the camera-less arm still 8/8 bitwise.
+      - Images captured before this fix (smoke / camdiag / pipeline-test sets, incl. the 2B/8B pipeline answers) are invalid. No queued image job had run yet.
     - **Queue order (paper §5 priorities):**
       - Calibration → dev S2 images → exec / backtrack-K calibration → dev S4 images → Exp1 C0 arms → Exp1 C1–C3 arms → Exp2a (P2, also the Exp3 S4 test images, P1) → Exp1b C0, C1 (P2) → closed-loop VLM / Fusion (Exp1 C0, C2) → Exp2b (P3) → Exp1b C2/C3.
       - If time runs short, drop in this order: P4 → P3 → Exp1b extra conditions.

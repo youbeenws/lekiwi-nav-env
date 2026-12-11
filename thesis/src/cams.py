@@ -5,7 +5,7 @@
           (+y body) and pitched down by `pitch_deg`. Pinhole ~ D455 colour FOV (90 deg horizontal).
   wrist : the robot USD's wrist_camera prim.
   third : optional world-fixed third-person view (demo videos), placed by set_third_person().
-Needs the app launched with --enable_cameras. capture() renders once (env.sim.render) and returns uint8 RGB arrays.
+Needs the app launched with --enable_cameras. capture() renders 6 times (annotator latency, see capture) and returns uint8 RGB arrays.
 """
 from __future__ import annotations
 
@@ -109,10 +109,14 @@ class RobotCams:
         self._base_r.Set(Gf.Quatf(float(qd.GetReal()), float(im[0]), float(im[1]), float(im[2])))
         del torch
 
-    def capture(self, keys=("base", "wrist"), n_render=2):
+    def capture(self, keys=("base", "wrist"), n_render=6):
         if "base" in keys:
             self._pose_base()
-        for _ in range(n_render):        # first render after a pose change can lag one frame
+        # the rgb annotators lag the scene: measured (thesis/scripts/cam_latency_diag.py, 3 trials) renders 1-2 after a
+        # change return the previous frame, render 3 is mixed, from render 4 the image shows the current state (then
+        # anti-aliasing settles: mean |diff| to the converged image <= 0.4 gray levels at 5-6). With the old n_render=2
+        # every capture showed the state of the PREVIOUS capture.
+        for _ in range(n_render):
             self.env.sim.render()
         out = {}
         for k in keys:
