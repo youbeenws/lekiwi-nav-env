@@ -3,5 +3,29 @@ e1cal_c0_none thesis/src/rec_runner.py --headless --name e1cal_c0_none --split c
 e1cal_c1a_none thesis/src/rec_runner.py --headless --name e1cal_c1a_none --split calibration --n 50 --judge none --cond C1a --obj_dist_min 0.6 --obj_dist_max 1.5 --heading_std 0.6 --heading_clip 1.0
 e1cal_c2a_none thesis/src/rec_runner.py --headless --name e1cal_c2a_none --split calibration --n 50 --judge none --cond C2a --obs_noise 0.02 --occl_dist 0.15
 e1cal_c3a_none thesis/src/rec_runner.py --headless --name e1cal_c3a_none --split calibration --n 50 --judge none --cond C3a --delay 2 --arm_noise 0.02
-e1cal_c0_gt thesis/src/rec_runner.py --headless --name e1cal_c0_gt --split calibration --n 100 --judge gt --action restart --cond C0
-e1cal_c0_exec thesis/src/rec_runner.py --headless --name e1cal_c0_exec --split calibration --n 100 --judge exec --action restart --cond C0
+e1cal_c0_gt thesis/src/rec_runner.py --headless --name e1cal_c0_gt --split calibration --n 50 --judge gt --action restart --cond C0
+e1cal_c1b_none thesis/src/rec_runner.py --headless --name e1cal_c1b_none --split calibration --n 50 --judge none --cond C1b --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 1.0 --heading_clip 1.5
+e1cal_c1c_none thesis/src/rec_runner.py --headless --name e1cal_c1c_none --split calibration --n 50 --judge none --cond C1c --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1cal_c2b_none thesis/src/rec_runner.py --headless --name e1cal_c2b_none --split calibration --n 50 --judge none --cond C2b --obs_noise 0.04 --occl_dist 0.20
+e1cal_c3b_none thesis/src/rec_runner.py --headless --name e1cal_c3b_none --split calibration --n 50 --judge none --cond C3b --delay 3 --arm_noise 0.02
+e1cal_c3c_none thesis/src/rec_runner.py --headless --name e1cal_c3c_none --split calibration --n 50 --judge none --cond C3c --delay 3 --arm_noise 0.05
+e1cal_c0_exec thesis/src/rec_runner.py --headless --name e1cal_c0_exec --split calibration --n 50 --judge exec --action restart --cond C0
+# backtrack K calibration (paper §7: m = median steps from first closure to failure = 51 on p0_s2_c0_cal -> {0.5m, m, 2m})
+e1cal_c0_bt25 thesis/src/rec_runner.py --headless --name e1cal_c0_bt25 --split calibration --n 60 --judge gt --action backtrack --bt_k 25 --cond C0
+e1cal_c0_bt51 thesis/src/rec_runner.py --headless --name e1cal_c0_bt51 --split calibration --n 60 --judge gt --action backtrack --bt_k 51 --cond C0
+e1cal_c0_bt102 thesis/src/rec_runner.py --headless --name e1cal_c0_bt102 --split calibration --n 60 --judge gt --action backtrack --bt_k 102 --cond C0
+# Exp3 image collection on dev seeds (prompt development); GT judge closed loop, robot cameras at judgment events
+e3dev_s2_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e3dev_s2_gt --split dev --n 100 --judge gt --action restart --cond C0
+e3dev_s4 thesis/src/runner.py --headless --enable_cameras --cams 1 --name e3dev_s4 --mode s2s4 --split dev --n 60 --num_envs 1 --s2_grip 0.25 --delay 1 --s2_rule nominal --s2_limit_mult 2 --s4_bc checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt --s4_resip none --s4_max 6000 --s4_stop_on_rest 300 --s4_post_done 60 --dest_mass 50
+# ===== Exp1 main, C0 (test seeds 300000+, N=200). GT arm also saves judgment-event images (Exp3 test set) =====
+e1_c0_none thesis/src/rec_runner.py --headless --name e1_c0_none --split test --n 200 --judge none --cond C0
+e1_c0_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_gt --split test --n 200 --judge gt --action restart --cond C0
+e1_c0_exec thesis/src/rec_runner.py --headless --name e1_c0_exec --split test --n 200 --judge exec --action restart --cond C0
+e1_c0_nsym01 thesis/src/rec_runner.py --headless --name e1_c0_nsym01 --split test --n 200 --judge noisy --noisy_mode sym --noisy_p 0.1 --action restart --cond C0
+e1_c0_nsym03 thesis/src/rec_runner.py --headless --name e1_c0_nsym03 --split test --n 200 --judge noisy --noisy_mode sym --noisy_p 0.3 --action restart --cond C0
+e1_c0_nfa01 thesis/src/rec_runner.py --headless --name e1_c0_nfa01 --split test --n 200 --judge noisy --noisy_mode fa --noisy_p 0.1 --action restart --cond C0
+e1_c0_nfa03 thesis/src/rec_runner.py --headless --name e1_c0_nfa03 --split test --n 200 --judge noisy --noisy_mode fa --noisy_p 0.3 --action restart --cond C0
+e1_c0_nmiss01 thesis/src/rec_runner.py --headless --name e1_c0_nmiss01 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.1 --action restart --cond C0
+e1_c0_nmiss03 thesis/src/rec_runner.py --headless --name e1_c0_nmiss03 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.3 --action restart --cond C0
+# ===== Exp2a: S4 judgments without recovery (test seeds, N=200), new S4 BC v4, images at Js / J4 / post-drop J3 =====
+e2a_s4 thesis/src/runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --mode s2s4 --split test --n 200 --num_envs 1 --s2_grip 0.25 --delay 1 --s2_rule nominal --s2_limit_mult 2 --s4_bc checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt --s4_resip none --s4_max 6000 --s4_stop_on_rest 300 --s4_post_done 60 --dest_mass 50
