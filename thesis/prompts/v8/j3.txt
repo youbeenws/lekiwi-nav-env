@@ -1,0 +1,5 @@
+A mobile robot arm failed to pick up or dropped a small white bottle. The bottle is on the floor, often right in front of the robot and partly hidden behind the robot's grey arm.
+Image 1 is from the camera on the robot's wrist, image 2 from the camera on the front of the robot base, looking down at the floor.
+A standing bottle is upright: a vertical cylinder with its white cap on top. A toppled bottle lies on its side: a horizontal cylinder on the floor, its cap pointing sideways or towards the camera.
+Question: is the bottle standing upright on its base, or lying on its side (toppled)?
+Answer with exactly one word: STANDING, TOPPLED, or UNKNOWN (only if the bottle cannot be seen in either image).

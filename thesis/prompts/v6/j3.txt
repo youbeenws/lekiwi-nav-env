@@ -1,0 +1,4 @@
+A mobile robot arm failed to pick up or dropped a small white bottle; the bottle is somewhere on the floor.
+Image 1 is from a camera on the front of the robot base that looks down at the floor in front of the robot. Image 2 is from a camera on the robot's wrist that looks along the gripper (the two grey gripper fingers are at the bottom of the image).
+Question: is the bottle standing upright on its base, or lying on its side (toppled)?
+Answer with exactly one word: STANDING, TOPPLED, or UNKNOWN (only if the bottle cannot be seen in either image).

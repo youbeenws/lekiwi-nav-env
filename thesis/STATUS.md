@@ -151,6 +151,19 @@
     - **Not-rescued 8 (C0 GT):** 5 retries used up with the bottle still standing (lift_drop again, limit 1), 2 knocked over by the policy during the retry, 1 toppled during the recovery motion.
     - **held ≥ 15** is now logged per episode (`max_good_run`, `hold15`) and reported by `analyze_rec.py` for every arm (from traces for older runs). Primary metric stays held ≥ 200. C0 no-detection: 64%.
     - **C3 = C3b** (delay 3, arm noise 0.02: 28%; C3c 14% too strong). Exp1 main C3 arms queued after C2.
+    - **VLM prompt selection on the dev set (`e3dev_s2_gt`, 100 dev episodes; 8B bf16, greedy). Balanced accuracy:**
+
+      | prompt | J1 (n=51) | Jd (n=154) | J3 (n=85) |
+      |---|---|---|---|
+      | v1 generic, both images | 0.61 | 0.31 | 0.83 |
+      | v5 wrist-only binary J1/Jd, base-only J3 | 0.97 | 0.95 | 0.80 |
+      | **v7** = v5 J1/Jd + v1 J3 | **0.97** | **0.95** | **0.83** |
+      | v8 J3 with shape description | | | 0.83 |
+
+      - **v7 frozen for J1/Jd/J3.**
+      - J3 errors are mostly toppled bottles hidden behind the low arm in the base view (6 → unknown, 6 → standing); a prompt can't fix occlusion, so iteration stopped to avoid overfitting dev. These errors cost steps, not success (a toppled bottle can't succeed). The success-relevant standing recall is 0.955 (1 error: a tilted bottle, upright 0.81).
+      - J4 is checked on `e3dev_s4` images before any test image is judged.
+      - Closed-loop arms queued: e1_c0_vlm/fusion after the Exp1 C1–C3 arms; e1_c2_vlm/fusion after Exp1b. The Fusion margin is set from `e1cal_c0_exec` before its arm runs.
     - **CPU (read only, not changed):** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
 
 ## Progress (2026-12-10)

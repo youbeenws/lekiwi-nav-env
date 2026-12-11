@@ -38,7 +38,14 @@ e1_c2_exec thesis/src/rec_runner.py --headless --name e1_c2_exec --split test --
 e1_c3_none thesis/src/rec_runner.py --headless --name e1_c3_none --split test --n 200 --judge none --cond C3 --delay 3 --arm_noise 0.02
 e1_c3_gt thesis/src/rec_runner.py --headless --name e1_c3_gt --split test --n 200 --judge gt --action restart --cond C3 --delay 3 --arm_noise 0.02
 e1_c3_exec thesis/src/rec_runner.py --headless --name e1_c3_exec --split test --n 200 --judge exec --action restart --cond C3 --delay 3 --arm_noise 0.02
+# ===== Exp1 closed-loop VLM / Fusion (local Qwen3-VL-8B bf16, prompt v7 frozen on dev), C0 first (P1) =====
+e1_c0_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_vlm --split test --n 200 --judge vlm --action restart --cond C0 --prompt_dir thesis/prompts/v7
+e1_c0_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_fusion --split test --n 200 --judge fusion --action restart --cond C0 --prompt_dir thesis/prompts/v7
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
 e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none
+# ===== Exp1b (backtrack / select x GT / exec, C0 and C1): inserted here after the backtrack-K calibration =====
+# ===== Exp1 closed-loop VLM / Fusion, C2 (after Exp1b) =====
+e1_c2_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_vlm --split test --n 200 --judge vlm --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7
+e1_c2_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_fusion --split test --n 200 --judge fusion --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7
 e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt
 e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec
