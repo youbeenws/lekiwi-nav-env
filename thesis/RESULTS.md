@@ -44,6 +44,10 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 - Every recovery step counts against the budget (S2: 4200, S4: 6000).
 - Restart base controllers see only what the policy observes: S2 the object at obs [21:24] (C2 noise and occlusion included); S4 the cup at S4 obs [21:24]. No GT. (Before 12/11 they read the GT object pose. In C0 this is the same target, and calibration is re-run as `e1cal_c0_gt2`.)
 - A restart that has not arrived within 600 steps ends the episode as `recovery_timeout` (a failure).
+- **Re-check of the change (C0 GT restart, calibration N=50):** old GT-pose controller 26/50 = 52% vs policy-observation controller (`e1cal_c0_gt2`) 23/50 = 46%. Paired 1 vs 4 discordant, McNemar p = 0.375.
+  - Inside the restart window the two differ by at most 5e-4 in the normalized base command (float32 observation vs float64 world-frame math). Arm and gripper commands are identical, every restart arrives in 141 steps, and there are no timeouts.
+  - Those tiny differences grow chaotically after the restart (states differ by > 1 mm about 30–200 steps later), so the attempt after a recovery is effectively a re-roll. The 52/46 gap is that re-roll variance, not a controller effect.
+  - Main experiments use the new controller. Recovery effects are reported with their re-roll variance in mind (two calibration GT runs: 26 and 23 of 50).
 
 ## 1. Why S2 is 42% here and the checkpoint is named "64%" (no new runs: Phase 0, stack A/B and calibration results)
 

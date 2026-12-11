@@ -146,7 +146,7 @@
       - The restart base controllers used the GT object/cup pose. They now drive from the policy's own observation (S2 obs [21:24] incl. C2 noise/occlusion; S4 obs [21:24]).
       - Not arrived within 600 steps → `recovery_timeout` (failure).
       - C0 smoke test: same end pose as before (100005: dist 0.983, e_yaw −0.004, 141 steps).
-      - Calibration re-run `e1cal_c0_gt2` (N=50) queued next, to compare with the old 52%.
+      - Calibration re-run `e1cal_c0_gt2` (N=50): 23/50 = 46% vs old 52%, paired p = 0.375. Restart commands are identical to ≤ 5e-4, so the gap is chaotic re-roll after the recovery, not the controller (RESULTS §0).
     - **Crash handling:** `run_queue.sh` now has a per-job stall watchdog (30 min) and up to 3 retries (resume per seed). The queue was switched to it at a job boundary 17:46 (old loop stopped by PID, running job left to finish).
     - **Not-rescued 8 (C0 GT):** 5 retries used up with the bottle still standing (lift_drop again, limit 1), 2 knocked over by the policy during the retry, 1 toppled during the recovery motion.
     - **held ≥ 15** is now logged per episode (`max_good_run`, `hold15`) and reported by `analyze_rec.py` for every arm (from traces for older runs). Primary metric stays held ≥ 200. C0 no-detection: 64%.
