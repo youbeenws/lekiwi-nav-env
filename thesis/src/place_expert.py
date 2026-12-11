@@ -140,7 +140,9 @@ class PlaceExpert:
                 n = int(r.randint(1, self.pause_n + 1))
                 st_ = []
                 for _ in range(50):   # starts >= 40 steps apart (back-to-back pauses gave a 23-step freeze)
-                    c_ = int(r.randint(T // 2, T + 60))
+                    # last path segment + pre-touch set-down only (arm1 >= ~2.9, path speed ~0.004-0.005 rad/step): a pause
+                    # in mid-lowering (0.0103 rad/step) gave a 0.092 rad catch-up jump (demo 411001)
+                    c_ = int(r.randint(T - 80, T + 60))
                     if all(abs(c_ - x) >= 40 for x in st_):
                         st_.append(c_)
                     if len(st_) == n:
