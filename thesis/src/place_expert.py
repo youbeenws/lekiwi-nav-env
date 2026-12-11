@@ -41,7 +41,7 @@ class PlaceExpert:
                  t_retract: int = 310, t_close: int = 90, approach_max: int = 700,
                  v_max: float = 0.08, w_max: float = 0.3, kp: float = 1.0, kw: float = 1.2,
                  acc_v: float = 0.003, acc_w: float = 0.015, squeeze: float = 0.0, tilt_gain: float = 0.1,
-                 tilt_slope: float = 0.59, target_jitter=None, setdown_lead: float = 0.0):
+                 tilt_slope: float = 0.59, target_jitter=None, setdown_rate: float = 0.0):
         self.env, self.N, self.dev = env, num_envs, device
         wp = json.load(open(wp_path))
         self.lower = torch.tensor(wp["lower"], device=device)        # (7, 5); row 0 replaced by the hand-off pose
@@ -53,7 +53,7 @@ class PlaceExpert:
         # per-episode approach target (= nominal + seeded jitter when target_jitter is set) and the hold pose for
         # station-keeping during lowering (= cup body position when lowering starts)
         self.target_jitter = target_jitter
-        self.setdown_lead = setdown_lead
+        self.setdown_rate = setdown_rate
         self.tgt = self.target.expand(num_envs, -1).clone()
         self.hold = self.target.expand(num_envs, -1).clone()
         self.T = dict(lower=t_lower, release=t_release, retract=t_retract, close=t_close, approach=approach_max)
@@ -199,9 +199,9 @@ class PlaceExpert:
 
         # stage 1: lower along the demo waypoints, gripper held
         s1 = st == 1
-        # v4 (setdown_lead > 0): the lowering ends at full speed and flows into the lead-driven set-down; the v2/v3
+        # v4 (setdown_rate > 0): the lowering ends at full speed and flows into the set-down; the v2/v3
         # smoothstep end was a near-static state right before the set-down (stall-prone for the BC)
-        q1 = self._path(self.q_hand, self.lower, k.float() / self.T["lower"], ease_in_only=self.setdown_lead > 0)
+        q1 = self._path(self.q_hand, self.lower, k.float() / self.T["lower"], ease_in_only=self.setdown_rate > 0)
         out[s1, :6] = self._q_to_act(q1 + dq, self.g_hand)[s1]
         go2 = s1 & (k >= self.T["lower"])
 
@@ -212,25 +212,35 @@ class PlaceExpert:
         q_place = self.lower[-1].expand(N, -1)
         objz = env.object_pos_w[:, 2] - env.scene.env_origins[:, 2]
         setting = s2 & (self.open_k < 0)
-        if self.setdown_lead > 0:
-            # v4: command arm1 a fixed lead past its measured angle until the bottle touches, then freeze. The v2/v3
-            # 0.003 rad/step ramp is, relative to the observed arm angle, "hold + a tiny lead": both BCs trained on it
-            # stalled with the bottle 3-5 cm above the floor (eval seeds 100000-100002). Arm drives are soft
-            # (stiffness <= 1.8), so the frozen lead presses the bottle down with ~1 N.
+        if self.setdown_rate > 0:
+            # v4: the lowering path ends at full speed (ease-in) and arm1 keeps going at max(terminal path velocity,
+            # setdown_rate) until the bottle touches or arm1 reaches its limit, then the target freezes. The target stays
+            # continuous: a lead over the MEASURED angle jumped the target by ~0.15 rad (gravity sag 0.066 + lead) and
+            # slammed the bottle down at ~1.2 m/s. v2/v3 had a static path end followed by a 0.003 rad/step ramp; both
+            # BCs stalled there (obs has arm velocities, so the static state was in-distribution "hold").
             a1 = env.robot.data.joint_pos[:, list(env.arm_idx[:6])[1]]
-            a1_max = env.robot.data.soft_joint_pos_limits[:, list(env.arm_idx[:6])[1], 1] - 0.01
-            want1 = torch.minimum(a1 + self.setdown_lead, a1_max) - q_place[:, 1]
-            self.corr1[:] = torch.where(setting & (objz > 0.040) & (self.low_ct == 0),
-                                        torch.maximum(self.corr1, want1), self.corr1)
+            # reachable arm1 target = upper bound of the action mapping (same limits as _q_to_act), not the joint limit
+            lim = (env._arm_action_limits_override if env._arm_action_limits_override is not None
+                   else env.robot.data.soft_joint_pos_limits[:, list(env.arm_idx[:6])])
+            a1_cap = lim[..., 1, 1] - 1e-3
+            T = float(self.T["lower"])
+            v_end = (self._path(self.q_hand, self.lower, torch.ones(N, device=dev), ease_in_only=True)
+                     - self._path(self.q_hand, self.lower, torch.full((N,), (T - 1.0) / T, device=dev), ease_in_only=True))[:, 1]
+            v1 = torch.clamp(v_end, min=self.setdown_rate)
+            at_cap = (q_place[:, 1] + self.corr1) >= a1_cap - 1e-4
+            go_on = setting & (objz > 0.040) & (self.low_ct == 0) & ~at_cap
+            self.corr1[:] = torch.where(go_on, torch.minimum(self.corr1 + v1, a1_cap - q_place[:, 1]), self.corr1)
+            at_cap = (q_place[:, 1] + self.corr1) >= a1_cap - 1e-4
         else:
             self.corr1[:] = torch.where(setting & (objz > 0.037), (self.corr1 + 0.003).clamp(max=0.5), self.corr1)
         low = objz < 0.040
-        if self.setdown_lead > 0:
-            # v4: arm1 at its limit also counts (bottle 1 cm above the floor at seed 407000 -> it opened only on the
-            # 200-step timer, a static wait the BC cannot observe)
-            low = low | (a1 >= a1_max - 0.015)
+        if self.setdown_rate > 0:
+            # v4: the arm1 target at its cap also counts (bottle ~8 mm above the floor at the cap at seeds 407000/408000
+            # -> it opened only on the 200-step timer, a static wait the BC cannot observe)
+            low = low | at_cap
         self.low_ct[:] = torch.where(setting & low, self.low_ct + 1, torch.zeros_like(self.low_ct))
-        start_open = setting & ((self.low_ct >= 20) | (k >= 200))
+        n_low = 20 if self.setdown_rate <= 0 else 10
+        start_open = setting & ((self.low_ct >= n_low) | (k >= 200))
         self.open_k[start_open] = k[start_open]
         ko = (k - self.open_k).float()
         g2 = torch.where(self.open_k >= 0, self.g_hand + (GRIP_OPEN - self.g_hand) * _smooth(ko / 40.0), self.g_hand)
