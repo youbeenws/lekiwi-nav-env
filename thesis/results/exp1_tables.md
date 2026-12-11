@@ -6,21 +6,21 @@ Steps: per episode, mean over all episodes; the no-detection arm's failures coun
 
 ### C0
 
-| arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
+| arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | e1_c0_none | 200 | 41.5% [34.9, 48.4] |  |  |  | 56% | 2662 | 0 | 0 (0/0) | 0 (0 early) | - |
-| e1_c0_gt | 200 | 44.0% [37.3, 50.9] | +2.5 | 16 / 11 (0) | 0.442 | 60% | 501 | 2078 | 73 (19/68) | 0 (0 early) | - |
-| e1_c0_exec | 200 | 43.0% [36.3, 49.9] | +1.5 | 15 / 12 (5) | 0.701 | 59% | 531 | 2082 | 132 (18/132) | 10 (8 early) | - |
+| e1_c0_gt | 200 | 44.0% [37.3, 50.9] | +2.5 | 16 / 11 (0) | 0.442 | 60% | 501 (p 1.2e-22) | 2078 | 73 (19/68) | 0 (0 early) | - |
+| e1_c0_exec | 200 | 43.0% [36.3, 49.9] | +1.5 | 15 / 12 (5) | 0.701 | 59% | 531 (p 1.1e-22) | 2082 | 132 (18/132) | 10 (8 early) | - |
 
 ## NoisyGT (C0, restart): error mode × rate, paired with the no-detection arm
 
-| arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
+| arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 1 | 100.0% [20.7, 100.0] | +0.0 | 0 / 0 (0) | 1 | 100% | 403 | 0 | 0 (0/0) | 0 (0 early) | - |
+| e1_c0_nsym01 | 14 | 21.4% [7.6, 47.6] | -21.4 | 0 / 3 (2) | 0.25 | 57% | 491 (p 0.016) | 2896 | 8 (0/7) | 2 (0 early) | - |
 
 Same arms paired with the GT arm (cost of judge errors relative to a perfect judge):
 
-| arm | N | success [95% CI] | Δ vs GT (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
+| arm | N | success [95% CI] | Δ vs GT (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs GT) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 1 | 100.0% [20.7, 100.0] | +0.0 | 0 / 0 (0) | 1 | 100% | 403 | 0 | 0 (0/0) | 0 (0 early) | - |
+| e1_c0_nsym01 | 14 | 21.4% [7.6, 47.6] | -14.3 | 0 / 2 (2) | 0.5 | 57% | 491 (p 0.0076) | 2896 | 8 (0/7) | 2 (0 early) | - |
 

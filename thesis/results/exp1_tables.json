@@ -44,7 +44,8 @@
    "rescued": 16,
    "broken": 11,
    "broken_by_fa": 0,
-   "p": 0.44206833839416504
+   "p": 0.44206833839416504,
+   "steps_wilcoxon_p": 1.2317146806679303e-22
   },
   {
    "arm": "e1_c0_exec",
@@ -70,35 +71,37 @@
    "rescued": 15,
    "broken": 12,
    "broken_by_fa": 5,
-   "p": 0.7011080384254456
+   "p": 0.7011080384254456,
+   "steps_wilcoxon_p": 1.0689547757442677e-22
   }
  ],
  "noisy": [
   {
    "arm": "e1_c0_nsym01",
-   "n": 1,
-   "success": 1,
-   "sr": 100.0,
+   "n": 14,
+   "success": 3,
+   "sr": 21.428571428571427,
    "ci": [
-    20.7,
-    100.0
+    7.6,
+    47.6
    ],
-   "held15": 100.0,
-   "steps_mean": 403.0,
-   "saved_mean": 0.0,
-   "n_rec": 0,
+   "held15": 57.142857142857146,
+   "steps_mean": 490.7142857142857,
+   "saved_mean": 2896.285714285714,
+   "n_rec": 8,
    "rec_ep_success": 0,
-   "rec_eps": 0,
-   "false_alarms": 0,
-   "fa_first_jd": 0,
+   "rec_eps": 7,
+   "false_alarms": 2,
+   "fa_first_jd": 1,
    "early": 0,
    "vlm_calls_per_ep": null,
-   "paired_n": 1,
-   "delta_pp": 0.0,
+   "paired_n": 14,
+   "delta_pp": -21.428571428571427,
    "rescued": 0,
-   "broken": 0,
-   "broken_by_fa": 0,
-   "p": 1.0
+   "broken": 3,
+   "broken_by_fa": 2,
+   "p": 0.25,
+   "steps_wilcoxon_p": 0.016368539230025455
   }
  ]
 }

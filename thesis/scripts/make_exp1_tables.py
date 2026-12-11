@@ -95,6 +95,12 @@ def row(name, R, base, base_name):
         ka = sum(R[s]["success"] for s in common)
         out.update({"paired_n": len(common), "delta_pp": 100 * (ka - kb) / max(1, len(common)), "rescued": b,
                     "broken": c, "broken_by_fa": fa_cut, "p": mcnemar_exact(b, c)})
+        # steps, paired by seed (Wilcoxon signed-rank, paper §10); no-detection failures count at the full budget
+        eff = lambda nm, r: r["steps"] if (r["success"] or not nm.endswith("_none")) else BUDGET  # noqa: E731
+        da = np.array([eff(name, R[s]) for s in common], float)
+        db = np.array([eff(base_name or "", base[s]) for s in common], float)
+        from scipy.stats import wilcoxon
+        out["steps_wilcoxon_p"] = float(wilcoxon(da, db).pvalue) if np.any(da != db) else 1.0
     return out
 
 
@@ -103,14 +109,15 @@ def fmt(r, vs=""):
     h = "-" if r["held15"] is None else f"{r['held15']:.0f}%"
     pc = "" if "p" not in r else f"{r['rescued']} / {r['broken']} ({r['broken_by_fa']})"
     p = "" if "p" not in r else f"{r['p']:.3g}"
+    ws = "" if "steps_wilcoxon_p" not in r else f" (p {r['steps_wilcoxon_p']:.2g})"
     v = "-" if r["vlm_calls_per_ep"] is None else f"{r['vlm_calls_per_ep']:.1f}"
     return (f"| {r['arm']} | {r['n']} | {r['sr']:.1f}% [{r['ci'][0]}, {r['ci'][1]}] | {d} | {pc} | {p} | {h} | "
-            f"{r['steps_mean']:.0f} | {r['saved_mean']:.0f} | {r['n_rec']} ({r['rec_ep_success']}/{r['rec_eps']}) | "
+            f"{r['steps_mean']:.0f}{ws} | {r['saved_mean']:.0f} | {r['n_rec']} ({r['rec_ep_success']}/{r['rec_eps']}) | "
             f"{r['false_alarms']} ({r['early']} early) | {v} |")
 
 
 HDR = ("| arm | N | success [95% CI] | Δ vs {vs} (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | "
-       "steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |\n"
+       "steps used (Wilcoxon p vs {vs}) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |\n"
        "|---|---|---|---|---|---|---|---|---|---|---|---|")
 
 
