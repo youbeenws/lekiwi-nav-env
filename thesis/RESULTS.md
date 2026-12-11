@@ -161,7 +161,13 @@ Main experiment numbers (test seeds, N = 200) will replace these.
 | R0-ref | 5.0 | unmodified eval_s3, 100 envs, 100 episodes, round-synchronous hand-off | same | 0/100 [0, 3.7] |
 | `s4eval_base_v25` | **6.0.1** | thesis runner, env=1, immediate GT hand-off (hold 200), cup 50 kg, limit 4000, calibration seeds | same | 1/30 = 3.3% |
 | `s4eval_bcv4` | **6.0.1** | same as above | **new BC v4** (`thesis_s4bc_v4`, no ResiP; STATUS decision 21) | **23/30 = 76.7%** (paired p = 4.8e-7) |
-| Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner`, test seeds N = 200, budget 6000 | BC v4 | (queued) |
+| `e3dev_s4` | **6.0.1** | `rec_s4_runner` (Exp2 protocol: GT hold 200 hand-off, budget 6000), dev seeds, no rounding | BC v4 | 34/60 = 56.7% [44.1, 68.4] |
+| `s4cal_q01` | **6.0.1** | `rec_s4_runner` + contact-force rounding (`--cf_quant 0.1`), the 30 calibration seeds of `s4eval_bcv4` | BC v4 | 20/30 = 66.7% [48.8, 80.8] |
+| Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner` + rounding, test seeds N = 200, budget 6000 | BC v4 | (queued) |
 
 - The old 11% and the thesis numbers differ in stack, protocol and denominator. On the same 6.0.1 protocol the deployed policy reaches 3.3% and the thesis S4 policy 76.7%.
+- `s4cal_q01` vs `s4eval_bcv4` on the same 30 seeds: both succeed 15, old only 8, new only 5 (exact McNemar p = 0.58).
+  - Per-seed outcomes differ because S2 differs from the first hand-off attempt (attempt counts differ in 10/30 seeds). runner.py computes the seeded initial pose in float32 tensors, `rec_s4_runner` in float64 before casting, so the initial pose differs in the last float32 digit and S2 amplifies it chaotically. Both are draws from the same initial-state distribution.
+  - On top of that, runner.py's S4 phase lacked the contact-force rounding (§0, reproducibility).
+  - So BC v4's S4 success under the Exp2 protocol is about 57–67%. The 76.7% was one draw; the comparison with the deployed policy (1/30) is unaffected.
 
