@@ -168,6 +168,26 @@
     - **Exp1b parameters (RESULTS §2):** K = 25 (backtrack success 29 / 27 / 28 of 60 for K = 25 / 51 / 102). Select r_thr = 0.0416 m (composite 24/50 vs restart 23/50; one discordant seed, so weakly determined). The 8 Exp1b arms (C0, C1 × backtrack/select × GT/exec) are queued after `e2a_s4`; the restart and no-detection arms are shared with Exp1.
     - **CPU (read only, not changed):** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
 
+25. **S4 runner was not reproducible run to run; fixed by rounding the contact force in the S4 obs (2026-12-11 20:20).**
+    - Found while re-running `e3dev_s4`: the same seeds ended differently in every run.
+      - Seed 200001 ended at step 1427 / 1443 / 1458 / 1448 / 1467 in five runs.
+      - Seed 200000 succeeded in 1 of 5 runs (timeout in the other 4).
+    - Cause: the S4 obs (`skill3_bc_obs.py`, protected) carries the raw contact-force magnitude at index 24.
+      - The GPU contact-force sum differs in the last float32 digit between processes (≤ 4e-6 N; S2 shows the same, decision 23).
+      - S4 policy input therefore differs at step 0, the gripper differs by 1e-6 at step 2, and the run diverges chaotically.
+      - S2 is unaffected (its obs has no force magnitude; bitwise pairing 50/50).
+      - Rendering is not the cause (with and without cameras both diverge).
+    - Fix, runner only: `--cf_quant 0.1` rounds obs [24] to a 0.1 N grid (0.5% of the ~20 N grasp force) before the S4 policy.
+      - Two runs (each sharing the GPU with other jobs) were bitwise identical in every physical column over 6000 + 1465 steps, while raw cf still differed by ≤ 3.8e-6 N.
+      - A run-to-run difference can still survive only where a value sits on a rounding boundary (expected ≈ 4e-5 per held step).
+      - This is fixed quantization for reproducibility, not noise or augmentation (BC rule), and no protected file changes.
+    - Applied to all Exp2 arms (e2a_s4, e2b_s4_gt, e2b_s4_exec), so Exp2b vs Exp2a stays paired up to the first decision. Without it, a "broken by a false alarm" episode couldn't be told apart from chaos.
+    - Check queued: `s4cal_q01` (new runner + rounding, the 30 calibration seeds of `s4eval_bcv4` = 23/30).
+    - Earlier single-run S4 evals (`s4eval_*`, runner.py) carry this run-to-run noise. Their large differences (BC v4 23/30 vs deployed 1/30) stand.
+    - `e3dev_s4` (dev images only) runs without rounding; it only needs representative states.
+    - Also in `e3dev_s4`: the no-detection arm now saves a J4 image where the detection arms judge J4 (gripper open, no contact for 20 steps after phase B). Before, J4 images existed only for failures (end-of-episode, now `J4end`). The first try was stopped at episode 5 and its outputs deleted; the queue re-ran it from the start.
+      - Note: Kit ignores SIGTERM (the process hung); SIGKILL to the group was needed, as in the queue watchdog.
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).

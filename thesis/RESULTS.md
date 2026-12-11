@@ -37,6 +37,11 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
   - Training's `dynamics_json` (tuned joint dynamics) is not used by any eval code, so there's nothing for a reset to lose.
   - Training's `arm_limits_measured.json` equals the eval's baked limits to every digit (margin 0), so the action-to-joint-target mapping is the same.
 
+### Reproducibility (same seed, separate runs)
+- S2 (Exp1, Exp1b): bitwise identical across runs and processes, so arms are paired exactly up to the first failure decision (§3 pairing check, 50/50).
+- S4 (Exp2): the S4 policy reads the raw contact-force magnitude, whose GPU sum differs in the last float32 digit between runs. Without rounding, the same seed ended differently in 5 runs (1 success / 4 timeouts on seed 200000).
+  - All Exp2 arms round that input to 0.1 N (`--cf_quant 0.1`, STATUS decision 25). Two rounded runs were bitwise identical over 7465 steps.
+
 ### Recovery mechanics (paper §7; audited 12/11)
 - **Nothing is teleported during recovery.** State is set directly only at episode start (seeded init) and, in Exp2, at the GT hand-off cup respawn (paper §4).
 - Restart and backtrack act only through `env.step`:

@@ -9,7 +9,8 @@ runner.py's (= eval_s3 batched path) line for line, for one env.
 
 Budget: 6000 steps after the first hand-off for every arm (paper §5 2b). Success = place_rest latch reached and no
 place_then_topple within the following 300 steps (runner.py --s4_stop_on_rest 300).
-  judge none : one S4 attempt for the whole budget; a GT drop / topple ends it after 60 settle steps (eval_s3
+  judge none : one S4 attempt for the whole budget (J4-point image saved as the detection arms define it, no
+               decision); a GT drop / topple ends it after 60 settle steps (eval_s3
                action[done] = 0; runner.py --s4_post_done 60). = Exp 2a data, plus images at the judgment points.
   judge X    : every 10 steps Js (phase index unchanged for 600 steps and the object held) and Jd (before release:
                object out of the gripper); J4 once the gripper has been measured open without contact for 20 steps
@@ -72,6 +73,10 @@ p.add_argument("--object_usd", default=f"{OBJ_DIR}/5_HTP/model_clean.usd")
 p.add_argument("--dest_object_usd", default=f"{OBJ_DIR}/ACE_Coffee_Mug_Kristen_16_oz_cup/model_clean.usd")
 p.add_argument("--gripper_contact_prim_path", default="/World/envs/env_.*/Robot/Moving_Jaw_08d_v1")
 p.add_argument("--out_dir", default=os.path.join(REPO, "thesis", "results"))
+p.add_argument("--cf_quant", type=float, default=0.0,
+               help="round the contact-force magnitude in the S4 obs (index 24) to this grid (N). The GPU contact-force "
+                    "sum differs in the last float32 digit from run to run; S4 obs carries it raw, so without rounding "
+                    "the same seed diverges chaotically between runs (STATUS decision 25). 0 = off")
 p.add_argument("--trace", type=int, default=1)
 p.add_argument("--cams", type=int, default=0, help="save robot-camera images at judgment points (needs --enable_cameras)")
 AppLauncher.add_app_launcher_args(p)
@@ -423,6 +428,8 @@ def s4_pre(kk: torch.Tensor, init_pose6: torch.Tensor, obs30: torch.Tensor) -> t
                              place_open_flag=place_flag, release_phase_flag=release_latch.float(),
                              retract_started_flag=retract_latch.float(),
                              release_xy_thresh=0.16, release_ee_z_thresh=0.09, retract_grip_thresh=0.90)
+    if args.cf_quant > 0:   # S4 obs [24] = raw contact-force magnitude; see --cf_quant
+        s4_obs[:, 24] = torch.round(s4_obs[:, 24] / args.cf_quant) * args.cf_quant
     base = torch.nan_to_num(s4_dp.act_normalized(s4_obs, ACTIVE), nan=0.0)
     a4 = s4_dp.normalizer(base, "action", forward=False)
     a4[st["obs_d"], 6:9] = 0.0
@@ -650,12 +657,24 @@ for n_ep, seed in enumerate(pending):
             break
         # ---- no-detection arm: eval_s3 semantics ----
         if args.judge == "none":
+            # J4 point as the detection arms define it (image only, no decision): gripper open without contact for
+            # 20 steps after phase B started. Successes reach it too, so Exp3 can judge J4 offline on both classes
+            # (the "J4end" image below exists only for episodes that end through s4_done, i.e. failures).
+            if mode == S4M and not j4_done:
+                open_free = open_free + 1 if (grip > S3_PLACE_OPEN_MIN_GRIP and cf < CTHR
+                                              and int(st["phb_start"][0]) >= 0) else 0
+                if open_free >= 20:
+                    j4_done = True
+                    ev = {"pt": "J4", "t": t + 1, "k": k_att, "dec": "none",
+                          "gt": "placed" if (bool(st["placed"][0]) and up >= UP_THR) else "not_placed"}
+                    events.append(ev)
+                    save_images(seed, {**ev, "upright": round(up, 3), "objz": round(oz, 3)})
             if bool(st["s4_done"][0]):
                 if post_done < 0:
                     post_done = t + 1
                 if t + 1 - post_done >= 60:
                     status = s4_status()
-                    ev = {"pt": "J3s4" if status == "drop" else "J4", "t": t + 1, "status": status,
+                    ev = {"pt": "J3s4" if status == "drop" else "J4end", "t": t + 1, "status": status,
                           "gt": ("standing" if up >= UP_THR else "toppled") if status == "drop"
                           else ("placed" if bool(st["placed"][0]) and up >= UP_THR else "not_placed")}
                     events.append(ev)

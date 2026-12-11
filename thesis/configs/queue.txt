@@ -18,6 +18,8 @@ e1cal_c0_bt51 thesis/src/rec_runner.py --headless --name e1cal_c0_bt51 --split c
 e1cal_c0_bt102 thesis/src/rec_runner.py --headless --name e1cal_c0_bt102 --split calibration --n 60 --judge gt --action backtrack --bt_k 102 --cond C0
 # Exp3 image collection on dev seeds (prompt development); GT judge closed loop, robot cameras at judgment events
 e3dev_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e3dev_s4 --split dev --n 60 --judge none
+# S4 check: the new runner with contact-force rounding (STATUS decision 25) on the calibration seeds of s4eval_bcv4 (23/30)
+s4cal_q01 thesis/src/rec_s4_runner.py --headless --name s4cal_q01 --split calibration --n 30 --judge none --cf_quant 0.1
 # ===== Exp1 main, C0 (test seeds 300000+, N=200). GT arm also saves judgment-event images (Exp3 test set) =====
 e1_c0_none thesis/src/rec_runner.py --headless --name e1_c0_none --split test --n 200 --judge none --cond C0
 e1_c0_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_gt --split test --n 200 --judge gt --action restart --cond C0
@@ -42,7 +44,7 @@ e1_c3_exec thesis/src/rec_runner.py --headless --name e1_c3_exec --split test --
 e1_c0_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_vlm --split test --n 200 --judge vlm --action restart --cond C0 --prompt_dir thesis/prompts/v7
 e1_c0_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_fusion --split test --n 200 --judge fusion --action restart --cond C0 --prompt_dir thesis/prompts/v7
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
-e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none
+e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none --cf_quant 0.1
 # ===== Exp1b (P2): backtrack K=25, select r_thr=0.0416 (thesis/configs/exp1b_params.json, calibration) x {GT, exec}; restart and none arms come from Exp1 ====
 e1b_c0_bt_gt thesis/src/rec_runner.py --headless --name e1b_c0_bt_gt --split test --n 200 --judge gt --action backtrack --bt_k 25 --cond C0
 e1b_c0_bt_exec thesis/src/rec_runner.py --headless --name e1b_c0_bt_exec --split test --n 200 --judge exec --action backtrack --bt_k 25 --cond C0
@@ -55,5 +57,5 @@ e1b_c1_sel_exec thesis/src/rec_runner.py --headless --name e1b_c1_sel_exec --spl
 # ===== Exp1 closed-loop VLM / Fusion, C2 (after Exp1b) =====
 e1_c2_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_vlm --split test --n 200 --judge vlm --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7
 e1_c2_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_fusion --split test --n 200 --judge fusion --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v7
-e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt
-e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec
+e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt --cf_quant 0.1
+e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec --cf_quant 0.1
