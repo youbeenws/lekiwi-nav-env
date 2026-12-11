@@ -1,0 +1,13 @@
+{
+ "lift_pose": [
+  -0.0215,
+  -0.1927,
+  0.2741,
+  -1.4078,
+  -0.0452
+ ],
+ "pose_tol": 0.15,
+ "vel_tol": 0.5,
+ "n_static": 5,
+ "fit_on": "thesis/data/traces/p0_s2_c0_cal"
+}

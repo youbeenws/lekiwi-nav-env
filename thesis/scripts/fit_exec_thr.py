@@ -110,12 +110,20 @@ def main():
         cfm = roll_mean(A["cf"])
         X1.append((blk[ti], A["grip"][ti], cfm[ti]))
         y1.append(bool(A["good"][ti]))
-        if A["good"][ti]:   # Jd checks every 10 steps after a held trigger until GT success / end
-            end = int(np.argmax(A["run"] >= 200)) if A["success"] else len(A["good"])
-            off = 0
-            for i in range(ti + 1, end):
-                off = 0 if A["good"][i] else off + 1
-                if (i - ti) % 10 == 0:
+        # Jd checks (rec_runner): every 10 steps once the gripper has been measured closed (after opening) for
+        # >= 30 steps, while it stays closed, until GT success / end. GT "dropped" = good_hold off >= 5 steps.
+        opened = np.maximum.accumulate(A["grip"] > GTHR + 0.1)
+        end = int(np.argmax(A["run"] >= 200)) if A["success"] else len(A["good"])
+        crun, off, wk = 0, 0, 0
+        for i in range(end):
+            off = 0 if A["good"][i] else off + 1
+            if opened[i] and A["grip"][i] < GTHR:
+                crun += 1
+            elif A["grip"][i] > GTHR + 0.1:
+                crun = 0
+            if crun >= 30:
+                wk = 1 if crun == 30 else wk + 1
+                if wk % 10 == 0:
                     Xd.append((blk[i], A["grip"][i], cfm[i]))
                     yd.append(off >= 5)
     X1, y1, Xd, yd = np.array(X1), np.array(y1), np.array(Xd), np.array(yd)

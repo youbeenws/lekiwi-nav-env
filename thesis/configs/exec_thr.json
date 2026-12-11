@@ -1,0 +1,15 @@
+{
+ "j1_block": 0.0066,
+ "j1_grip_min": -1.0,
+ "jd_block": 0.0093,
+ "jd_grip_min": -1.0,
+ "use_contact": false,
+ "cf_min": 0.55,
+ "cal": {
+  "j1_bacc": 1.0,
+  "jd_bacc": 0.988,
+  "n_j1": 100,
+  "n_jd": 1455
+ },
+ "fit_on": "thesis/data/traces/p0_s2_c0_cal"
+}

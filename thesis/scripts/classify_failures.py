@@ -48,7 +48,9 @@ def state_at(d, cols, t):
 
 def classify_s2_attempt(d, cols, status):
     grip, good = col(d, cols, "grip"), col(d, cols, "good") > 0.5
-    closed = grip < GRIP_CLOSED
+    # the S2 reset pose has the gripper at 0 rad (< GRIP_CLOSED): a closure only counts after the gripper has opened
+    opened = np.maximum.accumulate(grip > GRIP_CLOSED + 0.1)
+    closed = (grip < GRIP_CLOSED) & opened
     end = len(d) - 1
     xy0 = d[0, [cols.index("obj_x"), cols.index("obj_y")]]
     if status == "success":

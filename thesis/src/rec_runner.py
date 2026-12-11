@@ -95,6 +95,8 @@ from judges import make_judge, UP_THR  # noqa: E402
 
 PARK_OFFSET = (30.0, 0.0)
 HOLD_N = 200
+JD_GRACE = 30         # Jd starts this many steps after the measured gripper closure (lets the grasp settle and lift)
+JD_NOISE_CHECKS = 15  # NoisyGT: a window's false alarm falls on one of the first 15 checks (~150 steps)
 STREAM_COND = 11      # C2/C3 noise
 STREAM_REC = 12       # restart target heading draw
 STREAM_JUDGE = 13
@@ -357,7 +359,7 @@ for n_ep, seed in enumerate(pending):
     good_run = 0
     good_off = 0
     trig_run = 0
-    in_window, win_k, jd_check = False, 0, 0
+    win_k, jd_check, close_run, j1_done = 0, 0, 0, False
     att_closed, att_good, att_opened = False, False, False     # attempt-level history for the §6 failure type
     first_close_t = -1
     rel_last = obs[0, 21:24].clone()
@@ -415,6 +417,10 @@ for n_ep, seed in enumerate(pending):
             if grip > GTHR + 0.1:
                 att_opened = True     # the S2 reset pose has the gripper at 0 (closed); a closure counts after opening
             if att_opened and grip < GTHR:
+                close_run += 1
+            elif grip > GTHR + 0.1:
+                close_run = 0         # re-opened: the lift-phase window ends
+            if att_opened and grip < GTHR:
                 att_closed = True
                 if first_close_t < 0:
                     first_close_t = t
@@ -453,7 +459,7 @@ for n_ep, seed in enumerate(pending):
                 attempt += 1
                 s2_dp.reset_envs([0], [S.dp_seed(seed, attempt, S.STREAM_S2_DP)])
                 mode, t_att, trig_run = POLICY, 0, 0
-                in_window = False
+                close_run, j1_done = 0, False
                 att_closed, att_good, att_opened, first_close_t = False, False, False, -1
                 hist.clear()
             continue
@@ -462,18 +468,21 @@ for n_ep, seed in enumerate(pending):
         bundle = {"good": good, "good_off_run": good_off, "upright": up, "grip": grip, "grip_tgt": grip_tgt,
                   "block_mean": bm, "cf_mean": cm, "jd_check": jd_check}
         fail_point = None
-        if not in_window and (trig_run >= TRIG["n_static"] or t_att >= args.att_limit):
+        if not j1_done and (trig_run >= TRIG["n_static"] or t_att >= args.att_limit):
+            j1_done = True
             d = judge.j1(bundle)
             gt = "held" if good else "fail"
             events.append({"pt": "J1", "t": t + 1, "t_att": t_att, "at_limit": t_att >= args.att_limit, "gt": gt,
                            "dec": d, "grip": round(grip, 3), "block": round(bm, 4), "cf": round(cm, 2),
                            "good_run": good_run, "first_close_t": first_close_t})
-            if d == "held":
-                in_window, win_k, jd_check = True, 0, 0
-                judge.start_window(bundle, max(1, (HOLD_N - good_run) // args.jd_every))
-            else:
+            if d != "held":
                 fail_point = "J1"
-        elif in_window:
+        # Jd: lift-phase window = gripper measured closed (after opening) for >= JD_GRACE steps (non-GT start);
+        # every jd_every steps: "is the object out of the gripper now?" (GT: eval_s3 good_hold off >= 5 steps)
+        if fail_point is None and close_run >= JD_GRACE:
+            if close_run == JD_GRACE:
+                win_k, jd_check = 0, 0
+                judge.start_window(bundle, JD_NOISE_CHECKS)
             win_k += 1
             if win_k % args.jd_every == 0:
                 jd_check += 1
@@ -481,11 +490,9 @@ for n_ep, seed in enumerate(pending):
                 d = judge.jd(bundle)
                 gt = "dropped" if good_off >= 5 else "ok"
                 events.append({"pt": "Jd", "t": t + 1, "gt": gt, "dec": d, "check": jd_check, "grip": round(grip, 3),
-                               "block": round(bm, 4), "cf": round(cm, 2)})
+                               "block": round(bm, 4), "cf": round(cm, 2), "held_before": att_good})
                 if d == "dropped":
                     fail_point = "Jd"
-            if t_att >= args.att_limit + HOLD_N and fail_point is None and not good:
-                pass  # a missed failure keeps running until the budget ends (judge believed "held")
         if fail_point is None:
             continue
         # ---- failure: GT type + object state (paper §6), J3, recovery rule (§7) ----
@@ -505,7 +512,7 @@ for n_ep, seed in enumerate(pending):
         if s3 == "toppled":
             status = "terminated_toppled"
             break
-        limit = 1 if (s3 == "unknown" or fail_point == "Jd" or ftype == "lift_drop") else 2
+        limit = 1 if (s3 == "unknown" or ftype == "lift_drop") else 2
         if n_rec >= limit:
             status = "exhausted"
             break
