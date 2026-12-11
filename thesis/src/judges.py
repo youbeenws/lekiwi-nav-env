@@ -118,7 +118,11 @@ class ExecFeedbackJudge:
         pass
 
 
-def make_judge(kind: str, *, p: float = 0.0, mode: str = "sym", seed: int = 0, thr_path: str = ""):
+def make_judge(kind: str, *, p: float = 0.0, mode: str = "sym", seed: int = 0, thr_path: str = "",
+               vlm_url: str = "http://localhost:8000", vlm_model: str = "Qwen/Qwen3-VL-8B-Instruct", prompt_dir: str = ""):
+    if kind in ("vlm", "fusion"):
+        v = VLMJudge(vlm_url, vlm_model, prompt_dir)
+        return v if kind == "vlm" else FusionJudge(ExecFeedbackJudge(thr_path), v)
     if kind == "gt":
         return GTJudge()
     if kind == "noisy":
@@ -126,3 +130,110 @@ def make_judge(kind: str, *, p: float = 0.0, mode: str = "sym", seed: int = 0, t
     if kind == "exec":
         return ExecFeedbackJudge(thr_path)
     raise ValueError(kind)
+
+
+# ── VLM (paper §7.4) and Fusion (§7.5) ──
+VLM_WORDS = {"j1": {"HELD": "held", "NOT_HELD": "fail"}, "jd": {"HELD": "ok", "DROPPED": "dropped"},
+             "j3": {"STANDING": "standing", "TOPPLED": "toppled"}, "j4": {"PLACED": "placed", "NOT_PLACED": "not_placed"}}
+
+
+class VLMJudge:
+    """OpenAI-compatible chat API (vLLM serving Qwen3-VL-8B-Instruct), temperature 0, synchronous (the simulation
+    waits, so results stay reproducible). Fixed-word answers; anything else (incl. UNKNOWN / not visible / parse or
+    network failure) -> "unknown". Every call is logged with its latency in self.log."""
+    name = "vlm"
+
+    def __init__(self, url: str, model: str, prompt_dir: str, timeout: float = 30.0, keys=("wrist", "base")):
+        import os
+        self.url, self.model, self.timeout, self.keys = url.rstrip("/"), model, timeout, keys
+        self.prompts = {p: open(os.path.join(prompt_dir, f"{p}.txt")).read().strip() for p in VLM_WORDS}
+        self.prompt_dir = prompt_dir
+        self.log = []
+
+    @staticmethod
+    def _b64(im):
+        import base64
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.fromarray(im).save(buf, format="JPEG", quality=90)
+        return base64.b64encode(buf.getvalue()).decode()
+
+    def ask(self, point: str, images: dict):
+        import re
+        import time
+        import requests
+        content = [{"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{self._b64(images[k])}"}}
+                   for k in self.keys if images.get(k) is not None]
+        content.append({"type": "text", "text": self.prompts[point]})
+        t0 = time.time()
+        raw, ans = "", "unknown"
+        try:
+            r = requests.post(f"{self.url}/v1/chat/completions", timeout=self.timeout,
+                              json={"model": self.model, "temperature": 0.0, "max_tokens": 8,
+                                    "messages": [{"role": "user", "content": content}]})
+            raw = r.json()["choices"][0]["message"]["content"]
+            words = re.findall(r"[A-Z_]+", raw.upper())
+            for w in words:
+                if w in VLM_WORDS[point]:
+                    ans = VLM_WORDS[point][w]
+                    break
+        except Exception as e:  # network / parse failure -> unknown
+            raw = f"ERR {type(e).__name__}: {e}"[:200]
+        self.log.append({"point": point, "raw": raw, "ans": ans, "latency": round(time.time() - t0, 3)})
+        return ans
+
+    def _imgs(self, b):
+        return b["images"]() if callable(b.get("images")) else b.get("images", {})
+
+    def j1(self, b):
+        return self.ask("j1", self._imgs(b))      # "unknown" -> the runner does not intervene
+
+    def jd(self, b):
+        a = self.ask("jd", self._imgs(b))
+        return a if a != "unknown" else "ok"     # unknown during monitoring = no alarm
+
+    def j3(self, b):
+        return self.ask("j3", self._imgs(b))
+
+    def j4(self, b):
+        return self.ask("j4", self._imgs(b))
+
+    def start_window(self, b, n_checks):
+        pass
+
+
+class FusionJudge:
+    """J1 / Jd: ExecFeedback when it is confident (block signal farther than `margin` from its threshold), otherwise
+    the VLM; J3 / J4: the VLM (paper §7.5). margin fitted on calibration (thesis/configs/exec_thr.json: fusion_margin)."""
+    name = "fusion"
+
+    def __init__(self, exec_judge: ExecFeedbackJudge, vlm: VLMJudge):
+        self.ex, self.vlm = exec_judge, vlm
+        self.m = float(exec_judge.t.get("fusion_margin", 0.005))
+        self.log = vlm.log
+        self.n_exec, self.n_vlm = 0, 0
+
+    def j1(self, b):
+        if abs(b["block_mean"] - self.ex.t["j1_block"]) > self.m:
+            self.n_exec += 1
+            return self.ex.j1(b)
+        self.n_vlm += 1
+        a = self.vlm.j1(b)
+        return a if a != "unknown" else self.ex.j1(b)
+
+    def jd(self, b):
+        if abs(b["block_mean"] - self.ex.t["jd_block"]) > self.m:
+            self.n_exec += 1
+            return self.ex.jd(b)
+        self.n_vlm += 1
+        return self.vlm.jd(b)
+
+    def j3(self, b):
+        return self.vlm.j3(b)
+
+    def j4(self, b):
+        return self.vlm.j4(b)
+
+    def start_window(self, b, n_checks):
+        pass

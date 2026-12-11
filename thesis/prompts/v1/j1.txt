@@ -1,0 +1,4 @@
+You are checking a mobile robot arm that just tried to pick up a small white bottle from the floor.
+Image 1 is from the camera on the robot's wrist, image 2 from the camera on the front of the robot base.
+Question: is the bottle now held between the gripper fingers and lifted off the floor?
+Answer with exactly one word: HELD, NOT_HELD, or UNKNOWN (only if the bottle cannot be seen in either image).

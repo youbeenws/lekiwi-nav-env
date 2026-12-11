@@ -1,0 +1,4 @@
+You are monitoring a mobile robot arm that is lifting a small white bottle it grasped.
+Image 1 is from the camera on the robot's wrist, image 2 from the camera on the front of the robot base.
+Question: is the bottle still held between the gripper fingers?
+Answer with exactly one word: HELD, DROPPED, or UNKNOWN (only if the bottle cannot be seen in either image).

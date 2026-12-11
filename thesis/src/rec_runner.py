@@ -55,7 +55,10 @@ p.add_argument("--obs_noise", type=float, default=0.0, help="C2: sigma (m) on th
 p.add_argument("--occl_dist", type=float, default=0.0, help="C2: freeze the object-relative obs when EE-object < this")
 p.add_argument("--arm_noise", type=float, default=0.0, help="C3: sigma on the normalized arm actions")
 # judge / recovery (paper §6-§7)
-p.add_argument("--judge", choices=["none", "gt", "noisy", "exec"], default="none")
+p.add_argument("--judge", choices=["none", "gt", "noisy", "exec", "vlm", "fusion"], default="none")
+p.add_argument("--vlm_url", default="http://localhost:8000")
+p.add_argument("--vlm_model", default="Qwen/Qwen3-VL-8B-Instruct")
+p.add_argument("--prompt_dir", default=os.path.join(REPO, "thesis", "prompts", "v1"))
 p.add_argument("--noisy_p", type=float, default=0.1)
 p.add_argument("--noisy_mode", choices=["sym", "fa", "miss"], default="sym")
 p.add_argument("--exec_thr", default=os.path.join(REPO, "thesis", "configs", "exec_thr.json"))
@@ -135,7 +138,7 @@ s2_scale[5] = args.s2_grip
 s2_scale[6:9] = 0.35
 ACTIVE = torch.ones(1, dtype=torch.bool, device=dev)
 CAMS = None
-if args.cams:
+if args.cams or args.judge in ("vlm", "fusion"):
     from cams import RobotCams  # noqa: E402
     from PIL import Image  # noqa: E402
     CAMS = RobotCams(env)
@@ -146,7 +149,7 @@ if args.cams:
 
 def save_event_images(seed, ev):
     """Render at a judgment event and save base/wrist PNGs with the event's GT label (Exp 3 / VLM dev set)."""
-    if CAMS is None:
+    if not args.cams:
         return
     ims = CAMS.capture()
     stem = f"{seed}_{ev['t']:05d}_{ev['pt']}"
@@ -369,7 +372,8 @@ for n_ep, seed in enumerate(pending):
     judge = None
     if args.judge != "none":
         judge = make_judge(args.judge, p=args.noisy_p, mode=args.noisy_mode,
-                           seed=S.dp_seed(seed, 0, STREAM_JUDGE), thr_path=args.exec_thr)
+                           seed=S.dp_seed(seed, 0, STREAM_JUDGE), thr_path=args.exec_thr,
+                           vlm_url=args.vlm_url, vlm_model=args.vlm_model, prompt_dir=args.prompt_dir)
     gcond = np.random.default_rng([int(seed), 0, STREAM_COND])
     attempt = 0
     seeded_s2_reset(S.draw_s2_init(seed, 0, dist_min=args.obj_dist_min, dist_max=args.obj_dist_max,
@@ -491,8 +495,14 @@ for n_ep, seed in enumerate(pending):
             continue
         # ---- judgment points ----
         bm = float(np.mean([x[0] for x in gq])); cm = float(np.mean([x[1] for x in gq]))
+        img_cache = {}
+
+        def get_images():
+            if "x" not in img_cache:
+                img_cache["x"] = CAMS.capture() if CAMS is not None else {}
+            return img_cache["x"]
         bundle = {"good": good, "good_off_run": good_off, "upright": up, "grip": grip, "grip_tgt": grip_tgt,
-                  "block_mean": bm, "cf_mean": cm, "jd_check": jd_check}
+                  "block_mean": bm, "cf_mean": cm, "jd_check": jd_check, "images": get_images}
         fail_point = None
         if not j1_done and (trig_run >= TRIG["n_static"] or t_att >= args.att_limit):
             j1_done = True
@@ -502,7 +512,7 @@ for n_ep, seed in enumerate(pending):
                            "dec": d, "grip": round(grip, 3), "block": round(bm, 4), "cf": round(cm, 2),
                            "good_run": good_run, "first_close_t": first_close_t})
             save_event_images(seed, {**events[-1], "upright": round(up, 3), "objz": round(oz, 3)})
-            if d != "held":
+            if d not in ("held", "unknown"):     # VLM "unknown" at J1: no intervention
                 fail_point = "J1"
         # Jd: lift-phase window = gripper measured closed (after opening) for >= JD_GRACE steps (non-GT start);
         # every jd_every steps: "is the object out of the gripper now?" (GT: eval_s3 good_hold off >= 5 steps)
@@ -572,6 +582,8 @@ for n_ep, seed in enumerate(pending):
                "steps": steps_used, "saved": (args.budget - steps_used) if status != "success" else 0,
                "attempts": attempt + 1, "n_rec": n_rec, "events": events, "recs": recs,
                "obj_moved": round(float(torch.norm(env.object_pos_w[0, :2] - obj0)), 3),
+               "vlm_calls": getattr(judge, "log", None) if judge is not None else None,
+               "fusion_split": ([judge.n_exec, judge.n_vlm] if args.judge == "fusion" else None),
                "final_upright": round(upright(), 3)}
     out_fh.write(json.dumps(rec_out) + "\n")
     out_fh.flush()
