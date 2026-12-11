@@ -9,13 +9,13 @@ e1cal_c1c_none thesis/src/rec_runner.py --headless --name e1cal_c1c_none --split
 e1cal_c2b_none thesis/src/rec_runner.py --headless --name e1cal_c2b_none --split calibration --n 50 --judge none --cond C2b --obs_noise 0.04 --occl_dist 0.20
 e1cal_c3b_none thesis/src/rec_runner.py --headless --name e1cal_c3b_none --split calibration --n 50 --judge none --cond C3b --delay 3 --arm_noise 0.02
 e1cal_c3c_none thesis/src/rec_runner.py --headless --name e1cal_c3c_none --split calibration --n 50 --judge none --cond C3c --delay 3 --arm_noise 0.05
+e3dev_s2_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e3dev_s2_gt --split dev --n 100 --judge gt --action restart --cond C0
 e1cal_c0_exec thesis/src/rec_runner.py --headless --name e1cal_c0_exec --split calibration --n 50 --judge exec --action restart --cond C0
 # backtrack K calibration (paper §7: m = median steps from first closure to failure = 51 on p0_s2_c0_cal -> {0.5m, m, 2m})
 e1cal_c0_bt25 thesis/src/rec_runner.py --headless --name e1cal_c0_bt25 --split calibration --n 60 --judge gt --action backtrack --bt_k 25 --cond C0
 e1cal_c0_bt51 thesis/src/rec_runner.py --headless --name e1cal_c0_bt51 --split calibration --n 60 --judge gt --action backtrack --bt_k 51 --cond C0
 e1cal_c0_bt102 thesis/src/rec_runner.py --headless --name e1cal_c0_bt102 --split calibration --n 60 --judge gt --action backtrack --bt_k 102 --cond C0
 # Exp3 image collection on dev seeds (prompt development); GT judge closed loop, robot cameras at judgment events
-e3dev_s2_gt thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e3dev_s2_gt --split dev --n 100 --judge gt --action restart --cond C0
 e3dev_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e3dev_s4 --split dev --n 60 --judge none
 # ===== Exp1 main, C0 (test seeds 300000+, N=200). GT arm also saves judgment-event images (Exp3 test set) =====
 e1_c0_none thesis/src/rec_runner.py --headless --name e1_c0_none --split test --n 200 --judge none --cond C0

@@ -1,12 +1,9 @@
 # thesis STATUS
 
 ## Decisions needed from the user
-- **(§12 "before renting the server", 2026-12-11 16:05) The A100 may not be needed.** Qwen3-VL-8B-Instruct (bf16, transformers) runs on the local RTX 3090 next to the Isaac process: 16.3 GiB for the model, 20.5 GB total, ~0.3 s per judge call. It goes through the same OpenAI-compatible `/v1/chat/completions` path the closed-loop judge uses (`thesis/scripts/local_vlm_server.py`). So Phase 5 (offline VLM accuracy + closed-loop VLM/Fusion) can run locally.
-  - **Default if no answer: run Phase 5 locally and skip the 12/14 rental.**
-  - Say so if you still want the server (e.g. to use vLLM exactly as in VIVA).
-- **(§12, 2026-12-11 15:10) Phase 0 S2 criterion missed under the deterministic protocol.** S2 alone, nominal (grip 0.30, delay 1, env=1, sim.reset per episode), calibration 100 seeds: **39/100 = 39% [30.0, 48.8]** (criterion ≥ 50%). The earlier 52% was measured before decision 15 (no per-episode sim.reset → episodes depended on run order); paired difference 23 vs 10, exact McNemar p = 0.035. Other sim.reset runs give S2 per-attempt success 43–54% (grip 0.25). Recoverable ratio of the failures is 65.6% (≥ 30%, no §10 flag).
-  - **Default if no answer (what I'm doing now): proceed with the current S2 checkpoint, no S2 retraining** (S2 policy changes are outside the paper's scope; your earlier directive was "S2 light tuning only"). A lower first-attempt rate leaves more failures for detection/recovery, so the paper's questions don't change.
-  - Alternative: spend ~half a day on S2 light tuning first (Exp1 would then start 12/12 noon).
+- None open (2026-12-11 17:20). Answered by the user on 12/11 (feedback relayed in chat):
+  - **S2 at 42% without retraining: approved.** Required: a per-setting table explaining training "64%" vs 42%, built from existing results → `thesis/RESULTS.md` §1 (no new runs needed).
+  - **No A100 rental: approved.** Record the VLM model, precision and temperature → RESULTS.md §0 (Qwen3-VL-8B-Instruct, bf16, greedy = temperature 0). Exp3 runs offline on saved images.
 - None open. (Resolved: GUI crash → 6.0.1 stack, decision 14. The §12 S2 17% item was the 100-env protocol; env=1 gives 52% on 6.0.1.)
 - **User directive 2026-12-11 (overrides the Phase 0/1 validation order):** stop validation, first improve S3 (carry) and S4 (place) success; S2 light tuning only. Thorough over fast. See decision 16.
 
@@ -116,6 +113,17 @@
     - **Backtrack.** The last K measured arm+gripper positions replayed in reverse as targets, recorded base commands reversed with flipped sign, then DP reset (seed of the next attempt). K candidates from calibration: median steps from first closure to the failure moment m = 51 → {25, 51, 102}.
     - **Select.** Gripper–object distance from the policy's own object-relative input (C2 noise included) minus the FK EE position, and object bearing; backtrack iff distance ≤ r_thr and |bearing| ≤ 0.5.
     - **Phase 0 S2 nominal on 6.0.1 with sim.reset: 39%; recoverable ratio 40/61 = 65.6%** (standing 38, holding 2, toppled 21; grasp_fail 24 = 8 standing / 16 toppled; lift_drop 37 = 30 standing / 2 holding / 5 toppled).
+23. **User feedback 2026-12-11 17:00 (applied; reasoning checked against the data):**
+    - **Calibration target revised (deviation from paper §8 L262, recorded here).** "20–40 pt below nominal" assumed S2 ≈ 64%. With C0 = 42% it would mean 2–22% success. New rule: for each of C1–C3 take the strongest queued variant with success ≥ 20%. Keep the condition only if that success is < 35% (otherwise drop it from Exp1 main and report "robust to this perturbation"). Calibration stops after the variants already queued (C1c, C2b, C3b, C3c), because N=50 CIs are ±13 pt. Strength is still chosen on success only (§8 L263).
+    - **First-failure split** (`thesis/scripts/analyze_first_failure.py`; calibration pair N=50, RESULTS.md §3):
+      - All 29 no-detection failures end toppled, but at the first failure decision only 16 were toppled; 13 were standing and the policy knocked them over later (median 129 steps after).
+      - Recoverable at the first failure = 13/29 = 44.8%. Upper bound = 34/50 = 68%. GT restart rescued 5/13.
+      - The feedback's own figures (12/29 recoverable, 66% bound) were approximations. The measured ones are above.
+    - **Pairing check:** 50/50 pairs bitwise identical up to the first failure decision, except float32 rounding in the logged contact-force magnitude (≤ 3.5e-7 relative, no effect on any state or decision). All 20 no-decision episodes have identical results.
+    - **Camera check before image collection:** an 8-seed GT run with cameras, which also tests that rendering keeps the camera arm paired with the camera-less no-detection arm. If the render fails: stop the image jobs and ask (the user will change the driver).
+    - **Queue order (paper §5 priorities):**
+      - Calibration → dev S2 images → exec / backtrack-K calibration → dev S4 images → Exp1 C0 arms → Exp1 C1–C3 arms → Exp2a (P2, also the Exp3 S4 test images, P1) → Exp1b C0, C1 (P2) → closed-loop VLM / Fusion (Exp1 C0, C2) → Exp2b (P3) → Exp1b C2/C3.
+      - If time runs short, drop in this order: P4 → P3 → Exp1b extra conditions.
 
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
