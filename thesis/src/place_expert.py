@@ -224,7 +224,12 @@ class PlaceExpert:
                                         torch.maximum(self.corr1, want1), self.corr1)
         else:
             self.corr1[:] = torch.where(setting & (objz > 0.037), (self.corr1 + 0.003).clamp(max=0.5), self.corr1)
-        self.low_ct[:] = torch.where(setting & (objz < 0.040), self.low_ct + 1, torch.zeros_like(self.low_ct))
+        low = objz < 0.040
+        if self.setdown_lead > 0:
+            # v4: arm1 at its limit also counts (bottle 1 cm above the floor at seed 407000 -> it opened only on the
+            # 200-step timer, a static wait the BC cannot observe)
+            low = low | (a1 >= a1_max - 0.015)
+        self.low_ct[:] = torch.where(setting & low, self.low_ct + 1, torch.zeros_like(self.low_ct))
         start_open = setting & ((self.low_ct >= 20) | (k >= 200))
         self.open_k[start_open] = k[start_open]
         ko = (k - self.open_k).float()
