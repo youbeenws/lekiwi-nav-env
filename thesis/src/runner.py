@@ -85,6 +85,9 @@ p.add_argument("--expert_target_jitter", type=float, nargs=4, default=None,
 p.add_argument("--expert_setdown_rate", type=float, default=0.0,
                help="v4 set-down: ease-in lowering, then arm1 continues at max(terminal velocity, rate) rad/step until "
                     "touch (0 = v2/v3 static path end + 0.003 rad/step ramp)")
+p.add_argument("--expert_pause_n", type=int, default=0,
+               help="v4c: up to N seeded 8-16 step execution pauses during lowering/set-down; demos record the expert's "
+                    "own (unpaused) action as the label")
 p.add_argument("--s4_stop_on_rest", type=int, default=0,
                help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
@@ -203,7 +206,8 @@ if args.mode == "s2s4":
     if args.s4_policy == "expert":
         from place_expert import PlaceExpert  # noqa: E402
         expert = PlaceExpert(env, N, dev, args.expert_wp, squeeze=args.expert_squeeze, tilt_gain=args.expert_tilt_gain,
-                             target_jitter=args.expert_target_jitter, setdown_rate=args.expert_setdown_rate)
+                             target_jitter=args.expert_target_jitter, setdown_rate=args.expert_setdown_rate,
+                             pause_n=args.expert_pause_n)
 demo_buf: list = [[] for _ in range(N)]
 CARRY = 5
 if args.mode == "s2carry":
@@ -685,7 +689,9 @@ while (phase != IDLE).any():
         act4 = s4_mask & ~st["s4_done"]  # eval_s3: action[done] = 0
         action[act4] = a4[act4]
         if args.record_demos:
-            o4, a4c = s4_obs.detach().cpu(), a4.detach().cpu()
+            # label = the expert's own action (differs from the executed one only during v4c pauses)
+            lab = expert.last_label if args.s4_policy == "expert" else a4
+            o4, a4c = s4_obs.detach().cpu(), lab.detach().cpu()
             for i in act4.nonzero(as_tuple=False).flatten().tolist():
                 demo_buf[i].append((o4[i], a4c[i]))
 

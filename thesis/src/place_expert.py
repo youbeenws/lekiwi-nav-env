@@ -41,7 +41,8 @@ class PlaceExpert:
                  t_retract: int = 310, t_close: int = 90, approach_max: int = 700,
                  v_max: float = 0.08, w_max: float = 0.3, kp: float = 1.0, kw: float = 1.2,
                  acc_v: float = 0.003, acc_w: float = 0.015, squeeze: float = 0.0, tilt_gain: float = 0.1,
-                 tilt_slope: float = 0.59, target_jitter=None, setdown_rate: float = 0.0):
+                 tilt_slope: float = 0.59, target_jitter=None, setdown_rate: float = 0.0,
+                 pause_n: int = 0):
         self.env, self.N, self.dev = env, num_envs, device
         wp = json.load(open(wp_path))
         self.lower = torch.tensor(wp["lower"], device=device)        # (7, 5); row 0 replaced by the hand-off pose
@@ -54,6 +55,16 @@ class PlaceExpert:
         # station-keeping during lowering (= cup body position when lowering starts)
         self.target_jitter = target_jitter
         self.setdown_rate = setdown_rate
+        # DART-style execution pauses (v4c demos): up to pause_n seeded pauses of 8-16 steps during the late lowering /
+        # pre-touch set-down. The EXECUTED arm/grip target freezes while the expert's clock keeps running; the recorded
+        # label (last_label) stays the expert's own action, so the demos contain static-arm, bottle-in-the-air states
+        # labelled with the continuing descent (the BC stalled exactly there). Catch-up after a pause <= 16*0.004 rad.
+        self.pause_n = int(pause_n)
+        self.p_start = torch.full((num_envs, max(self.pause_n, 1)), -1, dtype=torch.long, device=device)
+        self.p_len = torch.zeros((num_envs, max(self.pause_n, 1)), dtype=torch.long, device=device)
+        self.prev_applied = torch.zeros(num_envs, 9, device=device)
+        self.frozen = torch.zeros(num_envs, 6, device=device)
+        self.last_label = torch.zeros(num_envs, 9, device=device)
         self.tgt = self.target.expand(num_envs, -1).clone()
         self.hold = self.target.expand(num_envs, -1).clone()
         self.T = dict(lower=t_lower, release=t_release, retract=t_retract, close=t_close, approach=approach_max)
@@ -120,6 +131,17 @@ class PlaceExpert:
                 self.tgt[j, 0] = self.target[0] + float(r.uniform(x0, x1))
                 self.tgt[j, 1] = self.target[1] + float(r.uniform(y0, y1))
         self.hold[ids] = self.tgt[ids]
+        self.p_start[ids] = -1
+        self.p_len[ids] = 0
+        if self.pause_n > 0 and seeds is not None:
+            T = int(self.T["lower"])
+            for j, sd in zip(ids.tolist(), seeds):
+                r = np.random.RandomState((int(sd) + 31) % (2 ** 32))
+                n = int(r.randint(1, self.pause_n + 1))
+                st_ = np.sort(r.randint(T // 2, T + 60, size=n))
+                for q in range(n):
+                    self.p_start[j, q] = int(st_[q])
+                    self.p_len[j, q] = int(r.randint(8, 17))
         tgt = self.env.robot.data.joint_pos_target
         idx = list(self.env.arm_idx[:6])
         self.q_hand[ids] = tgt[ids][:, idx[:5]]
@@ -277,4 +299,17 @@ class PlaceExpert:
             st[m] = nxt
             k[m] = 0
         out[~active] = 0.0
-        return torch.nan_to_num(out, nan=0.0)
+        out = torch.nan_to_num(out, nan=0.0)
+        self.last_label = out.clone()
+        if self.pause_n > 0:
+            # lowering-relative step of the step just computed (stage/k were already advanced for the transitions)
+            T = int(self.T["lower"])
+            lk = torch.where(self.stage == 1, self.k - 1, torch.where(self.stage == 2, T + self.k - 1, torch.full_like(self.k, -10 ** 6)))
+            pre_touch = (self.stage == 1) | ((self.stage == 2) & (self.open_k < 0) & (self.low_ct == 0))
+            inside = ((lk.unsqueeze(1) >= self.p_start) & (lk.unsqueeze(1) < self.p_start + self.p_len) & (self.p_start >= 0)).any(1)
+            first = ((lk.unsqueeze(1) == self.p_start) & (self.p_start >= 0)).any(1)
+            pz = inside & pre_touch & active
+            self.frozen[first & pz] = self.prev_applied[first & pz, :6]
+            out[pz, :6] = self.frozen[pz]
+        self.prev_applied = out.clone()
+        return out
