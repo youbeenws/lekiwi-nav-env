@@ -34,7 +34,8 @@ def load(name):
     p = os.path.join(RES, f"{ALIAS.get(name, name)}.jsonl")
     if not os.path.exists(p):
         return None
-    return {r["seed"]: r for r in (json.loads(l) for l in open(p))}
+    R = {r["seed"]: r for r in (json.loads(l) for l in open(p) if l.strip())}
+    return R or None           # an arm that has just started has an empty file
 
 
 def gt_drop_after(name, seed, t0):

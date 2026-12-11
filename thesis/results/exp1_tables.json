@@ -76,16 +76,16 @@
  "noisy": [
   {
    "arm": "e1_c0_nsym01",
-   "n": 0,
-   "success": 0,
-   "sr": 0.0,
+   "n": 1,
+   "success": 1,
+   "sr": 100.0,
    "ci": [
-    0.0,
-    0.0
+    20.7,
+    100.0
    ],
-   "held15": null,
-   "steps_mean": NaN,
-   "saved_mean": NaN,
+   "held15": 100.0,
+   "steps_mean": 403.0,
+   "saved_mean": 0.0,
    "n_rec": 0,
    "rec_ep_success": 0,
    "rec_eps": 0,
@@ -93,7 +93,7 @@
    "fa_first_jd": 0,
    "early": 0,
    "vlm_calls_per_ep": null,
-   "paired_n": 0,
+   "paired_n": 1,
    "delta_pp": 0.0,
    "rescued": 0,
    "broken": 0,

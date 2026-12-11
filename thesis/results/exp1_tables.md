@@ -14,11 +14,11 @@
 
 | arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 0 | 0.0% [0.0, 0.0] | +0.0 | 0 / 0 (0) | 1 | - | nan | nan | 0 (0/0) | 0 (0 early) | - |
+| e1_c0_nsym01 | 1 | 100.0% [20.7, 100.0] | +0.0 | 0 / 0 (0) | 1 | 100% | 403 | 0 | 0 (0/0) | 0 (0 early) | - |
 
 Same arms paired with the GT arm (cost of judge errors relative to a perfect judge):
 
 | arm | N | success [95% CI] | Δ vs GT (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e1_c0_nsym01 | 0 | 0.0% [0.0, 0.0] | +0.0 | 0 / 0 (0) | 1 | - | nan | nan | 0 (0/0) | 0 (0 early) | - |
+| e1_c0_nsym01 | 1 | 100.0% [20.7, 100.0] | +0.0 | 0 / 0 (0) | 1 | 100% | 403 | 0 | 0 (0/0) | 0 (0 early) | - |
 
