@@ -132,8 +132,9 @@ def fig2():
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     g = sr(gt)[0]
     ax.axhline(sr(base)[0], color=GREY, lw=1.2, ls="--")
-    ax.annotate(f"no detection {sr(base)[0]:.1f}%", (0.31, sr(base)[0]), xytext=(0, 3), textcoords="offset points",
-                ha="right", fontsize=7, color=INK2)
+    ax.annotate(f"no detection {sr(base)[0]:.1f}%", (0.31, sr(base)[0]), xytext=(0, -3), textcoords="offset points",
+                ha="right", va="top", fontsize=7, color=INK2)
+    ends = []
     for m, lab, col in have:
         xs, ys = [0.0], [g]
         for p, x in (("01", 0.1), ("03", 0.3)):
@@ -141,8 +142,13 @@ def fig2():
             if R is not None:
                 xs.append(x); ys.append(sr(R)[0])
         ax.plot(xs, ys, "-o", color=col, lw=2, ms=6, mec="white", mew=1.0, label=lab)
-        ax.annotate(lab, (xs[-1], ys[-1]), xytext=(4, 0), textcoords="offset points", va="center", fontsize=7,
-                    color=INK)
+        ends.append([ys[-1], ys[-1], lab, xs[-1]])
+    ends.sort()                                   # end labels: keep >= 3 pp apart so they never overlap
+    for i in range(1, len(ends)):
+        ends[i][1] = max(ends[i][1], ends[i - 1][1] + 3.0)
+    for y0, yl, lab, x0 in ends:
+        ax.annotate(lab, (x0, y0), xytext=(x0 + 0.008, yl), textcoords="data", va="center", fontsize=7, color=INK)
+    nj = 0
     for j, lab in (("exec", "Exec"), ("vlm", "VLM"), ("fusion", "Fusion")):
         R = load(f"e1_c0_{j}")
         if R is None:
@@ -150,8 +156,10 @@ def fig2():
         fa, miss = windows(R)
         x, y = fa + miss, sr(R)[0]
         ax.plot([x], [y], marker="D", ms=7, color=INK, mec="white", mew=1.0, ls="none")
-        ax.annotate(f"{lab}\n(FA {fa:.2f}, miss {miss:.2f})", (x, y), xytext=(5, 4), textcoords="offset points",
-                    fontsize=6.5, color=INK)
+        ax.annotate(f"{lab} (FA {fa:.2f}, miss {miss:.2f})", (x, y), xytext=(0.06, 16 - 5 * nj), textcoords="data",
+                    va="center", fontsize=6.5, color=INK,
+                    arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=5))
+        nj += 1
     ax.annotate(f"GT {g:.1f}%", (0, g), xytext=(-3, 6), textcoords="offset points", fontsize=7, color=INK2)
     ax.set_xlabel("judge error rate (per lift window for Jd, per decision for J1/J3)")
     ax.set_ylabel("S2 success (%)")
