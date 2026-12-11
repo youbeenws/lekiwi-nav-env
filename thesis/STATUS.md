@@ -65,6 +65,14 @@
     - **v4 expert:** set-down commands arm1 = measured arm1 + 0.15 rad until touch, then freezes (arm drives are soft, stiffness ≤ 1.8, so the press is ~1 N); lowering eases in and ends at full speed (no static state before the set-down); the open trigger also counts arm1 at its limit (at 407000 the bottle hung 1 cm above the floor at the limit and opened only on the 200-step timer). Checked: set-down → open in ~35 steps, objz 0.033 at open, upright ≥ 0.98.
     - S3 carry, extended paired eval (40 seeds): deployed BC v4 + ResiP v6 = 20/40 (50%); first 17 seeds: v4+v6 10/17 vs carry BC v2 16/17 (exact McNemar p = 0.07); extension of BC v2 to 40 seeds pending. Note: carry BC v2 learned a 0.2 turn action (0.6 rad/s) vs 0.33 in the old demos.
 
+20. **v4b/v4c place demos, carry 40-seed result (2026-12-11 midday).**
+    - Lead-over-measured set-down rejected: the target jumped by gravity sag (0.066) + lead → bottle slammed down at ~1.2 m/s for every lead tested (0.08–0.15). **v4b:** ease-in lowering ending at full speed, then arm1 continues at max(terminal velocity, 0.004 rad/step) until touch or the action-range cap (the action mapping's limit, not the joint soft limit), open 10 steps after. Seeds 408000/2/3: 3/3 place_rest, descent ~6 cm/s, static arm runs ≤ 18 steps. Collection `demo_place_v4b`: 40 demos (78% place_rest).
+    - Interim BC on 20 v4b demos: 100001 and 100002 **place_rest** (every earlier BC timed out there); 100000/100004 still stall (BC arm reaches farther out than the demos, bottle at body y ≈ 0.375 vs 0.33, slows with the bottle 3–5 cm up: a static state absent from the demos).
+    - **v4c (DART-style pauses):** up to 3 seeded 6–12 step pauses on the last lowering segment / pre-touch set-down, ≥ 40 steps apart, only with objZ > 0.055; the executed arm target freezes while the expert clock runs; demos record the expert's own action (`expert.last_label`). Real simulator states with clean expert labels, not obs-noise augmentation. Catch-up ≤ 0.04 rad, upright ≥ 0.996. 20 demos (77% place_rest). Remaining expert failures: S2 hand-off slips during approach; base yaw drift while arm0 swings out (bottle landed 0.192 m from the cup, 412006).
+    - Final S4 BC v4 = v4b 40 + v4c 20 (78.8k samples, 300 ep, no augmentation, no ResiP).
+    - S4 baseline (deployed 55D BC + ResiP v25), calibration 100000–100029: **place_rest 1/30**, placed_ok 2/30 (drop 18, timeout 10).
+    - **S3 carry, 38 paired seeds: deployed v4+v6 19/38 (50%) → carry BC v2 32/38 (84%), discordant 14 vs 1, exact McNemar p = 0.001.**
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
