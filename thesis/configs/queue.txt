@@ -27,6 +27,13 @@ e1_c0_nfa01 thesis/src/rec_runner.py --headless --name e1_c0_nfa01 --split test 
 e1_c0_nfa03 thesis/src/rec_runner.py --headless --name e1_c0_nfa03 --split test --n 200 --judge noisy --noisy_mode fa --noisy_p 0.3 --action restart --cond C0
 e1_c0_nmiss01 thesis/src/rec_runner.py --headless --name e1_c0_nmiss01 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.1 --action restart --cond C0
 e1_c0_nmiss03 thesis/src/rec_runner.py --headless --name e1_c0_nmiss03 --split test --n 200 --judge noisy --noisy_mode miss --noisy_p 0.3 --action restart --cond C0
+# ===== Exp1 main, C1 (= calibration C1c) and C2 (= C2a): test N=200 =====
+e1_c1_none thesis/src/rec_runner.py --headless --name e1_c1_none --split test --n 200 --judge none --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1_c1_gt thesis/src/rec_runner.py --headless --name e1_c1_gt --split test --n 200 --judge gt --action restart --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1_c1_exec thesis/src/rec_runner.py --headless --name e1_c1_exec --split test --n 200 --judge exec --action restart --cond C1 --obj_dist_min 0.6 --obj_dist_max 1.8 --heading_std 2.0 --heading_clip 3.14
+e1_c2_none thesis/src/rec_runner.py --headless --name e1_c2_none --split test --n 200 --judge none --cond C2 --obs_noise 0.02 --occl_dist 0.15
+e1_c2_gt thesis/src/rec_runner.py --headless --name e1_c2_gt --split test --n 200 --judge gt --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15
+e1_c2_exec thesis/src/rec_runner.py --headless --name e1_c2_exec --split test --n 200 --judge exec --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
 e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none
 e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt

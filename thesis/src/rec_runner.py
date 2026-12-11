@@ -569,13 +569,14 @@ for n_ep, seed in enumerate(pending):
         n_rec += 1
         act_kind = args.action
         ee_obj = float(torch.norm(ee_world() - env.object_pos_w[0]))
+        # select features, logged at every failure (read-only; lets r_thr be fit offline from any arm)
+        relo = o[0, 21:24]              # what the policy sees (C2 noise included)
+        ee_b = quat_apply_inverse(rd.root_quat_w[0:1], (ee_world() - rd.root_pos_w[0]).view(1, 3))[0]
+        g_o = float(torch.norm(relo[:2] - ee_b[:2]))
+        bearing = math.atan2(float(relo[0]), float(relo[1]))
+        ev3["sel_dist"], ev3["sel_bearing"] = round(g_o, 4), round(bearing, 4)
         if args.action == "select":
-            relo = o[0, 21:24]          # what the policy sees (C2 noise included)
-            ee_b = quat_apply_inverse(rd.root_quat_w[0:1], (ee_world() - rd.root_pos_w[0]).view(1, 3))[0]
-            g_o = float(torch.norm(relo[:2] - ee_b[:2]))
-            bearing = math.atan2(float(relo[0]), float(relo[1]))
             act_kind = "backtrack" if (g_o <= args.sel_r and abs(bearing) <= 0.5) else "restart"
-            ev3["sel_dist"], ev3["sel_bearing"] = round(g_o, 3), round(bearing, 3)
         if act_kind == "backtrack" and len(hist) > 0:
             rec = Backtrack(list(hist), args.bt_k)
         else:
