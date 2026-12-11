@@ -90,6 +90,8 @@ p.add_argument("--expert_pause_n", type=int, default=0,
                     "own (unpaused) action as the label")
 p.add_argument("--s4_stop_on_rest", type=int, default=0,
                help=">0: end S4 this many steps after place_rest (demo collection; 0 = run to s4_max as in eval_s3)")
+p.add_argument("--s4_post_done", type=int, default=0,
+               help="keep simulating this many steps (action 0) after an S4 drop/topple end event, for the settled state")
 p.add_argument("--record_demos", default="", help="hdf5 path: save S4 (obs55, action) of place_rest episodes")
 p.add_argument("--carry_policy", choices=["bcresip", "script", "hold"], default="bcresip",
                help="bcresip = deployed carry BC v4 + ResiP v6 (eval_vlm_rl); script = collect_carry demo generator "
@@ -914,7 +916,10 @@ while (phase != IDLE).any():
                 finished.append(i)
         if args.mode == "s2s4":
             m4 = (phase == S4)
-            end4 = m4 & (st["s4_done"] | (s4_k >= args.s4_max) | auto_reset)
+            # --s4_post_done K: after a drop / topple end event keep stepping K steps (action 0, as eval_s3's
+            # action[done] = 0) so the trace records the settled object state (Exp 2a failure state / J3 point)
+            done_end = st["s4_done"] & ((s4_k - st["finish"]) >= args.s4_post_done)
+            end4 = m4 & (done_end | (s4_k >= args.s4_max) | auto_reset)
             if args.s4_stop_on_rest > 0:
                 end4 |= m4 & st["rest_reached"] & ((s4_k - st["rest_step"]) >= args.s4_stop_on_rest)
             for i in end4.nonzero(as_tuple=False).flatten().tolist():
