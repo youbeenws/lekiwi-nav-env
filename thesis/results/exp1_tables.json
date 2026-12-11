@@ -1,0 +1,76 @@
+{
+ "c0": [
+  {
+   "arm": "e1_c0_none",
+   "n": 200,
+   "success": 83,
+   "sr": 41.5,
+   "ci": [
+    34.9,
+    48.4
+   ],
+   "held15": 56.5,
+   "steps_mean": 492.745,
+   "saved_mean": 2169.645,
+   "n_rec": 0,
+   "rec_ep_success": 0,
+   "rec_eps": 0,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null
+  },
+  {
+   "arm": "e1_c0_gt",
+   "n": 200,
+   "success": 88,
+   "sr": 44.0,
+   "ci": [
+    37.3,
+    50.9
+   ],
+   "held15": 60.0,
+   "steps_mean": 501.16,
+   "saved_mean": 2078.17,
+   "n_rec": 73,
+   "rec_ep_success": 19,
+   "rec_eps": 68,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null,
+   "paired_n": 200,
+   "delta_pp": 2.5,
+   "rescued": 16,
+   "broken": 11,
+   "broken_by_fa": 0,
+   "p": 0.44206833839416504
+  },
+  {
+   "arm": "e1_c0_exec",
+   "n": 2,
+   "success": 2,
+   "sr": 100.0,
+   "ci": [
+    34.2,
+    100.0
+   ],
+   "held15": 100.0,
+   "steps_mean": 615.5,
+   "saved_mean": 0.0,
+   "n_rec": 1,
+   "rec_ep_success": 1,
+   "rec_eps": 1,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null,
+   "paired_n": 2,
+   "delta_pp": 0.0,
+   "rescued": 0,
+   "broken": 0,
+   "broken_by_fa": 0,
+   "p": 1.0
+  }
+ ]
+}
