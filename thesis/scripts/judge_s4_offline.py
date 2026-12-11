@@ -1,4 +1,5 @@
-"""Exp 2a (paper §5): S4 judgments without recovery, evaluated offline on runner.py s2s4 traces.
+"""Exp 2a (paper §5): S4 judgments without recovery, evaluated offline on runner.py s2s4 traces or on
+rec_s4_runner traces (judge none; format detected from the trace columns).
 
 Usage: python thesis/scripts/judge_s4_offline.py <run_name> [--exec_thr thesis/configs/exec_thr.json] [--json out.json]
 
@@ -66,12 +67,16 @@ def main():
         if r is None or r.get("status") == "s2_exhausted":
             continue
         z = np.load(f)
-        d, c = z["data"], list(z["cols"])
-        d = d[d[:, c.index("phase")] == 3]
+        d, c = z["data"], [str(x) for x in z["cols"]]
+        if "s4_obs_a" in c:      # runner.py s2s4 trace: keep the S4 rows
+            d = d[d[:, c.index("phase")] == 3]
+            na, nc, nd = "s4_obs_a", "s4_obs_c", "s4_obs_d"
+        else:                    # rec_s4_runner trace, judge none: every row is S4 (t = 0 at the hand-off)
+            na, nc, nd = "obs_a", "obs_c", "obs_d"
         if len(d) == 0:
             continue
         g = lambda n: d[:, c.index(n)]  # noqa: E731
-        pa, pc, pd = g("s4_obs_a") > 0.5, g("s4_obs_c") > 0.5, g("s4_obs_d") > 0.5
+        pa, pc, pd = g(na) > 0.5, g(nc) > 0.5, g(nd) > 0.5
         ph = np.where(pd, 3, np.where(pc, 2, np.where(pa, 0, 1)))
         held = (g("cf") > 0.55) & (g("grip") < 0.65)
         blk = roll_mean(g("grip") - g("grip_tgt"))
@@ -106,7 +111,7 @@ def main():
         if gt_jd_t >= 0 and ex_jd_t >= 0:
             lat["Jd"].append(ex_jd_t - gt_jd_t)
         status = r["status"]
-        rest = r.get("rest_step", -1)
+        rest = r.get("rest_step", r.get("success_t", -1))   # rec_s4_runner: success_t = place_rest step
         # failure type (§6) and object state at the failure moment
         if status == "place_rest":
             ftype, tf = None, None
