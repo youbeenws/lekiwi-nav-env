@@ -724,6 +724,35 @@
    "steps_wilcoxon_p": 1.5361035987018497e-20,
    "toppled_during_rec": 15,
    "rec_steps_mean": 107.52380952380952
+  },
+  {
+   "arm": "e1b_c1_sel_exec",
+   "n": 200,
+   "success": 87,
+   "sr": 43.5,
+   "ci": [
+    36.8,
+    50.4
+   ],
+   "held15": 62.0,
+   "steps_mean": 534.53,
+   "saved_mean": 2061.8,
+   "n_rec": 129,
+   "rec_ep_success": 16,
+   "rec_eps": 129,
+   "false_alarms": 8,
+   "fa_first_jd": 7,
+   "early": 6,
+   "vlm_calls_per_ep": null,
+   "paired_n": 200,
+   "delta_pp": -4.5,
+   "rescued": 1,
+   "broken": 10,
+   "broken_by_fa": 4,
+   "p": 0.01171875,
+   "steps_wilcoxon_p": 9.21710785612925e-21,
+   "toppled_during_rec": 67,
+   "rec_steps_mean": 103.40310077519379
   }
  ]
 }

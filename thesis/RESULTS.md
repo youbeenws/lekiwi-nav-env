@@ -413,21 +413,27 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
 - At p = 0.1 symmetric noise is already below no detection: detection pays only if the false-alarm rate per lift window is well under 0.1.
 - ExecFeedback sits at FA 0.04 / miss 0.00 per window and 43.0%, on the GT end of the curve. Misses do cost time: steps used rise from 501 (GT) to 632 (miss 0.3), because missed toppled episodes run on.
 
-### Exp1b C0: recovery action (backtrack K = 25 / select r = 0.0416 m) vs restart, same judge (`e1b_c0_*`, finished 12/12 23:57; `make_exp1_tables.py` → `exp1_tables.md`)
-| arm | success [95% CI] | Δ vs restart (same judge) | rescued / broken | McNemar p | toppled by the recovery motion or after it | already toppled at the decision (Exec only) |
-|---|---|---|---|---|---|---|
-| restart, GT (`e1_c0_gt`) | 44.0% | — | — | — | 14 | — |
-| backtrack, GT | 38.0% [31.6, 44.9] | −6.0 | 3 / 15 | 0.0075 | **29** | — |
-| select, GT | 42.5% [35.9, 49.4] | −1.5 | 4 / 7 | 0.55 | 20 | — |
-| restart, Exec (`e1_c0_exec`) | 43.0% | — | — | — | 14 | 62 |
-| backtrack, Exec | 36.5% [30.1, 43.4] | −6.5 | 2 / 15 | 0.0024 | **28** | 62 |
-| select, Exec | 39.5% [33.0, 46.4] | −3.5 | 2 / 9 | 0.065 | 19 | 62 |
+### Exp1b: recovery action (backtrack K = 25 / select r = 0.0416 m) vs restart, same judge (`e1b_{c0,c1}_*`, finished 12/13 03:05; `make_exp1_tables.py` → `exp1_tables.md`)
+| condition, judge | restart | backtrack (Δ, rescued/broken, p) | select (Δ, rescued/broken, p) |
+|---|---|---|---|
+| C0, GT | 44.0% | 38.0% (−6.0, 3/15, **0.0075**) | 42.5% (−1.5, 4/7, 0.55) |
+| C0, Exec | 43.0% | 36.5% (−6.5, 2/15, **0.0024**) | 39.5% (−3.5, 2/9, 0.065) |
+| C1, GT | 47.0% | 40.5% (−6.5, 7/20, **0.019**) | 45.0% (−2.0, 2/6, 0.29) |
+| C1, Exec | 48.0% | 41.5% (−6.5, 8/21, **0.024**) | 43.5% (−4.5, 1/10, **0.012**) |
 
-- Pairing: every Exp1b arm equals the no-detection arm (`e1_c0_none`) bit for bit up to its first decision, 200/200 each (physical trace columns, `cf`/`trig_run` excluded).
-- **Restart is the best recovery action in C0.** Backtracking loses 6 points with either judge (significant); select is not significantly different from restart.
-- Why backtracking loses: the bottle is knocked over about twice as often by the recovery or the retry after it (29 / 28 vs 14 / 14 with restart, independent of the judge). Backtracking replays the last 25 steps in reverse and retries from right next to the bottle; restart backs off and approaches again (mechanism inferred from the rule, not measured separately).
-- The Exec arms' "toppled during recovery" count (90 / 81) includes 62 episodes whose bottle was already lying at the decision: Exec cannot see object state (J3 = unknown) and spends one recovery on them. Same 62 in every Exec arm, so it does not change the comparison.
-- C1 arms (`e1b_c1_*`) running; this section is completed when they finish.
+Episodes that end with the bottle lying (upright < 0.7), of 200:
+
+| condition, judge | restart | backtrack | select | no detection |
+|---|---|---|---|---|
+| C0, GT | 102 | 118 | 108 | 117 |
+| C0, Exec | 97 | 115 | 103 | 117 |
+| C1, GT | 93 | 110 | 100 | 112 |
+| C1, Exec | 89 | 95 | 91 | 112 |
+
+- Pairing: every Exp1b arm equals its condition's no-detection arm bit for bit up to its first decision, 200/200 each (physical trace columns, `cf`/`trig_run` excluded). 0 GPU errors.
+- **Restart is the best recovery action.** Backtracking is 6–6.5 points below restart in all four cells (significant in all). Select is 1.5–4.5 points below (significant only in C1 with Exec). Neither alternative rescues more than restart.
+- **How backtracking breaks episodes:** with GT, the broken episodes end mostly in `terminated_toppled` (C0 10/15, C1 14/20): the retry after backtracking knocks the bottle over and GT J3 ends the episode. With Exec they end in `exhausted` (C0 13/15, C1 17/21): Exec cannot see a lying bottle (J3 = unknown) and spends the remaining retries. Bottles left lying at the end: backtracking ≈ the no-detection arm (118 vs 117 in C0 GT), restart 15–17 fewer. Backtracking replays the last 25 steps in reverse and retries from next to the bottle; restart backs off and approaches again (mechanism inferred from the rules, not measured separately). In C1 with Exec the topple difference is small (95 vs 89) and most broken episodes are retries used up with the bottle still standing.
+- The Exec arms count one recovery on bottles already lying at the decision (C0 62, C1 56–57 per arm; same seeds in every Exec arm), so `toppled_during_recovery` in `exp1_tables.md` is inflated for Exec; the comparison between actions is unaffected.
 
 ## 6. Exp3 judge accuracy, offline on test images (frozen prompt v12; `thesis/results/vlm_offline_exp3_*`)
 
