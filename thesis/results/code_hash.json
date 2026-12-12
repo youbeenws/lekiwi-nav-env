@@ -93,6 +93,15 @@
     "s2_resip": "backup/appoachandlift/resip64%.pt"
    }
   },
+  "e1_c0_vlm": {
+   "commit": "f451e38",
+   "code": "859a49e051",
+   "started": "2026-12-12 13:08:37",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
   "e1_c1_exec": {
    "commit": "2593793",
    "code": "859a49e051",
@@ -169,15 +178,6 @@
    "commit": "78c6c73",
    "code": "859a49e051",
    "started": "2026-12-12 10:15:27",
-   "ckpt": {
-    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
-    "s2_resip": "backup/appoachandlift/resip64%.pt"
-   }
-  },
-  "e1cal_c1c_none_rr": {
-   "commit": "d829466",
-   "code": "859a49e051",
-   "started": "2026-12-12 11:59:28",
    "ckpt": {
     "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
     "s2_resip": "backup/appoachandlift/resip64%.pt"

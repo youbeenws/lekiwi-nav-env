@@ -378,5 +378,59 @@
     }
    ]
   }
+ },
+ "c3_exec": {
+  "rescued": 26,
+  "broken": 7,
+  "classes": {
+   "caught_no_reopen": [
+    {
+     "seed": 300044,
+     "t1": 242,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "regrasp_reopen": [
+    {
+     "seed": 300082,
+     "t1": 243,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300099,
+     "t1": 321,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300106,
+     "t1": 124,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300128,
+     "t1": 328,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "false_alarm": [
+    {
+     "seed": 300157,
+     "t1": 252,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300162,
+     "t1": 379,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
  }
 }

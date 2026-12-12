@@ -34,6 +34,7 @@ Steps: per episode, mean over all episodes; the no-detection arm's failures coun
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | e1_c3_none | 200 | 31.0% [25.0, 37.7] |  |  |  | 50% | 3040 | 0 | 0 (0/0) | 0 (0 early) | - |
 | e1_c3_gt | 200 | 43.0% [36.3, 49.9] | +12.0 | 30 / 6 (0) | 6.96e-05 | 69% | 598 (p 1.5e-25) | 2062 | 125 (34/112) | 0 (0 early) | - |
+| e1_c3_exec | 200 | 40.5% [33.9, 47.4] | +9.5 | 26 / 7 (3) | 0.00132 | 65% | 593 (p 1.5e-25) | 2141 | 148 (29/148) | 11 (5 early) | - |
 
 ## NoisyGT (C0, restart): error mode × rate, paired with the no-detection arm
 

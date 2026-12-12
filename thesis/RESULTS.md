@@ -59,7 +59,7 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 
 | runs | code hash | checkpoints (sha256) |
 |---|---|---|
-| 19 runs: C0–C2 none / GT / Exec, C3 none / GT / Exec (Exec running at 12:30), the 6 NoisyGT arms, and the C1c calibration rerun | `859a49e051` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
+| 19 runs: C0–C2 none / GT / Exec, C3 none / GT / Exec, the 6 NoisyGT arms, and the C1c calibration rerun | `859a49e051` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
 
 - No code file had uncommitted changes. The newest code file is from 12/11 20:55, before the first Exp1 run (22:08), so the commit hash is the code each run executed. Checkpoint files are older than every run.
 - Later arms (VLM/Fusion, Exp1b, Exp2) are added by re-running the script.
@@ -201,6 +201,8 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 | C1 | Exec | 20 | 10 | 0 | 9 (90%) | 1 |
 | C2 | GT | 9 | 1 | 0 | 1 | 0 |
 | C2 | Exec | 10 | 2 | 2 | 0 | 0 |
+| C3 | GT | 30 | 6 | 0 | 5 (83%) | 1 |
+| C3 | Exec | 26 | 7 | 2 | 4 (57%) | 1 |
 
 - The offsetting explanation is checked, not assumed. In C0/C1, 82–90% of the GT arm's broken episodes are ones where the no-detection policy, after the decision point, opened the gripper and grasped again by itself and then succeeded; a restart cut that off. In C2 the policy does not do this (1 case), and the gain is significant.
 - Exec's "false alarm" here counts only a wrong *first* decision (3 in C0). The main table's "broken by false alarm" (5) also counts a false alarm later in the episode.
@@ -218,6 +220,9 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 | C2 | none | 51, 420 | 149, 4200 |
 | C2 | GT | 59, 496 | 141, 486 |
 | C2 | Exec | 59, 480 | 141, 537 |
+| C3 | none | 62, 457 | 138, 4200 |
+| C3 | GT | 86, 618 | 114, 583 |
+| C3 | Exec | 81, 582 | 119, 601 |
 
 - **Successes are not faster with detection; they are slightly slower** (C0 495 → 517 steps; a rescued success includes its restart).
 - The whole difference in mean steps is **the time to notice a failure and end the episode**: about 490–590 steps instead of the full budget. The no-detection arm is designed to run a failure to the end of its budget, so this is a gain in noticing failure, not in task speed.
@@ -226,9 +231,8 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
   - Detection arms, which keep running after a topple (14 arms, 2756 episodes): 607 episodes had a down-and-unheld spell of ≥ 100 steps, 90 of them traced ≥ 500 more steps. None of these bottles came back above 0.7. One (C2 GT, seed 300097) was gripped while still lying (upright ≤ 0.16) and still ended as a toppled failure.
   - Every success (1052 in the detection arms) began from a bottle that had been down and unheld for at most 5 steps.
   - Note: the success definition (held 200 steps) does not check uprightness. The bottle starts each success hold upright (median 0.997) and then tilts gradually in the grip; the median uprightness over the hold is spread continuously from 0.5 to 1.0 with no gap. A strict-success sensitivity analysis (held 200 + upright ≥ 0.7 for most of the hold, with cutoffs 0.6 and 0.8 as well) is below ("Strict success") and in appendix D-3; the primary metric is unchanged.
-- C3 is added when its arms finish.
 
-**Strict success (sensitivity analysis, primary metric unchanged; `thesis/results/exp1_strict.md`, `thesis/scripts/strict_success.py`).** Strict = held 200 steps and the bottle upright ≥ 0.7 for more than half of those steps. Tilted successes per arm (none / GT / Exec): C0 2/2/2, C1 3/4/4, C2 0/0/0, C3 9/18/(Exec pending).
+**Strict success (sensitivity analysis, primary metric unchanged; `thesis/results/exp1_strict.md`, `thesis/scripts/strict_success.py`).** Strict = held 200 steps and the bottle upright ≥ 0.7 for more than half of those steps. Tilted successes per arm (none / GT / Exec): C0 2/2/2, C1 3/4/4, C2 0/0/0, C3 9/18/19.
 
 | cond | arm vs none | primary: diff, rescued/broken, p | strict 0.7: diff, rescued/broken, p | strict 0.8: diff, p |
 |---|---|---|---|---|
@@ -239,13 +243,15 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 | C2 | GT | +4.0, 9/1, 0.021 | +4.0, 9/1, 0.021 | +4.0, 0.021 |
 | C2 | Exec | +4.0, 10/2, 0.039 | +4.0, 10/2, 0.039 | +4.0, 0.039 |
 | C3 | GT | +12.0, 30/6, 7.0e-5 | +7.5, 21/6, 0.0059 | +3.0, 0.26 |
+| C3 | Exec | +9.5, 26/7, 0.0013 | **+4.5, 16/7, 0.093** | +2.5, 0.36 |
 
-- At the 0.7 cutoff no conclusion changes: C2 and C3 significant, C0 and C1 not.
+- At the 0.7 cutoff the GT conclusions do not change (C2 and C3 significant, C0 and C1 not). **C3 Exec does change: +9.5 → +4.5 pp, p = 0.093, not significant.** C2 is the same under every definition (no tilted successes).
 - C3 depends on the cutoff. At 0.7 the GT gain shrinks from +12.0 to +7.5 pp; at 0.8 it is +3.0 pp and not significant (p = 0.26). C3's actuation noise tilts most grasps: at 0.8 only 17% (none) and 20% (GT) of episodes count as strict successes.
 - Rescued episodes are tilted more often only in C3: at 0.7, 9 of the 30 GT-rescued successes are tilted vs 9 of 56 seeds where both arms succeed (C0: 0/16 vs 2/72; C1: 1/18 vs 3/76). So in C3 part of the restart gain is re-grasps that hold the bottle tilted.
 - **Where in the hold the tilt is.** In C0/C1 the bottle tilts in the middle of the hold (deepest around step 85 of 200, during the lift) and is upright again at its end (end-of-hold uprightness: C0 none 5th percentile 0.94, median 0.99). In C3 it stays tilted more often (median 0.91, 25th percentile 0.78, 5th 0.54). Measured at the end of the hold, i.e. what the next skill receives (variant added after the first strict analysis; table in `exp1_strict.md`):
   - C0, C1, C2: identical to the primary metric at both 0.7 and 0.8.
   - C3 GT: +11.0 pp (27/5, p = 1.1e-4) at 0.7 and **+8.0 pp (20/4, p = 0.0015) at 0.8**.
+  - C3 Exec: +8.5 pp (23/6, p = 0.0023) at 0.7 and +5.5 pp (16/5, p = 0.027) at 0.8.
   - So the C3 gain is not significant only under the "upright for most of the hold" definition at 0.8, which also counts a mid-lift swing that recovers; with the end-of-hold definition it stays significant.
 
 ### C0, no detection vs GT restart (`e1_c0_none`, `e1_c0_gt`; first-failure split `thesis/results/e1_c0_firstfail.json`)
@@ -298,6 +304,7 @@ The 200 test seeds are split into 4 blocks of 50 consecutive seeds. The blocks a
 | C2 | Exec | 32 / 34 / 30 / 22 | 29.5 | 5.3 | 12 |
 | C3 | none | 28 / 30 / 20 / 46 | 31.0 | 10.9 | 26 |
 | C3 | GT | 44 / 40 / 30 / 58 | 43.0 | 11.6 | 28 |
+| C3 | Exec | 42 / 36 / 28 / 56 | 40.5 | 11.8 | 28 |
 
 - **Spread is about what sampling alone gives.** A binomial with p = 0.4, n = 50 has SD 6.9 pp; the block SDs are 4–12 pp.
 - **Recovery does not consistently reduce it:**
@@ -320,15 +327,15 @@ Idea: after a failure decision, wait T steps for the policy to re-grasp by itsel
 - **Check:** T = 0 reproduces every arm exactly.
 - **Assumption A is pessimistic:** where the no-detection run failed again later, a grace arm would still detect and restart that later failure.
 
-| T (steps) | C0 GT | C0 Exec | C1 GT | C1 Exec | C2 GT | C2 Exec |
-|---|---|---|---|---|---|---|
-| 0 (= arm) | 44.0 | 43.0 | 47.0 | 48.0 | 29.5 | 29.5 |
-| 25 | +0.0 | +0.5 | +0.0 | +0.0 | −0.5 | −1.0 |
-| 50 | −0.5 | +0.5 | −1.5 | −1.5 | −0.5 | −1.0 |
-| 75 | +0.0 | +1.0 | −1.5 | −1.5 | −1.0 | −1.0 |
-| 100 | +0.0 | +1.0 | −0.5 | −1.0 | −1.0 | −1.5 |
-| 125 | +0.5 | +1.0 | −0.5 | −1.0 | −1.0 | −1.5 |
-| 200 / 300 / 500 (GT) | −0.5 / −1.5 / −2.5 | | −1.0 / −3.0 / −3.0 | | | |
+| T (steps) | C0 GT | C0 Exec | C1 GT | C1 Exec | C2 GT | C2 Exec | C3 GT | C3 Exec |
+|---|---|---|---|---|---|---|---|---|
+| 0 (= arm) | 44.0 | 43.0 | 47.0 | 48.0 | 29.5 | 29.5 | 43.0 | 40.5 |
+| 25 | +0.0 | +0.5 | +0.0 | +0.0 | −0.5 | −1.0 | +0.5 | +0.5 |
+| 50 | −0.5 | +0.5 | −1.5 | −1.5 | −0.5 | −1.0 | −0.5 | −0.5 |
+| 75 | +0.0 | +1.0 | −1.5 | −1.5 | −1.0 | −1.0 | −0.5 | −0.5 |
+| 100 | +0.0 | +1.0 | −0.5 | −1.0 | −1.0 | −1.5 | +0.0 | −0.5 |
+| 125 | +0.5 | +1.0 | −0.5 | −1.0 | −1.0 | −1.5 | +0.0 | +0.0 |
+| 200 / 300 / 500 (GT) | −0.5 / −1.5 / −2.5 | | −1.0 / −3.0 / −3.0 | | | | −2.5 / −6.0 / −8.5 | |
 
 (success %, then change vs the arm in pp; test seeds N = 200)
 - **Waiting gives no gain:** at most +1.0 pp at any T, below the +3 pp bar set beforehand, so no grace arm is run.
@@ -343,6 +350,17 @@ Idea: after a failure decision, wait T steps for the policy to re-grasp by itsel
 - Recoverable at the first failure: **61/149 = 40.9%** [33.4, 49.0]; upper bound 56.0%. grasp_fail 24 standing / 71 toppled, lift_drop 37 / 17.
 - GT rescued only 9/61; not rescued: knocked over during a retry 34, retries used up 14, toppled during the recovery motion 4. The retried policy is still the noisy-observation policy, so most retries fail the same way.
 - Steps: 489 (GT) and 520 (Exec) vs 3236 with failures at the full budget.
+
+### C3 (actuation: delay 3 steps + arm noise σ 0.02), none / GT / ExecFeedback (`e1_c3_*`; split `thesis/results/e1_c3_firstfail.json`)
+- Pairing: 200/200 traces bitwise equal up to the first decision (cf rel. diff 6.1e-7); 52/52 no-decision episodes identical.
+- no detection **31.0%** [25.0, 37.7]; GT restart **43.0%** [36.3, 49.9] (+12.0, rescued 30 / broken 6, **p = 7.0e-5**); Exec **40.5%** [33.9, 47.4] (+9.5, rescued 26 / broken 7, 3 of them by a false alarm, **p = 0.0013**). held ≥ 15: 50 / 69 / 65%.
+- Largest gain of the four conditions, with few broken episodes (6–7 vs 10–12 in C0/C1). 5 of the 6 GT broken episodes are policy re-grasps, as in C0/C1.
+- **Recoverable at the first failure: 102/138 = 73.9%** [66.0, 80.5], the highest of all conditions (C0 46%, C1 49%, C2 41%); upper bound 82.0%. Under actuation error the bottle is usually dropped while still standing (grasp_fail 48 standing / 25 toppled, lift_drop 54 / 11).
+- GT rescued 30/102; not rescued: retries used up with the bottle standing 35, knocked over during a retry 24, toppled during the recovery motion 13.
+- **Caveat (strict success, above):** part of the C3 gain is re-grasps that hold the bottle tilted. With "upright ≥ 0.7 for most of the hold" GT stays significant (+7.5, p = 0.0059) but Exec does not (+4.5, p = 0.093); at 0.8 neither is. With uprightness at the end of the hold both stay significant at 0.7 and 0.8.
+- Exec Jd false alarms: 11 (5 early).
+- Steps: 598 (GT) and 593 (Exec) vs 3040 with failures at the full budget.
+- Waiting before the restart (grace, offline): at most +0.5 pp at T ≤ 125, −8.5 pp at T = 500 (GT); no gain, as in C0–C2.
 
 ### C0, NoisyGT: cost of judge errors (`e1_c0_n{sym,fa,miss}{01,03}`; figure `figs/fig2_error_curve`)
 Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT success lost after a flipped Jd/J1 false alarm.

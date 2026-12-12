@@ -52,6 +52,30 @@
     "succ": 89,
     "est_success_pct": 44.5,
     "delta_vs_arm_pp": 0.5
+   },
+   "200": {
+    "held": 16,
+    "toppled": 31,
+    "standing": 21,
+    "succ": 87,
+    "est_success_pct": 43.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "300": {
+    "held": 18,
+    "toppled": 34,
+    "standing": 16,
+    "succ": 85,
+    "est_success_pct": 42.5,
+    "delta_vs_arm_pp": -1.5
+   },
+   "500": {
+    "held": 18,
+    "toppled": 38,
+    "standing": 12,
+    "succ": 83,
+    "est_success_pct": 41.5,
+    "delta_vs_arm_pp": -2.5
    }
   }
  },
@@ -108,6 +132,30 @@
     "succ": 88,
     "est_success_pct": 44.0,
     "delta_vs_arm_pp": 1.0
+   },
+   "200": {
+    "held": 17,
+    "toppled": 31,
+    "standing": 22,
+    "succ": 87,
+    "est_success_pct": 43.5,
+    "delta_vs_arm_pp": 0.5
+   },
+   "300": {
+    "held": 19,
+    "toppled": 35,
+    "standing": 16,
+    "succ": 84,
+    "est_success_pct": 42.0,
+    "delta_vs_arm_pp": -1.0
+   },
+   "500": {
+    "held": 19,
+    "toppled": 39,
+    "standing": 12,
+    "succ": 83,
+    "est_success_pct": 41.5,
+    "delta_vs_arm_pp": -1.5
    }
   }
  },
@@ -164,6 +212,30 @@
     "succ": 93,
     "est_success_pct": 46.5,
     "delta_vs_arm_pp": -0.5
+   },
+   "200": {
+    "held": 19,
+    "toppled": 28,
+    "standing": 24,
+    "succ": 92,
+    "est_success_pct": 46.0,
+    "delta_vs_arm_pp": -1.0
+   },
+   "300": {
+    "held": 19,
+    "toppled": 34,
+    "standing": 18,
+    "succ": 88,
+    "est_success_pct": 44.0,
+    "delta_vs_arm_pp": -3.0
+   },
+   "500": {
+    "held": 19,
+    "toppled": 37,
+    "standing": 15,
+    "succ": 88,
+    "est_success_pct": 44.0,
+    "delta_vs_arm_pp": -3.0
    }
   }
  },
@@ -220,6 +292,30 @@
     "succ": 94,
     "est_success_pct": 47.0,
     "delta_vs_arm_pp": -1.0
+   },
+   "200": {
+    "held": 19,
+    "toppled": 29,
+    "standing": 24,
+    "succ": 93,
+    "est_success_pct": 46.5,
+    "delta_vs_arm_pp": -1.5
+   },
+   "300": {
+    "held": 19,
+    "toppled": 35,
+    "standing": 18,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -3.5
+   },
+   "500": {
+    "held": 19,
+    "toppled": 38,
+    "standing": 15,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -3.5
    }
   }
  },
@@ -276,6 +372,30 @@
     "succ": 57,
     "est_success_pct": 28.5,
     "delta_vs_arm_pp": -1.0
+   },
+   "200": {
+    "held": 5,
+    "toppled": 47,
+    "standing": 11,
+    "succ": 55,
+    "est_success_pct": 27.5,
+    "delta_vs_arm_pp": -2.0
+   },
+   "300": {
+    "held": 5,
+    "toppled": 52,
+    "standing": 6,
+    "succ": 53,
+    "est_success_pct": 26.5,
+    "delta_vs_arm_pp": -3.0
+   },
+   "500": {
+    "held": 5,
+    "toppled": 57,
+    "standing": 1,
+    "succ": 51,
+    "est_success_pct": 25.5,
+    "delta_vs_arm_pp": -4.0
    }
   }
  },
@@ -332,6 +452,190 @@
     "succ": 56,
     "est_success_pct": 28.0,
     "delta_vs_arm_pp": -1.5
+   },
+   "200": {
+    "held": 14,
+    "toppled": 44,
+    "standing": 9,
+    "succ": 54,
+    "est_success_pct": 27.0,
+    "delta_vs_arm_pp": -2.5
+   },
+   "300": {
+    "held": 14,
+    "toppled": 48,
+    "standing": 5,
+    "succ": 53,
+    "est_success_pct": 26.5,
+    "delta_vs_arm_pp": -3.0
+   },
+   "500": {
+    "held": 14,
+    "toppled": 52,
+    "standing": 1,
+    "succ": 51,
+    "est_success_pct": 25.5,
+    "delta_vs_arm_pp": -4.0
+   }
+  }
+ },
+ "c3_gt": {
+  "n": 200,
+  "arm_pct": 43.0,
+  "none_pct": 31.0,
+  "candidates": 112,
+  "by_T": {
+   "0": {
+    "held": 0,
+    "toppled": 0,
+    "standing": 112,
+    "succ": 86,
+    "est_success_pct": 43.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "25": {
+    "held": 5,
+    "toppled": 11,
+    "standing": 96,
+    "succ": 87,
+    "est_success_pct": 43.5,
+    "delta_vs_arm_pp": 0.5
+   },
+   "50": {
+    "held": 6,
+    "toppled": 13,
+    "standing": 93,
+    "succ": 85,
+    "est_success_pct": 42.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "75": {
+    "held": 6,
+    "toppled": 14,
+    "standing": 92,
+    "succ": 85,
+    "est_success_pct": 42.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "100": {
+    "held": 9,
+    "toppled": 15,
+    "standing": 88,
+    "succ": 86,
+    "est_success_pct": 43.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "125": {
+    "held": 13,
+    "toppled": 21,
+    "standing": 78,
+    "succ": 86,
+    "est_success_pct": 43.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "200": {
+    "held": 19,
+    "toppled": 43,
+    "standing": 50,
+    "succ": 81,
+    "est_success_pct": 40.5,
+    "delta_vs_arm_pp": -2.5
+   },
+   "300": {
+    "held": 19,
+    "toppled": 55,
+    "standing": 38,
+    "succ": 74,
+    "est_success_pct": 37.0,
+    "delta_vs_arm_pp": -6.0
+   },
+   "500": {
+    "held": 21,
+    "toppled": 71,
+    "standing": 20,
+    "succ": 69,
+    "est_success_pct": 34.5,
+    "delta_vs_arm_pp": -8.5
+   }
+  }
+ },
+ "c3_exec": {
+  "n": 200,
+  "arm_pct": 40.5,
+  "none_pct": 31.0,
+  "candidates": 113,
+  "by_T": {
+   "0": {
+    "held": 0,
+    "toppled": 0,
+    "standing": 113,
+    "succ": 81,
+    "est_success_pct": 40.5,
+    "delta_vs_arm_pp": 0.0
+   },
+   "25": {
+    "held": 6,
+    "toppled": 12,
+    "standing": 95,
+    "succ": 82,
+    "est_success_pct": 41.0,
+    "delta_vs_arm_pp": 0.5
+   },
+   "50": {
+    "held": 7,
+    "toppled": 14,
+    "standing": 92,
+    "succ": 80,
+    "est_success_pct": 40.0,
+    "delta_vs_arm_pp": -0.5
+   },
+   "75": {
+    "held": 7,
+    "toppled": 14,
+    "standing": 92,
+    "succ": 80,
+    "est_success_pct": 40.0,
+    "delta_vs_arm_pp": -0.5
+   },
+   "100": {
+    "held": 9,
+    "toppled": 15,
+    "standing": 89,
+    "succ": 80,
+    "est_success_pct": 40.0,
+    "delta_vs_arm_pp": -0.5
+   },
+   "125": {
+    "held": 14,
+    "toppled": 21,
+    "standing": 78,
+    "succ": 81,
+    "est_success_pct": 40.5,
+    "delta_vs_arm_pp": 0.0
+   },
+   "200": {
+    "held": 20,
+    "toppled": 43,
+    "standing": 50,
+    "succ": 77,
+    "est_success_pct": 38.5,
+    "delta_vs_arm_pp": -2.0
+   },
+   "300": {
+    "held": 20,
+    "toppled": 55,
+    "standing": 38,
+    "succ": 71,
+    "est_success_pct": 35.5,
+    "delta_vs_arm_pp": -5.0
+   },
+   "500": {
+    "held": 22,
+    "toppled": 71,
+    "standing": 20,
+    "succ": 67,
+    "est_success_pct": 33.5,
+    "delta_vs_arm_pp": -7.0
    }
   }
  }
