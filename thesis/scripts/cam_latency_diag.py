@@ -19,6 +19,7 @@ OBJ_DIR = os.path.expanduser("~/isaac-objects/mujoco_scanned_objects/models")
 p = argparse.ArgumentParser()
 p.add_argument("--steps", type=int, default=60)
 p.add_argument("--renders", type=int, default=10)
+p.add_argument("--save_dir", default="", help="save the reference and the per-render frames as PNG (thesis figure)")
 AppLauncher.add_app_launcher_args(p)
 args = p.parse_args()
 app = AppLauncher(args).app
@@ -76,6 +77,15 @@ for trial in range(3):
         env.sim.render()
         seq.append(grab())
     fin = seq[-1]
+    if args.save_dir:
+        from PIL import Image
+        os.makedirs(args.save_dir, exist_ok=True)
+        for k in ("base", "wrist"):
+            if ref[k] is not None:
+                Image.fromarray(ref[k].astype(np.uint8)).save(os.path.join(args.save_dir, f"t{trial}_{k}_before_move.png"))
+            for i, x in enumerate(seq[: args.renders]):
+                if x[k] is not None:
+                    Image.fromarray(x[k].astype(np.uint8)).save(os.path.join(args.save_dir, f"t{trial}_{k}_render{i + 1:02d}.png"))
     print(f"[camlat] trial {trial}: after {args.steps} steps; per render i: |img_i - final| / |img_i - old ref|")
     for i, x in enumerate(seq[: args.renders]):
         print(f"[camlat]   render {i + 1}: base {diff(x['base'], fin['base']):6.2f} / {diff(x['base'], ref['base']):6.2f}"
