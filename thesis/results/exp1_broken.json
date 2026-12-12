@@ -1,0 +1,382 @@
+{
+ "c0_gt": {
+  "rescued": 16,
+  "broken": 11,
+  "classes": {
+   "regrasp_reopen": [
+    {
+     "seed": 300013,
+     "t1": 256,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300029,
+     "t1": 240,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300045,
+     "t1": 258,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300057,
+     "t1": 255,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300060,
+     "t1": 273,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300068,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300079,
+     "t1": 262,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300081,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300181,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "caught_no_reopen": [
+    {
+     "seed": 300099,
+     "t1": 255,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300142,
+     "t1": 713,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ },
+ "c0_exec": {
+  "rescued": 15,
+  "broken": 12,
+  "classes": {
+   "regrasp_reopen": [
+    {
+     "seed": 300013,
+     "t1": 256,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300029,
+     "t1": 240,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300045,
+     "t1": 258,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300068,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300079,
+     "t1": 262,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300081,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300181,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "false_alarm": [
+    {
+     "seed": 300017,
+     "t1": 232,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300057,
+     "t1": 245,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300060,
+     "t1": 263,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "caught_no_reopen": [
+    {
+     "seed": 300099,
+     "t1": 255,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300142,
+     "t1": 713,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ },
+ "c1_gt": {
+  "rescued": 18,
+  "broken": 10,
+  "classes": {
+   "regrasp_reopen": [
+    {
+     "seed": 300003,
+     "t1": 338,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300010,
+     "t1": 247,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300039,
+     "t1": 231,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300060,
+     "t1": 392,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300128,
+     "t1": 405,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300135,
+     "t1": 260,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300143,
+     "t1": 337,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300176,
+     "t1": 262,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300188,
+     "t1": 269,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ],
+   "caught_no_reopen": [
+    {
+     "seed": 300061,
+     "t1": 361,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ]
+  }
+ },
+ "c1_exec": {
+  "rescued": 20,
+  "broken": 10,
+  "classes": {
+   "regrasp_reopen": [
+    {
+     "seed": 300003,
+     "t1": 338,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300010,
+     "t1": 247,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300039,
+     "t1": 231,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300052,
+     "t1": 392,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300060,
+     "t1": 392,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300128,
+     "t1": 405,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300135,
+     "t1": 260,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300143,
+     "t1": 337,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300188,
+     "t1": 269,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "caught_no_reopen": [
+    {
+     "seed": 300061,
+     "t1": 361,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ },
+ "c2_gt": {
+  "rescued": 9,
+  "broken": 1,
+  "classes": {
+   "regrasp_reopen": [
+    {
+     "seed": 300160,
+     "t1": 304,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ]
+  }
+ },
+ "c2_exec": {
+  "rescued": 10,
+  "broken": 2,
+  "classes": {
+   "false_alarm": [
+    {
+     "seed": 300160,
+     "t1": 294,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300167,
+     "t1": 308,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    }
+   ]
+  }
+ },
+ "c3_gt": {
+  "rescued": 27,
+  "broken": 6,
+  "classes": {
+   "caught_no_reopen": [
+    {
+     "seed": 300044,
+     "t1": 242,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ],
+   "regrasp_reopen": [
+    {
+     "seed": 300082,
+     "t1": 243,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300099,
+     "t1": 321,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300106,
+     "t1": 124,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300128,
+     "t1": 328,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300162,
+     "t1": 389,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ }
+}

@@ -27,6 +27,17 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
   - On 6.0.1 with `sim.reset()` and the Exp1 runner, the no-detection arm gives held ≥ 15 = **64%** (`e1cal_c0_none`), which matches the checkpoint name.
 - **Every thesis result is from 6.0.1**: all calibration runs (`e1cal_*`), Phase 0 S2 (`p0_s2_c0_cal`), S4/S3 skill evals (`s4eval_*`, `carry_eval_*`), image sets (`e3dev_*`). Each run's log shows `omni.physx.gpu-110.1.13`.
 - 5.0 numbers appear only as labelled context rows in §1 and §4: R0-ref, R4, R5, stack-A run `s2_e1_g030_d1_x2`, the training-code check. Their logs load `~/isaacsim` Kit `Isaac-Sim/5.0`. Each has a 6.0.1 counterpart, so nothing needs re-running.
+- **Version of every result file** (checked 12/12 from each run's own log: `omni.physx.gpu-110.1.13` = 6.0.1, `Isaac-Sim/5.0` Kit = 5.0):
+
+| result files (`thesis/results/`) | Isaac Sim | used where |
+|---|---|---|
+| `e1_*` (Exp1 main, NoisyGT), `e1cal_*` (all calibration incl. gt2, exec, bt25/51/102) | 6.0.1 | §2, §3, §5 |
+| `e3dev_s2_gt`, `e3dev_s4` (VLM dev images), `s4cal_q01`, `s4eval_*` (S4 BC selection) | 6.0.1 | §0, §4, §6 |
+| `p0_s2_c0_cal`, `r6_e1_final_i601`, `s2_e1_g030_d1_x2_i601` (6.0.1 counterparts of the 5.0 rows) | 6.0.1 | §1 |
+| `carry_eval_base`, `carry_eval_bcv2` (S3 carry; `.first17` is a truncated copy of `carry_eval_base`) | 6.0.1 | STATUS |
+| `r4_*`, `r4b_g030_d1`, `r5_final`, `r5_iter80`, `s2_e1_g030_d1_x2` (8 runs) | **5.0** | §1 context rows only |
+
+  Of 57 result files: 48 runs on 6.0.1, 8 on 5.0 (the §1 context rows, each with a 6.0.1 counterpart), 1 truncated copy. No number in §2–§6 comes from 5.0.
 - Crash handling: the job queue (`thesis/scripts/run_queue.sh`) watches each job. It kills a job whose log is silent for 30 min and retries a crashed or killed job up to 3 times. Results are resumable per seed, so a retry continues where the job died. Tested with dummy jobs: retry after exit 3; stall kill twice, then marked failed.
 
 ### sim.reset changes no physics value (checked 12/11, `thesis/scripts/simreset_props_diag.py`)
