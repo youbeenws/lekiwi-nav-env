@@ -243,6 +243,10 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 - At the 0.7 cutoff no conclusion changes: C2 and C3 significant, C0 and C1 not.
 - C3 depends on the cutoff. At 0.7 the GT gain shrinks from +12.0 to +7.5 pp; at 0.8 it is +3.0 pp and not significant (p = 0.26). C3's actuation noise tilts most grasps: at 0.8 only 17% (none) and 20% (GT) of episodes count as strict successes.
 - Rescued episodes are tilted more often only in C3: at 0.7, 9 of the 30 GT-rescued successes are tilted vs 9 of 56 seeds where both arms succeed (C0: 0/16 vs 2/72; C1: 1/18 vs 3/76). So in C3 part of the restart gain is re-grasps that hold the bottle tilted.
+- **Where in the hold the tilt is.** In C0/C1 the bottle tilts in the middle of the hold (deepest around step 85 of 200, during the lift) and is upright again at its end (end-of-hold uprightness: C0 none 5th percentile 0.94, median 0.99). In C3 it stays tilted more often (median 0.91, 25th percentile 0.78, 5th 0.54). Measured at the end of the hold, i.e. what the next skill receives (variant added after the first strict analysis; table in `exp1_strict.md`):
+  - C0, C1, C2: identical to the primary metric at both 0.7 and 0.8.
+  - C3 GT: +11.0 pp (27/5, p = 1.1e-4) at 0.7 and **+8.0 pp (20/4, p = 0.0015) at 0.8**.
+  - So the C3 gain is not significant only under the "upright for most of the hold" definition at 0.8, which also counts a mid-lift swing that recovers; with the end-of-hold definition it stays significant.
 
 ### C0, no detection vs GT restart (`e1_c0_none`, `e1_c0_gt`; first-failure split `thesis/results/e1_c0_firstfail.json`)
 - Pairing: traces bitwise identical up to the first failure decision in 200/200 pairs (contact force ≤ 4.8e-7 relative). Rendering in the GT arm (images for Exp3) changes nothing.

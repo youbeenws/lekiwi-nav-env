@@ -86,6 +86,24 @@ def main():
                                  "none": sum(v[1] for v in M["none"].values()), "arm_k": sum(v[1] for v in M[arm].values()),
                                  "rescued": res, "broken": brk, "p": p})
     J["cutoff_sensitivity"] = sens
+    # end-of-hold variant: what the next skill receives (C0/C1 tilts mid-lift and is upright again by the end)
+    endv = []
+    for c in CONDS:
+        base = {a: load(f"e1_{c}_{a}") for a in ("none", "gt", "exec")}
+        base = {a: R for a, R in base.items() if R is not None}
+        if "none" not in base:
+            continue
+        ends = {a: {s: (bool(r["success"]), bool(r["success"]) and float(hold_upright(f"e1_{c}_{a}", s, r["success_t"])[-1]))
+                    for s, r in R.items()} for a, R in base.items()}
+        for thr in (0.7, 0.8):
+            M = {a: {s: (v[0], v[0] and v[1] >= thr) for s, v in E.items()} for a, E in ends.items()}
+            for arm in ("gt", "exec"):
+                if arm in M:
+                    res, brk, p = _pair(M["none"], M[arm], 1)
+                    endv.append({"cond": c.upper(), "arm": arm, "thr": thr, "n": len(M[arm]),
+                                 "none": sum(v[1] for v in M["none"].values()), "arm_k": sum(v[1] for v in M[arm].values()),
+                                 "rescued": res, "broken": brk, "p": p})
+    J["end_of_hold"] = endv
     json.dump(J, open(os.path.join(RES, "exp1_strict.json"), "w"), indent=1)
 
     L = ["# Exp1 sensitivity: strict success (held 200 steps AND bottle upright >= 0.7 for most of the hold)", "",
@@ -102,6 +120,11 @@ def main():
     L += ["", "**Cutoff sensitivity** (strict success with the bottle upright >= X for most of the hold; arm vs no detection):", "",
           "| cond | arm | X | none % | arm % | diff (pp) | rescued/broken | p |", "|---|---|---|---|---|---|---|---|"]
     for r in sens:
+        L.append(f"| {r['cond']} | {r['arm']} | {r['thr']} | {100*r['none']/r['n']:.1f} | {100*r['arm_k']/r['n']:.1f} | "
+                 f"{100*(r['arm_k']-r['none'])/r['n']:+.1f} | {r['rescued']}/{r['broken']} | {r['p']:.2g} |")
+    L += ["", "**End-of-hold variant** (success AND upright >= X at the last step of the hold, i.e. what the next skill receives):", "",
+          "| cond | arm | X | none % | arm % | diff (pp) | rescued/broken | p |", "|---|---|---|---|---|---|---|---|"]
+    for r in endv:
         L.append(f"| {r['cond']} | {r['arm']} | {r['thr']} | {100*r['none']/r['n']:.1f} | {100*r['arm_k']/r['n']:.1f} | "
                  f"{100*(r['arm_k']-r['none'])/r['n']:+.1f} | {r['rescued']}/{r['broken']} | {r['p']:.2g} |")
     open(os.path.join(RES, "exp1_strict.md"), "w").write("\n".join(L) + "\n")
