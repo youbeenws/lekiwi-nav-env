@@ -36,6 +36,29 @@ CONDS = ["c0", "c1", "c2", "c3"]
 MIN_N = 50
 JUDGES = [("gt", "GT"), ("exec", "ExecFeedback"), ("vlm", "VLM"), ("fusion", "Fusion")]
 
+LANG = "en"
+KO = {"No detection": "감지 없음", "ExecFeedback": "ExecFeedback", "S2 success (%)": "S2 성공률 (%)",
+      "symmetric": "대칭 오류", "false alarms only": "오경보만", "misses only": "놓침만",
+      "no detection": "감지 없음", "FA": "오경보", "miss": "놓침",
+      "judge error rate (per lift window for Jd, per decision for J1/J3)":
+          "판정 오류율 (Jd는 들어 올리는 구간당, J1·J3는 판정당)",
+      "grasp fail": "파지 실패", "lift drop": "들기 중 낙하", "false alarm": "오경보",
+      "holding (recoverable)": "쥐고 있음 (복구 가능)", "standing (recoverable)": "서 있음 (복구 가능)",
+      "toppled (not recoverable)": "쓰러짐 (복구 불가)", "recoverable": "복구 가능",
+      "episodes (first failure decision, GT arm)": "에피소드 수 (첫 실패 판정 시점, GT 판정 arm)",
+      "restart": "재시작", "backtrack": "되짚기", "select": "선택형",
+      "episode success after\nthe first recovery (%)": "첫 복구 후\n에피소드 성공률 (%)"}
+
+
+def tr(s):
+    return KO.get(s, s) if LANG == "ko" else s
+
+
+def title(ax, s):
+    if LANG != "ko":          # Korean thesis: captions go under the figure ([그림 6-1]), no title in the image
+        ax.set_title(s, fontsize=9, loc="left")
+
+
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": GREY_L, "axes.labelcolor": INK, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": "#ececec", "grid.linewidth": 0.8, "axes.axisbelow": True,
@@ -90,16 +113,15 @@ def fig1():
             p, lo, hi, _ = sr(R)
             xs.append(ci - 0.4 + w * (i + 0.5)); ys.append(p); los.append(p - lo); his.append(hi - p)
         ax.errorbar(xs, ys, yerr=[los, his], fmt="o", ms=6, color=col, ecolor=col, elinewidth=1.5, capsize=0,
-                    label=lab, mec="white", mew=1.0)
+                    label=tr(lab), mec="white", mew=1.0)
         for x, y in zip(xs, ys):
             ax.annotate(f"{y:.0f}", (x, y), xytext=(5, 0), textcoords="offset points", va="center", fontsize=7,
                         color=INK2)
     ax.set_xticks(range(len(conds)), [c.upper() for c in conds])
     ax.set_xlim(-0.5, len(conds) - 0.5)
-    ax.set_ylabel("S2 success (%)")
+    ax.set_ylabel(tr("S2 success (%)"))
     ax.set_ylim(0, 80)
-    ax.set_title("S2 success by condition and judge (restart recovery, N = 200 per arm, 95% CI)", fontsize=9,
-                 loc="left")
+    title(ax, "S2 success by condition and judge (restart recovery, N = 200 per arm, 95% CI)")
     ax.legend(ncol=len(arms), loc="upper left", fontsize=8, handletextpad=0.2, columnspacing=1.0)
     save(fig, "fig1_success_by_condition")
 
@@ -142,7 +164,7 @@ def fig2():
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     g = sr(gt)[0]
     ax.axhline(sr(base)[0], color=GREY, lw=1.2, ls="--")
-    ax.annotate(f"no detection {sr(base)[0]:.1f}%", (0.31, sr(base)[0]), xytext=(0, -3), textcoords="offset points",
+    ax.annotate(f"{tr('no detection')} {sr(base)[0]:.1f}%", (0.31, sr(base)[0]), xytext=(0, -3), textcoords="offset points",
                 ha="right", va="top", fontsize=7, color=INK2)
     ends = []
     for m, lab, col in have:
@@ -151,13 +173,13 @@ def fig2():
             R = load(f"e1_c0_{m}{p}")
             if R is not None:
                 xs.append(x); ys.append(sr(R)[0])
-        ax.plot(xs, ys, "-o", color=col, lw=2, ms=6, mec="white", mew=1.0, label=lab)
+        ax.plot(xs, ys, "-o", color=col, lw=2, ms=6, mec="white", mew=1.0, label=tr(lab))
         ends.append([ys[-1], ys[-1], lab, xs[-1]])
     ends.sort()                                   # end labels: keep >= 3 pp apart so they never overlap
     for i in range(1, len(ends)):
         ends[i][1] = max(ends[i][1], ends[i - 1][1] + 3.0)
     for y0, yl, lab, x0 in ends:
-        ax.annotate(lab, (x0, y0), xytext=(x0 + 0.008, yl), textcoords="data", va="center", fontsize=7, color=INK)
+        ax.annotate(tr(lab), (x0, y0), xytext=(x0 + 0.008, yl), textcoords="data", va="center", fontsize=7, color=INK)
     nj = 0
     for j, lab in (("exec", "Exec"), ("vlm", "VLM"), ("fusion", "Fusion")):
         R = load(f"e1_c0_{j}")
@@ -166,16 +188,16 @@ def fig2():
         fa, miss = windows(R)
         x, y = fa + miss, sr(R)[0]
         ax.plot([x], [y], marker="D", ms=7, color=INK, mec="white", mew=1.0, ls="none")
-        ax.annotate(f"{lab} (FA {fa:.2f}, miss {miss:.2f})", (x, y), xytext=(0.06, 16 - 5 * nj), textcoords="data",
+        ax.annotate(f"{lab} ({tr('FA')} {fa:.2f}, {tr('miss')} {miss:.2f})", (x, y), xytext=(0.06, 16 - 5 * nj), textcoords="data",
                     va="center", fontsize=6.5, color=INK,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=5))
         nj += 1
     ax.annotate(f"GT {g:.1f}%", (0, g), xytext=(-3, 6), textcoords="offset points", fontsize=7, color=INK2)
-    ax.set_xlabel("judge error rate (per lift window for Jd, per decision for J1/J3)")
-    ax.set_ylabel("S2 success (%)")
+    ax.set_xlabel(tr("judge error rate (per lift window for Jd, per decision for J1/J3)"))
+    ax.set_ylabel(tr("S2 success (%)"))
     ax.set_xlim(-0.02, 0.36)
     ax.set_ylim(0, 60)
-    ax.set_title("C0 success vs judge error rate (NoisyGT, restart; ◆ real judges)", fontsize=9, loc="left")
+    title(ax, "C0 success vs judge error rate (NoisyGT, restart; ◆ real judges)")
     save(fig, "fig2_error_curve")
 
 
@@ -200,7 +222,7 @@ def fig3():
         for ft in ("grasp_fail", "lift_drop", "false_alarm"):
             n = sum(v for (f, _), v in st.items() if f == ft)
             if n:
-                rows.append((f"{c.upper()} {ft.replace('_', ' ')}", ft, st, n))
+                rows.append((f"{c.upper()} {tr(ft.replace('_', ' '))}", ft, st, n))
     fig, ax = plt.subplots(figsize=(6.0, 0.42 * len(rows) + 1.0))
     for i, (lab, ft, st, n) in enumerate(rows):
         left = 0
@@ -212,16 +234,16 @@ def fig3():
                     ax.text(left + v / 2, i, str(v), ha="center", va="center", fontsize=7, color=INK)
                 left += v
         rec = st.get((ft, "holding"), 0) + st.get((ft, "standing"), 0)
-        ax.text(left + 1, i, f"{100 * rec / n:.0f}% recoverable", va="center", fontsize=7, color=INK2)
+        ax.text(left + 1, i, f"{100 * rec / n:.0f}% {tr('recoverable')}", va="center", fontsize=7, color=INK2)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.set_xlim(0, 1.25 * max(r[3] for r in rows))      # room for the "% recoverable" labels
     ax.invert_yaxis()
     cats = [cc for cc in cats if any(st.get((ft, cc[0]), 0) for _, ft, st, _ in rows)]   # legend: present states only
-    ax.set_xlabel("episodes (first failure decision, GT arm)")
+    ax.set_xlabel(tr("episodes (first failure decision, GT arm)"))
     ax.grid(axis="y", visible=False)
-    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=col) for _, _, col in cats], labels=[l for _, l, _ in cats],
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=col) for _, _, col in cats], labels=[tr(l) for _, l, _ in cats],
               ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.18 if len(rows) > 4 else -0.3), fontsize=7)
-    ax.set_title("Object state at the first failure decision, by failure type and condition", fontsize=9, loc="left")
+    title(ax, "Object state at the first failure decision, by failure type and condition")
     save(fig, "fig3_failure_state")
 
 
@@ -245,17 +267,28 @@ def fig4():
             k = sum(r["success"] for r in E)
             x = gi - 0.4 + w * (i + 0.5)
             ax.bar(x, 100 * k / len(E), width=0.8 * w, color=col, edgecolor="white", linewidth=2,
-                   label=lab if gi == 0 else None)
+                   label=tr(lab) if gi == 0 else None)
             ax.text(x, 100 * k / len(E) + 1, f"{k}/{len(E)}", ha="center", fontsize=6.5, color=INK2)
-    ax.set_xticks(range(len(groups)), [f"{c.upper()}\n{ft.replace('_', ' ')}" for c, ft in groups])
-    ax.set_ylabel("episode success after\nthe first recovery (%)")
+    ax.set_xticks(range(len(groups)), [f"{c.upper()}\n{tr(ft.replace('_', ' '))}" for c, ft in groups])
+    ax.set_ylabel(tr("episode success after\nthe first recovery (%)"))
     ax.set_xlim(-0.5, len(groups) - 0.5)
     ax.set_ylim(0, 100)
     ax.legend(ncol=3, loc="upper right", fontsize=8)
-    ax.set_title("Success after recovery, by recovery action and failure type (GT judge)", fontsize=9, loc="left")
+    title(ax, "Success after recovery, by recovery action and failure type (GT judge)")
     save(fig, "fig4_retry_by_action")
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", choices=["en", "ko"], default="en", help="ko: Korean labels, no in-image titles, figs/ko/")
+    LANG = ap.parse_args().lang
+    if LANG == "ko":
+        OUT = os.path.join(OUT, "ko")
+        from matplotlib import font_manager
+        font_manager.fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+        plt.rcParams["font.family"] = [font_manager.FontProperties(
+            fname="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc").get_name()]
+        plt.rcParams["axes.unicode_minus"] = False
     for f in (fig1, fig2, fig3, fig4):
         f()
