@@ -205,7 +205,7 @@
    - Thesis writing: the department template (HWP, length, table-of-contents rules) and the 작성계획서 that paper.md refers to are not on this machine or in Notion (searched 12/12). **Needed from the user** before drafting in the official format.
 
 ## Progress (2026-12-10)
-- 2026-12-12 13:30: Exp1 C0–C3 none/GT/Exec complete (test N=200 each); C3 in RESULTS §5, appendix A–D written, figs 4-1/6-4/6-5 made. Strict-success sensitivity: C3 Exec not significant under "upright most of hold ≥ 0.7" (p = 0.093). Queue: e1_c0_vlm (running) → e1_c0_fusion → e2a_s4 → Exp1b C0/C1 (8 arms) → e1_c2_vlm/fusion → e2b_s4 gt/exec.
+- 2026-12-12 13:10: Exp1 C0–C3 none/GT/Exec complete (test N=200 each); C3 in RESULTS §5, appendix A–D written, figs 4-1/6-4/6-5 made. Strict-success sensitivity: C3 Exec not significant under "upright most of hold ≥ 0.7" (p = 0.093). Queue: e1_c0_vlm (running) → e1_c0_fusion → e2a_s4 → Exp1b C0/C1 (8 arms) → e1_c2_vlm/fusion → e2b_s4 gt/exec.
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
 - `thesis/src/per_env_dp.py` + `thesis/scripts/test_per_env_dp.py` done: test ALL PASS on S2 30D / S4 55D (equivalent to the original agent; independent of batch composition; per-env reset; inactive envs don't advance). TF32 is off (strict_fp32) so results don't depend on batch composition; R0-ref (eval_s3) runs with TF32 on, so expect ~1e-4 action-level differences.
