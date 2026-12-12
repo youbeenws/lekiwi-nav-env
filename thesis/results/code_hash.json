@@ -1,0 +1,214 @@
+{
+ "code_paths": [
+  "thesis/src",
+  "lekiwi_skill2_eval.py",
+  "lekiwi_skill2_env.py",
+  "lekiwi_robot_cfg.py",
+  "diffusion_policy.py",
+  "skill3_bc_obs.py",
+  "thesis/configs/exec_thr.json",
+  "thesis/configs/exp1b_params.json",
+  "thesis/prompts"
+ ],
+ "runs": {
+  "e1_c0_exec": {
+   "commit": "1eb6045",
+   "code": "dda2a9e489",
+   "started": "2026-12-11 23:47:22",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_gt": {
+   "commit": "1eb6045",
+   "code": "dda2a9e489",
+   "started": "2026-12-11 22:56:22",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nfa01": {
+   "commit": "e7986b5",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 02:27:53",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nfa03": {
+   "commit": "e7986b5",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 03:14:24",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nmiss01": {
+   "commit": "e7986b5",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 04:03:54",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nmiss03": {
+   "commit": "e7986b5",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 04:49:54",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_none": {
+   "commit": "090fbf8",
+   "code": "dda2a9e489",
+   "started": "2026-12-11 22:08:22",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nsym01": {
+   "commit": "ca3c5ad",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 00:36:23",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c0_nsym03": {
+   "commit": "a0cb3a9",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 01:27:23",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c1_exec": {
+   "commit": "2593793",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 07:25:25",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c1_gt": {
+   "commit": "2593793",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 06:39:25",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c1_none": {
+   "commit": "e7986b5",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 05:44:55",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c2_exec": {
+   "commit": "78c6c73",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 09:31:57",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c2_gt": {
+   "commit": "78c6c73",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 08:50:26",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c2_none": {
+   "commit": "2593793",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 08:13:56",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c3_gt": {
+   "commit": "78c6c73",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 11:07:27",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c3_none": {
+   "commit": "78c6c73",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 10:15:27",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1cal_c1c_none_rr": {
+   "commit": "d829466",
+   "code": "dda2a9e489",
+   "started": "2026-12-12 11:59:28",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e3dev_s4": {
+   "commit": "7261a27",
+   "code": "646c0434a3",
+   "started": "2026-12-11 19:25:50",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt",
+    "s4_bc": "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt"
+   }
+  },
+  "s4cal_q01": {
+   "commit": "6ac2802",
+   "code": "1927bf572e",
+   "started": "2026-12-11 21:37:22",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt",
+    "s4_bc": "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt"
+   }
+  }
+ },
+ "checkpoints": {
+  "backup/appoachandlift/resip64%.pt": {
+   "sha256": "e060dec68f",
+   "mtime": "2026-03-19 13:53:26",
+   "older_than_first_run": true
+  },
+  "checkpoints/dp_bc_small/dp_bc_epoch150.pt": {
+   "sha256": "c9ce796fd7",
+   "mtime": "2026-02-28 19:41:43",
+   "older_than_first_run": true
+  },
+  "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt": {
+   "sha256": "702cd08355",
+   "mtime": "2026-12-11 13:54:54",
+   "older_than_first_run": true
+  }
+ }
+}

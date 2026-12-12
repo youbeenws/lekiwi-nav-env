@@ -53,6 +53,17 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 - S4 (Exp2): the S4 policy reads the raw contact-force magnitude, whose GPU sum differs in the last float32 digit between runs. Without rounding, the same seed ended differently in 5 runs (1 success / 4 timeouts on seed 200000).
   - All Exp2 arms round that input to 0.1 N (`--cf_quant 0.1`, STATUS decision 25). Two rounded runs were bitwise identical over 7465 steps.
 
+### Same code for every arm (`thesis/scripts/code_hash.py` → `thesis/results/code_hash.json`)
+- Each run's config records the repository HEAD at start; HEAD moves with every results/docs commit, so it can't show the code was unchanged.
+- The code hash covers only what the runners execute, at that recorded commit: `thesis/src`, `lekiwi_skill2_eval.py`, `lekiwi_skill2_env.py`, `lekiwi_robot_cfg.py`, `diffusion_policy.py`, `skill3_bc_obs.py`, `exec_thr.json`, `exp1b_params.json`, `thesis/prompts`. Checkpoints are hashed from disk (sha256).
+
+| runs | code hash | checkpoints (sha256) |
+|---|---|---|
+| all 18 Exp1 main runs: C0–C3 none / GT / Exec, the 6 NoisyGT arms, and the C1c calibration rerun | `dda2a9e489` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
+
+- No code file had uncommitted changes. The newest code file is from 12/11 20:55, before the first Exp1 run (22:08), so the commit hash is the code each run executed. Checkpoint files are older than every run.
+- Later arms (VLM/Fusion, Exp1b, Exp2) are added by re-running the script.
+
 ### Recovery mechanics (paper §7; audited 12/11)
 - **Nothing is teleported during recovery.** State is set directly only at episode start (seeded init) and, in Exp2, at the GT hand-off cup respawn (paper §4).
 - Restart and backtrack act only through `env.step`:
