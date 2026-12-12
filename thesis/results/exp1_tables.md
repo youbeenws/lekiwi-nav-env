@@ -60,3 +60,13 @@ Same arms paired with the GT arm (cost of judge errors relative to a perfect jud
 | e1_c0_nmiss01 | 200 | 44.0% [37.3, 50.9] | +0.0 | 2 / 2 (0) | 1 | 60% | 537 (p 9.7e-21) | 2042 | 68 (17/63) | 0 (0 early) | - |
 | e1_c0_nmiss03 | 200 | 44.0% [37.3, 50.9] | +0.0 | 4 / 4 (0) | 1 | 60% | 632 (p 5.2e-21) | 1945 | 54 (16/50) | 0 (0 early) | - |
 
+## Exp1b: recovery action vs restart (same judge, same condition), paired with the restart arm
+
+| arm | N | success [95% CI] | Δ vs restart (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs restart) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| e1b_c0_bt_gt | 200 | 38.0% [31.6, 44.9] | -6.0 | 3 / 15 (0) | 0.00754 | 55% | 457 (p 9.2e-23) | 2314 | 75 (7/68) | 0 (0 early) | - |
+
+| arm | toppled during recovery | mean recovery steps |
+|---|---|---|
+| e1b_c0_bt_gt | 29 | 26 |
+

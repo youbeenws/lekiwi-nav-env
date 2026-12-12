@@ -520,5 +520,36 @@
    "p": 0.38331031799316406,
    "steps_wilcoxon_p": 2.8192656042444824e-22
   }
+ ],
+ "exp1b": [
+  {
+   "arm": "e1b_c0_bt_gt",
+   "n": 200,
+   "success": 76,
+   "sr": 38.0,
+   "ci": [
+    31.6,
+    44.9
+   ],
+   "held15": 55.0,
+   "steps_mean": 457.16,
+   "saved_mean": 2313.65,
+   "n_rec": 75,
+   "rec_ep_success": 7,
+   "rec_eps": 68,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null,
+   "paired_n": 200,
+   "delta_pp": -6.0,
+   "rescued": 3,
+   "broken": 15,
+   "broken_by_fa": 0,
+   "p": 0.007537841796875,
+   "steps_wilcoxon_p": 9.153176741494324e-23,
+   "toppled_during_rec": 29,
+   "rec_steps_mean": 26.0
+  }
  ]
 }
