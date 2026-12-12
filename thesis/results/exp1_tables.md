@@ -65,8 +65,12 @@ Same arms paired with the GT arm (cost of judge errors relative to a perfect jud
 | arm | N | success [95% CI] | Δ vs restart (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs restart) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | e1b_c0_bt_gt | 200 | 38.0% [31.6, 44.9] | -6.0 | 3 / 15 (0) | 0.00754 | 55% | 457 (p 9.2e-23) | 2314 | 75 (7/68) | 0 (0 early) | - |
+| e1b_c0_bt_exec | 200 | 36.5% [30.1, 43.4] | -6.5 | 2 / 15 (3) | 0.00235 | 55% | 444 (p 4.6e-23) | 2381 | 132 (5/132) | 8 (8 early) | - |
+| e1b_c0_sel_gt | 200 | 42.5% [35.9, 49.4] | -1.5 | 4 / 7 (0) | 0.549 | 60% | 473 (p 1.2e-21) | 2150 | 77 (16/68) | 0 (0 early) | - |
 
 | arm | toppled during recovery | mean recovery steps |
 |---|---|---|
 | e1b_c0_bt_gt | 29 | 26 |
+| e1b_c0_bt_exec | 90 | 26 |
+| e1b_c0_sel_gt | 20 | 92 |
 
