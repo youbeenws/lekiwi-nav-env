@@ -155,7 +155,73 @@ def fig5_1():
     save(fig, "fig5_1_failure_taxonomy")
 
 
+def fig2_1():
+    """Diffusion policy inference: noise -> K denoising steps conditioned on the observation -> action chunk -> execute 8."""
+    fig, ax = canvas(6.3, 1.85)
+    box(ax, 0.7, 1.45, 1.1, 0.5, "관측 o_t\n(관절·물체·베이스)", fs=7)
+    box(ax, 0.7, 0.55, 1.1, 0.42, "가우시안 잡음\nA^K ~ N(0, I)", fs=7)
+    xs = [2.05, 3.05, 4.05]
+    labs = ["A^K", "A^(K−1)", "A^0"]
+    for x, l in zip(xs, labs):
+        box(ax, x, 0.55, 0.75, 0.42, l, ec=BLUE, lw=1.2, fs=7.5)
+    arrow(ax, (1.25, 0.55), (xs[0] - 0.375, 0.55))
+    arrow(ax, (xs[0] + 0.375, 0.55), (xs[1] - 0.375, 0.55))
+    arrow(ax, (xs[1] + 0.375, 0.55), (xs[2] - 0.375, 0.55))
+    ax.text((xs[1] + xs[2]) / 2, 0.68, "⋯", ha="center", va="center", fontsize=9)
+    box(ax, 3.05, 1.45, 2.6, 0.42, "잡음 예측망 ε_θ(A^k, k, o_t) (1차원 U-Net)", ec=BLUE, lw=1.2, fs=7)
+    arrow(ax, (1.25, 1.45), (1.75, 1.45))
+    for x in xs[:2]:
+        arrow(ax, (x + 0.2, 1.24), (x + 0.45, 0.78), color=GREY)
+    box(ax, 5.45, 0.55, 1.35, 0.6, "행동 청크 16스텝\n중 앞 8스텝 실행\n(행동 큐)", ec=GREEN, lw=1.2, fs=6.8)
+    arrow(ax, (xs[2] + 0.375, 0.55), (5.45 - 0.675, 0.55))
+    ax.text(3.05, 0.12, "잡음 제거를 K번 반복 (학습: 확산 단계 100, 실행: 추론 단계 4)", ha="center", va="center", fontsize=6.5, color=GREY)
+    save(fig, "fig2_1_diffusion_policy")
+
+
+def fig2_2():
+    """Residual policy (ResiP): a = a_base + s * a_res, base = frozen diffusion BC, residual = PPO Gaussian policy."""
+    fig, ax = canvas(6.3, 2.0)
+    box(ax, 0.7, 1.0, 1.0, 0.45, "관측 o_t", fs=7.5)
+    box(ax, 2.35, 1.5, 1.7, 0.5, "확산 정책 (고정)\n기본 행동 a_base", ec=BLUE, lw=1.2, fs=7)
+    box(ax, 2.35, 0.45, 1.7, 0.55, "잔차 정책 (PPO 학습)\n입력: 정규화 관측 + a_base\n출력: a_res", ec=ORANGE, lw=1.2, fs=6.8)
+    arrow(ax, (1.2, 1.1), (1.5, 1.45))
+    arrow(ax, (1.2, 0.9), (1.5, 0.5))
+    arrow(ax, (2.35, 1.25), (2.35, 0.73), color=GREY)
+    ax.text(4.0, 1.0, "+", ha="center", va="center", fontsize=14)
+    arrow(ax, (3.2, 1.5), (3.85, 1.1))
+    arrow(ax, (3.2, 0.45), (3.85, 0.9))
+    ax.text(3.78, 0.5, "× 스케일 s", ha="left", va="center", fontsize=6.5, color=INK)
+    box(ax, 5.35, 1.0, 1.6, 0.55, "a = a_base + s · a_res\nS2 학습 s: 팔 0.20,\n그리퍼 0.30, 베이스 0.35", ec=GREEN, lw=1.2, fs=6.6)
+    arrow(ax, (4.15, 1.0), (4.55, 1.0))
+    save(fig, "fig2_2_residual_policy")
+
+
+def fig4_3():
+    """VIVA: VLM-driven skill state machine (vllm/vlm_orchestrator.py VIVAOrchestrator)."""
+    fig, ax = canvas(6.3, 2.7)
+    box(ax, 3.15, 2.35, 5.6, 0.48, "VLM (Qwen3-VL) — 입력: 베이스 카메라 이미지 + 로봇 상태 텍스트\n출력: 이동 명령 또는 TARGET_FOUND", ec=ORANGE, lw=1.3, fs=7)
+    xs = [0.75, 2.35, 3.95, 5.55]
+    names = ["S1 탐색", "S2 접근·파지", "S3 운반", "S4 접근·놓기"]
+    for x, n in zip(xs, names):
+        box(ax, x, 1.3, 1.25, 0.45, n, ec=BLUE, lw=1.3, fs=8, bold=True)
+    conds = ["약병\nTARGET_FOUND", "들어 올린 자세\n+ 접촉 확인", "컵\nTARGET_FOUND"]
+    for a, b, c in zip(xs[:-1], xs[1:], conds):
+        arrow(ax, (a + 0.625, 1.3), (b - 0.625, 1.3))
+        ax.text((a + b) / 2, 0.88, c, ha="center", va="center", fontsize=6.3, color=INK)
+    for x in (xs[0], xs[2]):
+        arrow(ax, (x, 2.1), (x, 1.53), color=ORANGE)
+    ax.text(xs[3], 1.78, "그리퍼 열림 + 접촉 없음\n10스텝 → 완료", ha="center", va="center", fontsize=6.3)
+    ax.text(3.15, 0.32, "실패를 판정하는 단계가 없다. S2는 병을 놓쳐도 완료 조건(들어 올린 자세 + 접촉)이나 시간 한도(1000스텝)까지 계속 돌고,",
+            ha="center", va="center", fontsize=6.4, color=INK)
+    ax.text(3.15, 0.12, "한도에 닿으면 과제 전체가 끝난다. S4는 병이 어디에 놓였는지 보지 않고 그리퍼가 열리면 완료로 본다.",
+            ha="center", va="center", fontsize=6.4, color=INK)
+    save(fig, "fig4_3_viva")
+
+
 if __name__ == "__main__":
+    fig2_1()
+    fig2_2()
+    fig4_3()
     fig5_1()
     fig5_2()
     fig4_2()

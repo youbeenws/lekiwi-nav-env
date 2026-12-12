@@ -106,7 +106,10 @@
 | 그림 6-4 카메라 지연 | `fig6_4_camera_lag` | `make_scene_figures.py` | 완료 |
 | 그림 6-5 같은 시드 장면 | `fig6_5_same_seed` | 같음 | 완료 |
 | 표 6-5 / 그림: 실험 1b | `fig4_recovery_actions` | `make_figures.py` | 대기 |
-| 그림 2-1, 2-2, 4-3, 4-4 | (이론·구조 그림) | 아직 없음. 4-4(놓기 단계)는 큐에서 렌더(`figframes_s4_100000`, 실험 2a 뒤) | |
+| 그림 2-1 확산 정책 추론 | `fig2_1_diffusion_policy` | `make_diagrams.py` (청크 16·실행 8, 학습 100·추론 4단계 = 표 4-1) | 완료 |
+| 그림 2-2 잔차 정책 | `fig2_2_residual_policy` | `make_diagrams.py` (S2 학습 스케일; 평가 그리퍼 0.25는 표 4-1) | 완료 |
+| 그림 4-3 VIVA 구조 | `fig4_3_viva` | `make_diagrams.py` (`vllm/vlm_orchestrator.py`: 전환 조건, S2 한도 1000, S4 완료 = 그리퍼 열림+접촉 없음 10스텝) | 완료 |
+| 그림 4-4 놓기 단계 | (렌더) | 큐에서 렌더(`figframes_s4_100000`, 실험 2a 뒤) | 대기 |
 
 ## 7. 부록 배치 (졸업논문_초안_계획.md §3 부록 기준)
 - A. 전체 설정표(명목 조건, 체크포인트 경로·sha256, 코드 해시)
