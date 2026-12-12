@@ -438,7 +438,7 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
 | `s4eval_bcv4` | **6.0.1** | same as above | **new BC v4** (`thesis_s4bc_v4`, no ResiP; STATUS decision 21) | **23/30 = 76.7%** (paired p = 4.8e-7) |
 | `e3dev_s4` | **6.0.1** | `rec_s4_runner` (Exp2 protocol: GT hold 200 hand-off, budget 6000), dev seeds, no rounding | BC v4 | 34/60 = 56.7% [44.1, 68.4] |
 | `s4cal_q01` | **6.0.1** | `rec_s4_runner` + contact-force rounding (`--cf_quant 0.1`), the 30 calibration seeds of `s4eval_bcv4` | BC v4 | 20/30 = 66.7% [48.8, 80.8] |
-| Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner` + rounding, test seeds N = 200, budget 6000 | BC v4 | (queued) |
+| Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner` + rounding, test seeds N = 200, budget 6000 | BC v4 | **113/200 = 56.5% [49.6, 63.2]** |
 
 - The old 11% and the thesis numbers differ in stack, protocol and denominator. On the same 6.0.1 protocol the deployed policy reaches 3.3% and the thesis S4 policy 76.7%.
 - `s4cal_q01` vs `s4eval_bcv4` on the same 30 seeds: both succeed 15, old only 8, new only 5 (exact McNemar p = 0.58).
@@ -448,6 +448,16 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
 
 - **Reporting rule (user, 12/12):** the thesis reports S4 performance only from Exp2a (test seeds, N = 200). The 76.7% is a selection-stage number and appears only in appendix C (policy selection record).
 - Training data of the retrained S4 BC v4: 60 scripted-expert demos (v4b 40 + v4c 20 with DART-style pauses), 78,832 samples, no augmentation, no ResiP (`thesis/logs/train_s4bc_v4_20261211_133321.log`). The deployed S4 BC's dataset had 710 episodes, of which 18 were real teleoperation (the rest duplicated/boosted; STATUS decision 16).
+
+### Exp2a result (`e2a_s4`, test seeds 300000–300199, N = 200, no detection; finished 12/12 21:10, 0 GPU errors)
+`thesis/scripts/judge_s4_offline.py e2a_s4` → `thesis/results/exp2a_s4_judge.json`; `thesis/scripts/s4_handoff_tilt.py e2a_s4` → `thesis/results/e2a_s4_handoff_tilt.{md,json}`.
+- Every seed reached S4 (S2 retried until the 200-step hold; S2 attempts 1: 96, 2: 60, 3+: 44).
+- **S4 success (place_rest within 6000): 113/200 = 56.5% [49.6, 63.2]**; within 2000: 110 (55.0%), within 3000: 112 (56.0%). Steps of successes: median 1562 [IQR 1470, 1745].
+- Status: place_rest 113, drop 43, timeout 37, placed but not at rest 6, released open 1.
+- Failure types at the failure moment (87): drop 43 (bottle standing 25, toppled 18), stall while holding 24, other timeout 13 (standing), misplace 7 (standing). **Recoverable (bottle not toppled) 69/87 = 79%.**
+- Offline judges on the traces: ExecFeedback vs GT, Js (stall) bal.acc 1.000 (TP 11773, FP 0), Jd (drop) 1.000 (TP 10200, FP 7 of 20251 checks); first-detection latency 0 steps. 41 episodes with a GT stall, 55 with a drop before release.
+- Hand-off uprightness (first S4 trace row): median 0.989, 5th percentile 0.929. ≥ 0.9: 111/194 = 57.2%; 0.8–0.9: 2/3; < 0.8: 0/3 (Fisher upright vs tilted p = 0.081). Only 3 tilted hand-offs, so the tilt question goes to `e2t_s4_tilt`.
+- Same level as dev (`e3dev_s4` 56.7%, no rounding) and below the calibration draw (`s4cal_q01` 66.7%, 30 seeds; CIs overlap).
 
 ## 4b. S3 carry: retrained carry BC v2 vs deployed carry policy (calibration seeds 100000–100039, records `carry_eval_base`, `carry_eval_bcv2`)
 Protocol (both runs): S2 hand-off (hold 400), then 6 seeded 300-step direction segments (forward / backward / left / right translation, turn left / right) with the direction given as a command; carry_ok = no drop over all 1800 steps. 6.0.1, env = 1, sim.reset per attempt.
