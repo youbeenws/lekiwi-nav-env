@@ -75,6 +75,10 @@ p.add_argument("--max_attempts", type=int, default=40)
 p.add_argument("--s2_bc", default="checkpoints/dp_bc_small/dp_bc_epoch150.pt")
 p.add_argument("--s2_resip", default="backup/appoachandlift/resip64%.pt")
 p.add_argument("--s4_bc", default="checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt")
+p.add_argument("--s4_resip", default="",
+               help="S4 residual on top of --s4_bc (deployed baseline: 55D BC epoch500 + checkpoints/resip_s3_v25/"
+                    "resip_final.pt); phase-dependent residual scales as runner.py s4_bcresip_action / eval_s3.py:300-349. "
+                    "Default off = BC only (the thesis S4 policy)")
 p.add_argument("--inference_steps", type=int, default=4)
 p.add_argument("--object_usd", default=f"{OBJ_DIR}/5_HTP/model_clean.usd")
 p.add_argument("--dest_object_usd", default=f"{OBJ_DIR}/ACE_Coffee_Mug_Kristen_16_oz_cup/model_clean.usd")
@@ -159,6 +163,13 @@ s2_scale[0:5] = 0.20
 s2_scale[5] = args.s2_grip
 s2_scale[6:9] = 0.35
 s4_dp, s4_cfg = load_dp(args.s4_bc, dev, 1, args.inference_steps)
+s4_res = load_resip(args.s4_resip, s4_cfg["obs_dim"], s4_cfg["act_dim"], dev) if args.s4_resip else None
+if s4_res is not None:   # runner.py:234-238
+    AD4 = s4_cfg["act_dim"]
+    sc_a = torch.zeros(AD4, device=dev); sc_a[6:9] = 0.40
+    sc_b = torch.zeros(AD4, device=dev); sc_b[0:5] = 0.05; sc_b[6:9] = 0.20
+    sc_c = torch.zeros(AD4, device=dev); sc_c[0:5] = 0.05; sc_c[5] = 0.50; sc_c[6:9] = 0.05
+    sc_d = torch.zeros(AD4, device=dev); sc_d[0:5] = 0.10; sc_d[5] = 0.30; sc_d[6:9] = 0.05
 ACTIVE = torch.ones(1, dtype=torch.bool, device=dev)
 
 CAMS = None
@@ -441,7 +452,21 @@ def s4_pre(kk: torch.Tensor, init_pose6: torch.Tensor, obs30: torch.Tensor) -> t
     if args.cf_quant > 0:   # S4 obs [24] = raw contact-force magnitude; see --cf_quant
         s4_obs[:, 24] = torch.round(s4_obs[:, 24] / args.cf_quant) * args.cf_quant
     base = torch.nan_to_num(s4_dp.act_normalized(s4_obs, ACTIVE), nan=0.0)
-    a4 = s4_dp.normalizer(base, "action", forward=False)
+    if s4_res is None:
+        a4 = s4_dp.normalizer(base, "action", forward=False)
+    else:                  # runner.py s4_bcresip_action (eval_s3 get_s3_action), one env
+        nobs = torch.nan_to_num(s4_dp.normalizer(s4_obs, "obs", forward=True).clamp(-3, 3), nan=0.0)
+        _, _, _, _, ra = s4_res.get_action_and_value(torch.cat([nobs, base], dim=-1))
+        ra = torch.clamp(ra, -1.0, 1.0)
+        is_a, is_d = st["phase_a_active"], st["obs_d"]
+        is_c = st["obs_c"] & (~is_d)
+        is_b = (~is_a) & (~is_c) & (~is_d)
+        sc = torch.zeros(1, s4_cfg["act_dim"], device=dev)
+        sc[is_a] = sc_a; sc[is_b] = sc_b; sc[is_c] = sc_c; sc[is_d] = sc_d
+        sc[is_b & (src_h < 0.06) & (upright_t() > 0.90) & (base_dst < 0.40), 5] = 0.50
+        nact = base + ra * sc
+        nact[:, 5] = torch.clamp(nact[:, 5], -1.0, 1.0)
+        a4 = s4_dp.normalizer(nact, "action", forward=False)
     a4[st["obs_d"], 6:9] = 0.0
     st["_retract_latch"] = retract_latch
     return a4.clamp(-1, 1)

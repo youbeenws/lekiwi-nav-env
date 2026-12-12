@@ -1,8 +1,13 @@
 """S4 BC v4 training demos: episode length and per-phase durations -> the Exp2b step limits (user rule: eval limits
 = 2 x the training length).
 
-Phases as rec_s4_runner indexes them (S4 obs 55D): A = phase_a_flag (col 35) set; B = after A until
-release_phase_flag (col 53) first set; C = until retract_started_flag (col 54) first set; D = the rest.
+Phases exactly as rec_s4_runner indexes them at run time (its latches, not the 55D obs cols 53/54, which
+skill3_bc_obs recomputes from the end-effector pose every step):
+  A = phase_a_flag (obs col 35, = the runner's obs_a latch) set;
+  B = until place_open_flag (obs col 52, = the runner's obs_c latch: lowered for 5 steps) first set;
+  C = until the runner's obs_d latch, recomputed from the obs with the runner's rule (in C, arm joints within 0.70 of
+      REST_POSE and gripper < 0.05 for 3 consecutive steps; rec_s4_runner.py:429-433);
+  D = the rest. The demos stop shortly after rest, so D is truncated (Js needs the bottle held, so it can't fire in D).
 Writes thesis/results/s4_demo_phase_stats.json.
 Usage: python thesis/scripts/s4_demo_phase_stats.py [demo.hdf5]
 """
@@ -15,7 +20,8 @@ import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "thesis", "data", "demos", "place_expert_v4bc_train.hdf5")
-COL_A, COL_REL, COL_RET = 35, 53, 54
+COL_A, COL_C = 35, 52
+REST_POSE = np.array([-0.070, -0.207, 0.203, 0.121, 0.024])   # rec_s4_runner.py:116
 
 L, D = [], {"A": [], "B": [], "C": [], "D": []}
 with h5py.File(path, "r") as f:
@@ -23,8 +29,14 @@ with h5py.File(path, "r") as f:
         o = f[k]["obs"][:]
         T = len(o)
         a = int(np.argmax(o[:, COL_A] < 0.5))
-        c = int(np.argmax(o[:, COL_REL] > 0.5)) if (o[:, COL_REL] > 0.5).any() else T
-        d = int(np.argmax(o[:, COL_RET] > 0.5)) if (o[:, COL_RET] > 0.5).any() else T
+        c = int(np.argmax(o[:, COL_C] > 0.5)) if (o[:, COL_C] > 0.5).any() else T
+        ready = (np.linalg.norm(o[:, 0:5] - REST_POSE, axis=1) < 0.70) & (o[:, 5] < 0.05)
+        d, run = T, 0
+        for t in range(c, T):
+            run = run + 1 if ready[t] else 0
+            if run >= 3:
+                d = t
+                break
         L.append(T)
         D["A"].append(a); D["B"].append(c - a); D["C"].append(d - c); D["D"].append(T - d)
 
