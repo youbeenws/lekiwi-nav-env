@@ -411,3 +411,26 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
   - On top of that, runner.py's S4 phase lacked the contact-force rounding (§0, reproducibility).
   - So BC v4's S4 success under the Exp2 protocol is about 57–67%. The 76.7% was one draw; the comparison with the deployed policy (1/30) is unaffected.
 
+- **Reporting rule (user, 12/12):** the thesis reports S4 performance only from Exp2a (test seeds, N = 200). The 76.7% is a selection-stage number and appears only in appendix C (policy selection record).
+- Training data of the retrained S4 BC v4: 60 scripted-expert demos (v4b 40 + v4c 20 with DART-style pauses), 78,832 samples, no augmentation, no ResiP (`thesis/logs/train_s4bc_v4_20261211_133321.log`). The deployed S4 BC's dataset had 710 episodes, of which 18 were real teleoperation (the rest duplicated/boosted; STATUS decision 16).
+
+## 4b. S3 carry: retrained carry BC v2 vs deployed carry policy (calibration seeds 100000–100039, records `carry_eval_base`, `carry_eval_bcv2`)
+Protocol (both runs): S2 hand-off (hold 400), then 6 seeded 300-step direction segments (forward / backward / left / right translation, turn left / right) with the direction given as a command; carry_ok = no drop over all 1800 steps. 6.0.1, env = 1, sim.reset per attempt.
+
+| policy | training data | carry_ok |
+|---|---|---|
+| deployed carry BC v4 + ResiP v6 | `collect_carry.py` demos (gripper target = measured hand-off position, velocity steps 0 → 0.35 m/s) + ResiP | **20/40 = 50.0%** [35.2, 64.8] |
+| carry BC v2 (retrained) | 26 hold-expert demos (S2 joint targets kept, rate-limited base), **46,800 samples**, no augmentation, no ResiP (`thesis/logs/train_carrybc_v2_20261211_065417.log`) | **34/40 = 85.0%** [70.9, 92.9] |
+
+- Paired on the same 40 seeds: new only 15, old only 1, exact McNemar **p = 0.0005**. (STATUS decision 21 reported 19/38 vs 32/38, p = 0.001, while the runs were still going; the 40-seed numbers replace it.)
+
+**Measured motion** (`thesis/scripts/carry_speed_compare.py` → `thesis/results/carry_speed_compare.md`; steps before a drop only; per-segment totals over full segments):
+
+| policy | translation: mean speed (m/s) | translation: distance per segment (m) | turn: mean yaw rate (rad/s) | turn: rotation per segment (rad) | drops in translation / turn segments |
+|---|---|---|---|---|---|
+| deployed BC v4 + ResiP v6 | 0.230 | 2.76 | 0.739 | 8.50 | 15 / 5 |
+| carry BC v2 | 0.264 | 3.19 | 0.396 | 4.60 | 3 / 3 |
+
+- **Caveat: the retrained policy turns about half as fast** (0.40 vs 0.74 rad/s measured; its demos used a 0.2 turn action vs 0.33 for the deployed policy's demos). Turning more slowly may make slips less likely, so part of the gain can come from the slower turn rather than from better grasp keeping.
+- **What the records say about that:** most of the deployed policy's drops happen in translation segments (15 of 20), where the retrained policy is not slower but 15% faster (0.264 vs 0.230 m/s). Slower turning can account at most for the turn-segment drops (5 → 3). The drops are slow slips over hundreds of steps (STATUS decision 17), so a slip that starts in a turn can end in a later translation segment; this split is therefore a rough attribution, not a test.
+- A matched-speed comparison (same turn rate for both policies) would separate the two; it was not run.

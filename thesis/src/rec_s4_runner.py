@@ -62,6 +62,10 @@ p.add_argument("--s4_att_limit", type=int, default=2000)
 p.add_argument("--t_stall", type=int, default=600)
 p.add_argument("--s2_regrasp_limit", type=int, default=1400)
 p.add_argument("--delay", type=int, default=1)
+p.add_argument("--s2_delay", type=int, default=-1,
+               help="hand-off S2 only: action delay (C3 = 3); S4 then runs with --delay. -1 = --delay throughout")
+p.add_argument("--s2_arm_noise", type=float, default=0.0,
+               help="hand-off S2 only: sigma on the normalized arm actions (C3 = 0.02), stream as rec_runner")
 p.add_argument("--s2_grip", type=float, default=0.25)
 p.add_argument("--s2_limit_mult", type=float, default=2.0)
 p.add_argument("--max_attempts", type=int, default=40)
@@ -121,7 +125,8 @@ cfg.enable_domain_randomization = False
 cfg.arm_limit_write_to_sim = False
 cfg.episode_length_s = 3600.0
 cfg.max_dist_from_origin = 50.0
-cfg.dr_action_delay_steps = args.delay
+cfg.dr_action_delay_steps = args.delay if args.s2_delay < 0 else args.s2_delay
+assert args.delay >= 1 and (args.s2_delay < 0 or args.s2_delay >= 1), "delay switching needs delays >= 1"
 cfg.object_usd = os.path.expanduser(args.object_usd)
 cfg.dest_object_usd = os.path.expanduser(args.dest_object_usd)
 cfg.gripper_contact_prim_path = args.gripper_contact_prim_path
@@ -547,17 +552,40 @@ def roll(q):
     return float(np.mean(q)) if len(q) else 0.0
 
 
+def set_delay(d):
+    """Change the env's action delay between phases (--s2_delay). Keeps the most recent queued actions, so the
+    next applied action is the one issued d steps ago; padding (longer delay) repeats nothing (zeros, as after reset)."""
+    buf = env._action_delay_buf
+    if buf.shape[0] == d:
+        return
+    if d < buf.shape[0]:
+        env._action_delay_buf = buf[-d:].clone()
+    else:
+        env._action_delay_buf = torch.cat([torch.zeros_like(buf[:1]).repeat(d - buf.shape[0], 1, 1), buf], dim=0)
+
+
+STREAM_COND = 11      # = rec_runner's C2/C3 noise stream
+
+
 for n_ep, seed in enumerate(pending):
     # ---------- hand-off: runner.py S2 rules until GT hold 200 ----------
     s2_log = []
     handed = False
+    if args.s2_delay >= 1:
+        set_delay(args.s2_delay)
+    gcond = np.random.default_rng([int(seed), 0, STREAM_COND]) if args.s2_arm_noise > 0 else None
     for attempt in range(args.max_attempts):
         seeded_s2_reset(S.draw_s2_init(seed, attempt, dist_min=0.8, dist_max=1.2, heading_std=0.3, heading_clip=0.5))
         s2_dp.reset_envs([0], [S.dp_seed(seed, attempt, S.STREAM_S2_DP)])
         obs = fresh_obs()
         cnt, st2 = 0, None
         for t2 in range(1, S2_MAX + 1):
-            obs_d, _, ter, tru, _ = env.step(s2_action(obs))
+            a2 = s2_action(obs)
+            if gcond is not None:
+                a2 = a2.clone()
+                a2[0, :5] = (a2[0, :5] + torch.tensor(gcond.normal(0.0, args.s2_arm_noise, 5), dtype=a2.dtype,
+                                                      device=dev)).clamp(-1, 1)
+            obs_d, _, ter, tru, _ = env.step(a2)
             obs = obs_d["policy"] if isinstance(obs_d, dict) else obs_d
             tot += 1
             if bool((ter | tru).any()):
@@ -585,6 +613,8 @@ for n_ep, seed in enumerate(pending):
         out_fh.flush()
         continue
     # ---------- S4 ----------
+    if args.s2_delay >= 1:
+        set_delay(args.delay)
     handoff6 = torch.cat([env.robot.data.joint_pos[0, ARM5], env.robot.data.joint_pos[0, GRIP:GRIP + 1]])
     init_pose6 = handoff6.view(1, 6).clone()
     seeded_dest_respawn(S.draw_s4_init(seed, attempt))

@@ -1,0 +1,33 @@
+{
+ "common_seeds": 40,
+ "carry_eval_base": {
+  "carry_ok": 20,
+  "drops": {
+   "lin": 15,
+   "turn": 5
+  },
+  "lin_v": 0.23020308342846957,
+  "lin_dist": 2.7610591286107113,
+  "turn_w": 0.7392431758997733,
+  "turn_rot": 8.499770182829637,
+  "lin_v_n": 110,
+  "lin_dist_n": 95,
+  "turn_w_n": 57,
+  "turn_rot_n": 52
+ },
+ "carry_eval_bcv2": {
+  "carry_ok": 34,
+  "drops": {
+   "lin": 3,
+   "turn": 3
+  },
+  "lin_v": 0.2644204495282009,
+  "lin_dist": 3.1877250587436516,
+  "turn_w": 0.3955300207670829,
+  "turn_rot": 4.59667785678591,
+  "lin_v_n": 145,
+  "lin_dist_n": 142,
+  "turn_w_n": 73,
+  "turn_rot_n": 70
+ }
+}
