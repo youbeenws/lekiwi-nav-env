@@ -69,11 +69,22 @@ def crop_box(paths, pad=0.08):
             x0, x1 = min(x0, xs.min()), max(x1, xs.max())
             y0, y1 = min(y0, ys.min()), max(y1, ys.max())
     w, h = x1 - x0, y1 - y0
-    return int(max(0, x0 - pad * w)), int(max(0, y0 - pad * h)), int(x1 + pad * w), int(y1 + pad * h)
+    W, H = Image.open(paths[0]).size
+    return (int(max(0, x0 - pad * w)), int(max(0, y0 - pad * h)), int(min(W, x1 + pad * w)),
+            int(min(H, y1 + pad * h)))
+
+
+def bottle_xy(img):
+    """Centroid of the bottle's blue label (the only saturated blue in the grey scene), or None."""
+    import numpy as np
+    a = np.asarray(img.convert("RGB"), dtype=np.int16)
+    m = (a[..., 2] - a[..., 0] > 40) & (a[..., 2] - a[..., 1] > 25)
+    ys, xs = np.nonzero(m)
+    return (float(xs.mean()), float(ys.mean())) if len(xs) >= 6 else None
 
 
 def fig6_5(seed, none_steps, gt_steps, none_lab, gt_lab):
-    rows = [(f"c0_none_{seed}", none_steps, none_lab, "감지 없음"), (f"c0_gt_{seed}", gt_steps, gt_lab, "GT 판정 + 재시작")]
+    rows = [(f"c0_none_{seed}", none_steps, none_lab, "감지 없음"), (f"c0_gt_{seed}", gt_steps, gt_lab, "GT 판정\n+ 재시작")]
     n = max(len(none_steps), len(gt_steps))
     allp = [os.path.join(SRC, "frames", d, f"{t:05d}.png") for d, ts, _, _ in rows for t in ts]
     box = crop_box(allp)
@@ -85,11 +96,16 @@ def fig6_5(seed, none_steps, gt_steps, none_lab, gt_lab):
             for sp in ax.spines.values():
                 sp.set_visible(False)
             if j < len(ts):
-                ax.imshow(Image.open(os.path.join(SRC, "frames", d, f"{ts[j]:05d}.png")).crop(box))
+                im = Image.open(os.path.join(SRC, "frames", d, f"{ts[j]:05d}.png")).crop(box)
+                ax.imshow(im)
+                b = bottle_xy(im)
+                if b is not None:        # mark the bottle: small and often partly hidden by the arm
+                    ax.add_patch(plt.Circle(b, radius=0.06 * im.size[0], fill=False, ec="#f47230", lw=1.2))
                 ax.set_title(f"{ts[j]}스텝\n{labs[j]}", fontsize=7)
             if j == 0:
                 ax.set_ylabel(rl, fontsize=8)
     fig.subplots_adjust(wspace=0.04, hspace=0.35)
+    fig.text(0.5, 0.0, "주황색 원: 약병 위치", ha="center", fontsize=7, color="#666666")
     save(fig, "fig6_5_same_seed")
 
 
@@ -99,3 +115,9 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.only in ("", "fig6_4"):
         fig6_4()
+    if a.only in ("", "fig6_5"):
+        # test seed 300054 (illustrative example). Steps from the experiment records: held 208-214, GT Jd drop
+        # decision 232, restart 141 steps, success 779; no detection: toppled 484, stopped 584 (= topple + 100).
+        fig6_5(300054, [210, 230, 400, 490, 580], [210, 230, 320, 560, 770],
+               ["파지", "들기 중 낙하", "정책이 계속 시도", "병이 쓰러짐", "종료(쓰러진 뒤 100스텝)"],
+               ["파지", "낙하 판정(232)", "재시작: 주행", "다시 파지", "성공(779)"])
