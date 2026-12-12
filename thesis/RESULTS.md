@@ -428,6 +428,17 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
   - So the image-set Fusion number understates Fusion. Its closed-loop value is measured by `e1_c0_fusion`.
 - J3 errors are mostly toppled bottles called standing (27/88), as on dev (bottle behind the lowered arm in the base view). In closed loop that costs a wasted recovery (no success lost). Standing called toppled: 2/84.
 
+### S4, C0 (images saved by `e2a_s4` at its judgment points; queue job `exp3_s4_vlm`, 12/12 21:13, local server via `thesis/scripts/vlm_offline_queued.py`)
+| point | n | VLM (v12) | ExecFeedback |
+|---|---|---|---|
+| J3 after a drop / at the end | 43 (18 toppled) | **0.972** (standing 25/25, toppled 17/18, 1 unknown) | — (no object-state signal) |
+| J4 (placed?) | 141 (27 not placed) | **0.865** (placed 100/114 = 0.877, not placed 23/27 = 0.852, unknown 0) | — (unknown by design) |
+
+- Latency p50 0.21–0.24 s. Dev (`e3dev_s4`, 60 episodes) was J4 0.93 (n=40) and J3 12/12; test J4 is lower.
+- All 14 "placed called not placed" are in episodes that ended `place_rest`: in closed loop (Exp2b with a VLM J4) each would start an unneeded recovery. All 4 "not placed called placed" are in timeout episodes (the bottle stayed in the gripper near the cup).
+- Js/Jd in S4 are trace-based (ExecFeedback vs GT bal.acc 1.000, §4 "Exp2a result"); no VLM images at those checks.
+- First attempt of this run (21:10, outside the queue) found no server (all answers unknown); its output was deleted and the job re-run in the queue.
+
 ## 4. S4 place: history before Exp2a (lifted hand-off, place_rest = success)
 
 | result | stack | protocol | policy | S4 success |
