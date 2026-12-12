@@ -13,7 +13,7 @@
 | ho2020 | J. Ho, A. Jain, P. Abbeel, "Denoising Diffusion Probabilistic Models," *Advances in NeurIPS* 33, 2020. | 2.2 DDPM | 웹(일부: 쪽 번호 미확인 → 쪽 없이 쓴다) |
 | song2021 | J. Song, C. Meng, S. Ermon, "Denoising Diffusion Implicit Models," *Proc. ICLR*, 2021. | 2.2 추론 단계 4(코드는 DDPM 학습 + DDIM 추론, `diffusion_policy.py`) | 웹 |
 | chi2023 | C. Chi, S. Feng, Y. Du, Z. Xu, E. Cousineau, B. Burchfiel, S. Song, "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion," *Proc. RSS*, 2023 (확장판: *IJRR*, 2024). | 2.2 확산 정책, 행동 청크, 그림 2-1 | 웹(저자 목록은 RSS판 기준, IJRR판은 R. Tedrake 추가) |
-| schulman2016 | J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel, "High-Dimensional Continuous Control Using Generalized Advantage Estimation," arXiv:1506.02438 (ICLR 2016). | 2.3 GAE | 웹(일부: ICLR 게재는 검색에서 확인 못 함 → arXiv로 인용하거나 다시 확인) |
+| schulman2016 | J. Schulman, P. Moritz, S. Levine, M. Jordan, P. Abbeel, "High-Dimensional Continuous Control Using Generalized Advantage Estimation," *Proc. ICLR*, 2016 (arXiv:1506.02438). | 2.3 GAE | 웹: arXiv 페이지(저자 5명 확인)에는 게재처 표기가 없고, 같은 페이지의 DBLP 링크가 ICLR 2016 목록(`conf/iclr/iclr2016`)을 가리킴 → ICLR 2016으로 인용 (12/12 확인) |
 | schulman2017 | J. Schulman, F. Wolski, P. Dhariwal, A. Radford, O. Klimov, "Proximal Policy Optimization Algorithms," arXiv:1707.06347, 2017. | 2.3 PPO 클리핑 목적식 | 웹 |
 | johannink2019 | T. Johannink et al., "Residual Reinforcement Learning for Robot Control," *Proc. ICRA*, pp. 6023–6029, 2019. | 2.3 잔차 정책 | 웹 |
 | silver2018 | T. Silver, K. Allen, J. Tenenbaum, L. Kaelbling, "Residual Policy Learning," arXiv:1812.06298, 2018. | 2.3 잔차 정책 | 웹 |
@@ -34,7 +34,7 @@
 | agia2024 | C. Agia, R. Sinha, J. Yang, Z. Cao, R. Antonova, M. Pavone, J. Bohg, "Unpacking Failure Modes of Generative Policies: Runtime Monitoring of Consistency and Progress," *Proc. CoRL*, PMLR 270, pp. 689–723, 2024. (Sentinel) | 3.1 | 웹 |
 | landeg2026 | T. Landeg, T. Tambe, "If at First You Don't Succeed, Backtrack: Lightweight Recovery for Frozen VLAs," arXiv:2610.32941, 2026. | 3.1, 3.2, 3.3 (가장 가까운 연구), 5장 되짚기 | 웹 |
 | peng2026 | S. Peng, Y. Liao, Y. Cheng, H. Wang, J. Huang, "FoRe: A Force-Guided Framework for Autonomous Grasp Recovery in Vision-Language-Action Models," arXiv:2611.27011, 2026. | 3.1, 3.2 | 웹 |
-| bedi2026 | A. Bedi et al., "How Visible Are Silent Manipulation Failures? An Observability Study of False-Success Detection in Simulated Robot Episodes," arXiv:2606.03134, 2026. | 3.1 실패 관측 가능성 | 웹(일부: 공저자 이름 미확인 → arXiv 페이지에서 확인 후 씀) |
+| bedi2026 | A. Bedi, "How Visible Are Silent Manipulation Failures? An Observability Study of False-Success Detection in Simulated Robot Episodes," arXiv:2606.03134, 2026. | 3.1 실패 관측 가능성 | 웹: arXiv 페이지 저자 줄은 Aarav Bedi(UC Berkeley) 1명, 2026-06-02 제출, 4쪽. 같은 페이지 PDF 링크 문구에는 "and 1 other authors"라고 되어 있어 서로 맞지 않음 → 저자 줄을 따라 1인으로 씀. 최종본 전에 PDF 첫 쪽으로 한 번 더 확인 (12/12) |
 | du2023 | Y. Du et al., "Vision-Language Models as Success Detectors," *Proc. CoLLAs*, PMLR 232, pp. 120–136, 2023. | 3.1 VLM 성공 판정 | 웹 |
 | duan2025 | J. Duan et al., "AHA: A Vision-Language-Model for Detecting and Reasoning Over Failures in Robotic Manipulation," *Proc. ICLR*, 2025. | 3.1 VLM 실패 판정 | 웹 |
 | liu2023 | Z. Liu, A. Bahety, S. Song, "REFLECT: Summarizing Robot Experiences for Failure Explanation and Correction," *Proc. CoRL*, PMLR 229, pp. 3468–3484, 2023. | 3.2 | 웹 |
