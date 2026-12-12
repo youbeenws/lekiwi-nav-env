@@ -472,12 +472,14 @@ Episodes that end with the bottle lying (upright < 0.7), of 200:
 | `e3dev_s4` | **6.0.1** | `rec_s4_runner` (Exp2 protocol: GT hold 200 hand-off, budget 6000), dev seeds, no rounding | BC v4 | 34/60 = 56.7% [44.1, 68.4] |
 | `s4cal_q01` | **6.0.1** | `rec_s4_runner` + contact-force rounding (`--cf_quant 0.1`), the 30 calibration seeds of `s4eval_bcv4` | BC v4 | 20/30 = 66.7% [48.8, 80.8] |
 | Exp2a `e2a_s4` | **6.0.1** | `rec_s4_runner` + rounding, test seeds N = 200, budget 6000 | BC v4 | **113/200 = 56.5% [49.6, 63.2]** |
+| **deployed baseline `e2a_base_s4`** | **6.0.1** | Exp2a protocol (same runner, rounding, budget 6000, judge none), test seeds 300000–300049 | deployed 55D BC epoch500 + ResiP v25 (`--s4_resip`) | **5/50 = 10.0% [4.3, 21.4]** (BC v4 on the same 50 seeds: 28/50 = 56.0%) |
 
-- The old 11% and the thesis numbers differ in stack, protocol and denominator. On the same 6.0.1 protocol the deployed policy reaches 3.3% and the thesis S4 policy 76.7%.
+- The old 11% and the thesis numbers differ in stack, protocol and denominator.
+- **Deployed vs thesis S4 policy, Exp2a protocol, same 50 test seeds (`thesis/scripts/compare_s4_baseline.py` → `thesis/results/s4_baseline_compare.json`; user request 12/12): deployed 5/50 = 10.0% [4.3, 21.4], thesis BC v4 28/50 = 56.0% [42.3, 68.8]; thesis only 24, deployed only 1, both 4; exact McNemar p = 1.6e-6.** Same hand-off in every pair: S2 records equal 50/50 and the first S4 trace row (hand-off state) equal 50/50 (all columns but `cf`); the S2 part does not depend on the S4 policy. Deployed statuses: drop 29, timeout 14, place_rest 5, place_open 2 (offline: failures 45, recoverable 27/45; Js/Jd ExecFeedback vs GT bal.acc 1.000). This replaces the calibration-seed comparison (`s4eval_base_v25` 1/30 vs `s4eval_bcv4` 23/30, runner.py) as the thesis's comparison (ch.4 table 4-2); 76.7% stays only in appendix C.
 - `s4cal_q01` vs `s4eval_bcv4` on the same 30 seeds: both succeed 15, old only 8, new only 5 (exact McNemar p = 0.58).
   - Per-seed outcomes differ because S2 differs from the first hand-off attempt (attempt counts differ in 10/30 seeds). runner.py computes the seeded initial pose in float32 tensors, `rec_s4_runner` in float64 before casting, so the initial pose differs in the last float32 digit and S2 amplifies it chaotically. Both are draws from the same initial-state distribution.
   - On top of that, runner.py's S4 phase lacked the contact-force rounding (§0, reproducibility).
-  - So BC v4's S4 success under the Exp2 protocol is about 57–67%. The 76.7% was one draw; the comparison with the deployed policy (1/30) is unaffected.
+  - So BC v4's S4 success under the Exp2 protocol is about 57–67%. The 76.7% was one draw (selection stage, appendix C only).
 
 - **Reporting rule (user, 12/12):** the thesis reports S4 performance only from Exp2a (test seeds, N = 200). The 76.7% is a selection-stage number and appears only in appendix C (policy selection record).
 - Training data of the retrained S4 BC v4: 60 scripted-expert demos (v4b 40 + v4c 20 with DART-style pauses), 78,832 samples, no augmentation, no ResiP (`thesis/logs/train_s4bc_v4_20261211_133321.log`). The deployed S4 BC's dataset had 710 episodes, of which 18 were real teleoperation (the rest duplicated/boosted; STATUS decision 16).

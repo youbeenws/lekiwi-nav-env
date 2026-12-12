@@ -1,0 +1,34 @@
+{
+ "base": "e2a_base_s4",
+ "new": "e2a_s4",
+ "n": 50,
+ "s2_same": 50,
+ "handoff_same": 50,
+ "mismatch_seeds": [],
+ "base_success": 5,
+ "new_success": 28,
+ "base_ci": [
+  4.347512399157111,
+  21.36049033478839
+ ],
+ "new_ci": [
+  42.30578680014353,
+  68.83801278976466
+ ],
+ "both": 4,
+ "new_only": 24,
+ "base_only": 1,
+ "p": 1.5497207641601562e-06,
+ "base_status": {
+  "drop": 29,
+  "timeout": 14,
+  "place_rest": 5,
+  "place_open": 2
+ },
+ "new_status": {
+  "place": 1,
+  "drop": 12,
+  "place_rest": 28,
+  "timeout": 9
+ }
+}
