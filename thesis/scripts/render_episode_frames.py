@@ -33,6 +33,9 @@ EVERY = int(opt.get("--frame_every", 20))
 FDIR = opt.get("--frame_dir", os.path.join(REPO, "thesis", "data", "figsrc", "frames"))
 DIST = float(opt.get("--cam_dist", 1.9))
 HEIGHT = float(opt.get("--cam_height", 1.3))
+SCRIPT = opt.get("--script", "rec_runner.py")       # runner under thesis/src (rec_runner.py or rec_s4_runner.py)
+CAM_MODE = opt.get("--cam_mode", "first")            # first: place at the first frame (robot-object); cup: place when
+                                                     # the cup is within 1.5 m of the robot (S4 hand-off), frames from then
 PORTRAIT = [v for v in opt.get("--portrait", "").split(",") if v]   # e.g. front,side: robot views at the first frame, then exit
 
 
@@ -73,9 +76,14 @@ class _CamsModule(types.ModuleType):
                 if PORTRAIT:
                     self._portrait()
                     return
+                if CAM_MODE == "cup":
+                    r = env.robot.data.root_pos_w[0, :3].detach().cpu().numpy()
+                    cup = env.dest_object_pos_w[0, :3].detach().cpu().numpy()
+                    if not self._placed and float(np.hypot(*(cup[:2] - r[:2]))) > 1.5:
+                        return
                 if not self._placed:
                     r = env.robot.data.root_pos_w[0, :3].detach().cpu().numpy()
-                    o = env.object_pos_w[0, :3].detach().cpu().numpy()
+                    o = (env.dest_object_pos_w if CAM_MODE == "cup" else env.object_pos_w)[0, :3].detach().cpu().numpy()
                     c = (r + o) / 2.0
                     d = o[:2] - r[:2]
                     n = np.array([-d[1], d[0]]) / max(1e-6, float(np.hypot(*d)))   # side view, perpendicular
@@ -116,6 +124,6 @@ class _CamsModule(types.ModuleType):
 
 
 sys.modules["cams"] = _CamsModule("cams")
-sys.argv = [os.path.join(SRC, "rec_runner.py")] + rest
+sys.argv = [os.path.join(SRC, SCRIPT)] + rest
 sys.path.insert(0, SRC)
-runpy.run_path(os.path.join(SRC, "rec_runner.py"), run_name="__main__")
+runpy.run_path(os.path.join(SRC, SCRIPT), run_name="__main__")

@@ -43,6 +43,7 @@ e1cal_c1c_none_rr thesis/src/rec_runner.py --headless --name e1cal_c1c_none_rr -
 e1_c3_exec thesis/src/rec_runner.py --headless --name e1_c3_exec --split test --n 200 --judge exec --action restart --cond C3 --delay 3 --arm_noise 0.02
 # ===== Exp1 closed-loop VLM / Fusion (local Qwen3-VL-8B bf16, prompt v12 frozen on dev; J1/Jd/J3 = v7), C0 first (P1) =====
 e1_c0_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_vlm --split test --n 200 --judge vlm --action restart --cond C0 --prompt_dir thesis/prompts/v12
+e1_c0_vlm_s300033 thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_vlm_s300033 --split test --n 1 --seed_list 300033 --judge vlm --action restart --cond C0 --prompt_dir thesis/prompts/v12
 e1_c0_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_fusion --split test --n 200 --judge fusion --action restart --cond C0 --prompt_dir thesis/prompts/v12
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
 e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none --cf_quant 0.1
