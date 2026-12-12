@@ -225,8 +225,24 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
   - No-detection arms (C0–C3, 800 episodes): 516 stops. Of all down-and-unheld spells that ended before the episode did, the longest lasted 55 steps; the 100-step stop window resets if the bottle comes back, so no stopped bottle came back inside it.
   - Detection arms, which keep running after a topple (14 arms, 2756 episodes): 607 episodes had a down-and-unheld spell of ≥ 100 steps, 90 of them traced ≥ 500 more steps. None of these bottles came back above 0.7. One (C2 GT, seed 300097) was gripped while still lying (upright ≤ 0.16) and still ended as a toppled failure.
   - Every success (1052 in the detection arms) began from a bottle that had been down and unheld for at most 5 steps.
-  - Note: the success definition (held 200 steps) does not check uprightness. 59 of 1334 held-200 spells (all arms) had the bottle tilted past 0.7 for most of the hold, i.e. it tipped in the gripper after the grasp. This is the training definition and is unchanged.
+  - Note: the success definition (held 200 steps) does not check uprightness. The bottle starts each success hold upright (median 0.997) and then tilts gradually in the grip; the median uprightness over the hold is spread continuously from 0.5 to 1.0 with no gap. A strict-success sensitivity analysis (held 200 + upright ≥ 0.7 for most of the hold, with cutoffs 0.6 and 0.8 as well) is below ("Strict success") and in appendix D-3; the primary metric is unchanged.
 - C3 is added when its arms finish.
+
+**Strict success (sensitivity analysis, primary metric unchanged; `thesis/results/exp1_strict.md`, `thesis/scripts/strict_success.py`).** Strict = held 200 steps and the bottle upright ≥ 0.7 for more than half of those steps. Tilted successes per arm (none / GT / Exec): C0 2/2/2, C1 3/4/4, C2 0/0/0, C3 9/18/(Exec pending).
+
+| cond | arm vs none | primary: diff, rescued/broken, p | strict 0.7: diff, rescued/broken, p | strict 0.8: diff, p |
+|---|---|---|---|---|
+| C0 | GT | +2.5, 16/11, 0.44 | +2.5, 16/11, 0.44 | +3.5, 0.23 |
+| C0 | Exec | +1.5, 15/12, 0.70 | +1.5, 15/12, 0.70 | +2.5, 0.42 |
+| C1 | GT | +4.0, 18/10, 0.19 | +3.5, 17/10, 0.25 | +3.5, 0.25 |
+| C1 | Exec | +5.0, 20/10, 0.099 | +4.5, 19/10, 0.14 | +4.0, 0.17 |
+| C2 | GT | +4.0, 9/1, 0.021 | +4.0, 9/1, 0.021 | +4.0, 0.021 |
+| C2 | Exec | +4.0, 10/2, 0.039 | +4.0, 10/2, 0.039 | +4.0, 0.039 |
+| C3 | GT | +12.0, 30/6, 7.0e-5 | +7.5, 21/6, 0.0059 | +3.0, 0.26 |
+
+- At the 0.7 cutoff no conclusion changes: C2 and C3 significant, C0 and C1 not.
+- C3 depends on the cutoff. At 0.7 the GT gain shrinks from +12.0 to +7.5 pp; at 0.8 it is +3.0 pp and not significant (p = 0.26). C3's actuation noise tilts most grasps: at 0.8 only 17% (none) and 20% (GT) of episodes count as strict successes.
+- Rescued episodes are tilted more often only in C3: at 0.7, 9 of the 30 GT-rescued successes are tilted vs 9 of 56 seeds where both arms succeed (C0: 0/16 vs 2/72; C1: 1/18 vs 3/76). So in C3 part of the restart gain is re-grasps that hold the bottle tilted.
 
 ### C0, no detection vs GT restart (`e1_c0_none`, `e1_c0_gt`; first-failure split `thesis/results/e1_c0_firstfail.json`)
 - Pairing: traces bitwise identical up to the first failure decision in 200/200 pairs (contact force ≤ 4.8e-7 relative). Rendering in the GT arm (images for Exp3) changes nothing.
