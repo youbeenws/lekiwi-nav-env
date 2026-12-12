@@ -12,10 +12,12 @@ place_then_topple within the following 300 steps (runner.py --s4_stop_on_rest 30
   judge none : one S4 attempt for the whole budget (J4-point image saved as the detection arms define it, no
                decision); a GT drop / topple ends it after 60 settle steps (eval_s3
                action[done] = 0; runner.py --s4_post_done 60). = Exp 2a data, plus images at the judgment points.
-  judge X    : every 10 steps Js (phase index unchanged for 600 steps and the object held) and Jd (before release:
-               object out of the gripper); J4 once the gripper has been measured open without contact for 20 steps
-               after phase B started; the S4 attempt limit 2000. Rules (§7): Js / limit while held -> S4 restart (max
-               2); Jd / J4 fail / limit while not held -> J3: toppled -> terminate, standing (or unknown) -> S2 restart
+  judge X    : every 10 steps Js (phase index unchanged for T_stall steps and the object held; Exp2b: per phase,
+               --t_stall_phase) and Jd (before release: object out of the gripper); J4 once the gripper has been
+               measured open without contact for 20 steps after phase B started; the S4 attempt limit (Exp2b 2630).
+               Rules (§7): Js / limit while held -> S4 restart (max 2); limit after release (release latch set, J4 not
+               "not_placed") -> no recovery, the attempt runs on to the budget; Jd / J4 fail / limit while not held
+               before release -> J3: toppled -> terminate, standing (or unknown) -> S2 restart
                -> re-grasp (S2 policy until GT hold 200, max 1400 steps) -> S4 restart (max 1 per row).
   S4 restart : the gripper target is kept (holding), the arm interpolates (joint targets) to the saved hand-off pose,
                the base drives (velocity commands) to 0.75 m from the cup as the S4 policy observes it (obs [21:24],
@@ -821,7 +823,15 @@ for n_ep, seed in enumerate(pending):
                 if dd == "dropped":
                     fail, why = "jd", "drop"
             if fail is None and k_att >= args.s4_att_limit:
-                fail, why = ("js", "limit_held") if (held if args.judge == "gt" else block > thr["jd_block"]) else ("jd", "limit_free")
+                if held if args.judge == "gt" else block > thr["jd_block"]:
+                    fail, why = "js", "limit_held"
+                elif bool((st["obs_c"] | st["obs_d"])[0]):
+                    # released (the policy's own release latch) and J4 did not say not_placed: no re-grasp of a bottle
+                    # that was put down; the attempt runs on to the budget (user decision 12/12, STATUS 29)
+                    if k_att - args.s4_att_limit < EVERY:
+                        events.append({"pt": "limit", "t": t + 1, "k": k_att, "dec": "released_continue"})
+                else:
+                    fail, why = "jd", "limit_free"
         if fail is None:
             continue
         # ---- recovery rules (§7) ----
