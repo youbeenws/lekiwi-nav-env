@@ -119,7 +119,7 @@
 | 2장 5절 재현성·카메라 지연 | RESULTS §0 (sim.reset, 같은 시드 비트 단위 재현, 렌더 2회 지연) | 그림 6-4 재사용 가능 | 완료 |
 | 2장 6절 통계 | RESULTS §5 첫머리(양측 정확 McNemar, Wilcoxon, Wilson), C1 calibration 24% vs 시험 43% | | 완료 |
 | 4장 1절 로봇 | 부록 A, `figs/ko/fig4_1_robot*.png` | 그림 4-1 | 완료(좌표축은 HWP에서) |
-| 4장 3절 스킬 정책 | 부록 A-6 체크포인트, memory의 학습 설정 | 표 4-1 | |
+| 4장 3절 스킬 정책 | `thesis/tables/table4_1_skills.md`(체크포인트 설정·시연 파일에서 직접 확인), 부록 A-6 | 표 4-1 | 완료 |
 | **4장 5절 S3·S4 재학습** | RESULTS §4(S4 이력·학습 데이터), §4b(운반 40시드, 속도 비교), STATUS 결정 16–21(실패 원인, 전문가 버전별 수정) | 표 4-2(같은 시드 비교: S4 1/30 → 실험 2a, S3 20/40 → 34/40), 운반 속도 표(`carry_speed_compare.md`) | S4 숫자는 실험 2a 뒤 |
 | 5장 1절 실패 유형·복구 가능성 | RESULTS §3, §5 각 조건 | 그림 6-2(fig3) | 완료 |
 | 5장 2–3절 판정기·복구 | RESULTS §0 "Recovery mechanics", 부록 A-3·A-4, 부록 B | 그림 5-2(복구 FSM, 새로 그림) | |
