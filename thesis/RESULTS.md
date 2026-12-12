@@ -413,6 +413,22 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
 - At p = 0.1 symmetric noise is already below no detection: detection pays only if the false-alarm rate per lift window is well under 0.1.
 - ExecFeedback sits at FA 0.04 / miss 0.00 per window and 43.0%, on the GT end of the curve. Misses do cost time: steps used rise from 501 (GT) to 632 (miss 0.3), because missed toppled episodes run on.
 
+### Exp1b C0: recovery action (backtrack K = 25 / select r = 0.0416 m) vs restart, same judge (`e1b_c0_*`, finished 12/12 23:57; `make_exp1_tables.py` → `exp1_tables.md`)
+| arm | success [95% CI] | Δ vs restart (same judge) | rescued / broken | McNemar p | toppled by the recovery motion or after it | already toppled at the decision (Exec only) |
+|---|---|---|---|---|---|---|
+| restart, GT (`e1_c0_gt`) | 44.0% | — | — | — | 14 | — |
+| backtrack, GT | 38.0% [31.6, 44.9] | −6.0 | 3 / 15 | 0.0075 | **29** | — |
+| select, GT | 42.5% [35.9, 49.4] | −1.5 | 4 / 7 | 0.55 | 20 | — |
+| restart, Exec (`e1_c0_exec`) | 43.0% | — | — | — | 14 | 62 |
+| backtrack, Exec | 36.5% [30.1, 43.4] | −6.5 | 2 / 15 | 0.0024 | **28** | 62 |
+| select, Exec | 39.5% [33.0, 46.4] | −3.5 | 2 / 9 | 0.065 | 19 | 62 |
+
+- Pairing: every Exp1b arm equals the no-detection arm (`e1_c0_none`) bit for bit up to its first decision, 200/200 each (physical trace columns, `cf`/`trig_run` excluded).
+- **Restart is the best recovery action in C0.** Backtracking loses 6 points with either judge (significant); select is not significantly different from restart.
+- Why backtracking loses: the bottle is knocked over about twice as often by the recovery or the retry after it (29 / 28 vs 14 / 14 with restart, independent of the judge). Backtracking replays the last 25 steps in reverse and retries from right next to the bottle; restart backs off and approaches again (mechanism inferred from the rule, not measured separately).
+- The Exec arms' "toppled during recovery" count (90 / 81) includes 62 episodes whose bottle was already lying at the decision: Exec cannot see object state (J3 = unknown) and spends one recovery on them. Same 62 in every Exec arm, so it does not change the comparison.
+- C1 arms (`e1b_c1_*`) running; this section is completed when they finish.
+
 ## 6. Exp3 judge accuracy, offline on test images (frozen prompt v12; `thesis/results/vlm_offline_exp3_*`)
 
 ### S2, C0 (images saved by `e1_c0_gt` at its judgment points)
