@@ -86,6 +86,7 @@ def fig1():
             ax.annotate(f"{y:.0f}", (x, y), xytext=(5, 0), textcoords="offset points", va="center", fontsize=7,
                         color=INK2)
     ax.set_xticks(range(len(conds)), [c.upper() for c in conds])
+    ax.set_xlim(-0.5, len(conds) - 0.5)
     ax.set_ylabel("S2 success (%)")
     ax.set_ylim(0, 80)
     ax.set_title("S2 success by condition and judge (restart recovery, N = 200 per arm, 95% CI)", fontsize=9,
@@ -204,7 +205,9 @@ def fig3():
         rec = st.get((ft, "holding"), 0) + st.get((ft, "standing"), 0)
         ax.text(left + 1, i, f"{100 * rec / n:.0f}% recoverable", va="center", fontsize=7, color=INK2)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.set_xlim(0, 1.25 * max(r[3] for r in rows))      # room for the "% recoverable" labels
     ax.invert_yaxis()
+    cats = [cc for cc in cats if any(st.get((ft, cc[0]), 0) for _, ft, st, _ in rows)]   # legend: present states only
     ax.set_xlabel("episodes (first failure decision, GT arm)")
     ax.grid(axis="y", visible=False)
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=col) for _, _, col in cats], labels=[l for _, l, _ in cats],

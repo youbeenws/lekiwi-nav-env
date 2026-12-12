@@ -151,6 +151,131 @@
    "steps_wilcoxon_p": 4.1586724714589098e-22
   }
  ],
+ "c2": [
+  {
+   "arm": "e1_c2_none",
+   "n": 200,
+   "success": 51,
+   "sr": 25.5,
+   "ci": [
+    20.0,
+    32.0
+   ],
+   "held15": 44.0,
+   "steps_mean": 3236.115,
+   "saved_mean": 0.0,
+   "n_rec": 0,
+   "rec_ep_success": 0,
+   "rec_eps": 0,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null
+  },
+  {
+   "arm": "e1_c2_gt",
+   "n": 200,
+   "success": 59,
+   "sr": 29.5,
+   "ci": [
+    23.6,
+    36.2
+   ],
+   "held15": 48.0,
+   "steps_mean": 489.055,
+   "saved_mean": 2618.245,
+   "n_rec": 74,
+   "rec_ep_success": 10,
+   "rec_eps": 63,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null,
+   "paired_n": 200,
+   "delta_pp": 4.0,
+   "rescued": 9,
+   "broken": 1,
+   "broken_by_fa": 0,
+   "p": 0.021484375,
+   "steps_wilcoxon_p": 1.667162493267476e-26
+  },
+  {
+   "arm": "e1_c2_exec",
+   "n": 200,
+   "success": 59,
+   "sr": 29.5,
+   "ci": [
+    23.6,
+    36.2
+   ],
+   "held15": 48.0,
+   "steps_mean": 520.395,
+   "saved_mean": 2582.33,
+   "n_rec": 151,
+   "rec_ep_success": 10,
+   "rec_eps": 151,
+   "false_alarms": 19,
+   "fa_first_jd": 16,
+   "early": 12,
+   "vlm_calls_per_ep": null,
+   "paired_n": 200,
+   "delta_pp": 4.0,
+   "rescued": 10,
+   "broken": 2,
+   "broken_by_fa": 2,
+   "p": 0.03857421875,
+   "steps_wilcoxon_p": 1.6030047749890868e-26
+  }
+ ],
+ "c3": [
+  {
+   "arm": "e1_c3_none",
+   "n": 200,
+   "success": 62,
+   "sr": 31.0,
+   "ci": [
+    25.0,
+    37.7
+   ],
+   "held15": 50.5,
+   "steps_mean": 3039.76,
+   "saved_mean": 0.0,
+   "n_rec": 0,
+   "rec_ep_success": 0,
+   "rec_eps": 0,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null
+  },
+  {
+   "arm": "e1_c3_gt",
+   "n": 32,
+   "success": 14,
+   "sr": 43.75,
+   "ci": [
+    28.2,
+    60.7
+   ],
+   "held15": 68.75,
+   "steps_mean": 602.59375,
+   "saved_mean": 2048.71875,
+   "n_rec": 22,
+   "rec_ep_success": 7,
+   "rec_eps": 20,
+   "false_alarms": 0,
+   "fa_first_jd": 0,
+   "early": 0,
+   "vlm_calls_per_ep": null,
+   "paired_n": 32,
+   "delta_pp": 21.875,
+   "rescued": 7,
+   "broken": 0,
+   "broken_by_fa": 0,
+   "p": 0.015625,
+   "steps_wilcoxon_p": 1.2290322210248409e-05
+  }
+ ],
  "noisy": [
   {
    "arm": "e1_c0_nsym01",
