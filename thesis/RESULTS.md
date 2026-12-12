@@ -498,6 +498,14 @@ Episodes that end with the bottle lying (upright < 0.7), of 200:
 - Hand-off uprightness (first S4 trace row): median 0.989, 5th percentile 0.929. ≥ 0.9: 111/194 = 57.2%; 0.8–0.9: 2/3; < 0.8: 0/3 (Fisher upright vs tilted p = 0.081). Only 3 tilted hand-offs, so the tilt question goes to `e2t_s4_tilt` (**exploratory**: only 29 tilted seeds available).
 - Same level as dev (`e3dev_s4` 56.7%, no rounding) and below the calibration draw (`s4cal_q01` 66.7%, 30 seeds; CIs overlap).
 
+### Tilt experiment `e2t_s4_tilt` (**exploratory**; 76 test seeds from `select_tilt_seeds.py`, S2 under C3 = delay 3 + arm noise 0.02, S4 under C0; finished 12/13 07:20, 0 GPU errors)
+`thesis/scripts/s4_handoff_tilt.py e2t_s4_tilt` → `thesis/results/e2t_s4_tilt_handoff_tilt.{md,json}`.
+- S4 success 4/76 = 5.3% (status: drop 49, timeout 17, place_rest 4, place_open 3, place 2, place_then_topple 1). Same seeds with the C0 hand-off (`e2a_s4`): 44/76.
+- By hand-off uprightness: ≥ 0.9: 1/29, 0.8–0.9: 0/21, 0.7–0.8: 3/14, < 0.7: 0/12 (upright ≥ 0.8 vs tilted: 1/50 vs 3/26, Fisher p = 0.11). **No tilt gradient: upright hand-offs fail as often as tilted ones.**
+- The C3 hand-off differs in more than tilt (medians, C3 vs C0 on the same seeds): bottle height 0.369 vs 0.242 m, gripper opening 0.383 vs 0.277, uprightness 0.846 vs 0.987. Drops come early in S4 (first unheld step median 122). Within the same gripper-opening band the C3 hand-offs still fail (0.30–0.35: 0/10 vs 30/46), so no single hand-off variable explains it.
+- S4 itself runs with delay 1 and no arm noise (`set_delay(args.delay)` at the hand-off shrinks the env's delay buffer to 1; the buffer length is the delay, `lekiwi_skill2_eval.py:1617-1620`; noise is applied only in the S2 loop).
+- **Reading:** the tilt effect cannot be isolated with this design. What the run does show: a hand-off produced by a disturbed S2 (held higher, looser, often tilted) is outside what the S4 policy handles (5% vs 58% on the same seeds). Report as exploratory evidence that S4 depends on a nominal hand-off state, not as a tilt threshold.
+
 ## 4b. S3 carry: retrained carry BC v2 vs deployed carry policy (calibration seeds 100000–100039, records `carry_eval_base`, `carry_eval_bcv2`)
 Protocol (both runs): S2 hand-off (hold 400), then 6 seeded 300-step direction segments (forward / backward / left / right translation, turn left / right) with the direction given as a command; carry_ok = no drop over all 1800 steps. 6.0.1, env = 1, sim.reset per attempt.
 
