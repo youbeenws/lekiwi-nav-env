@@ -47,6 +47,7 @@ e1_c0_vlm_s300033 thesis/src/rec_runner.py --headless --enable_cameras --cams 1 
 e1_c0_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c0_fusion --split test --n 200 --judge fusion --action restart --cond C0 --prompt_dir thesis/prompts/v12
 # ===== Exp2a (no recovery; S4 judgments offline + images) and Exp2b (S4 recovery), same hand-off and seeds: test N=200 =====
 e2a_s4 thesis/src/rec_s4_runner.py --headless --enable_cameras --cams 1 --name e2a_s4 --split test --n 200 --judge none --cf_quant 0.1
+figframes_s4_100000 thesis/scripts/render_episode_frames.py --script rec_s4_runner.py --cam_mode cup --frame_every 10 --cam_dist 1.1 --cam_height 0.8 --frame_dir thesis/data/figsrc/frames/s4_cal_100000 -- --headless --enable_cameras --cams 1 --name figframes_s4 --split calibration --seed_list 100000 --judge none --cf_quant 0.1
 # ===== Exp1b (P2): backtrack K=25, select r_thr=0.0416 (thesis/configs/exp1b_params.json, calibration) x {GT, exec}; restart and none arms come from Exp1 ====
 e1b_c0_bt_gt thesis/src/rec_runner.py --headless --name e1b_c0_bt_gt --split test --n 200 --judge gt --action backtrack --bt_k 25 --cond C0
 e1b_c0_bt_exec thesis/src/rec_runner.py --headless --name e1b_c0_bt_exec --split test --n 200 --judge exec --action backtrack --bt_k 25 --cond C0
