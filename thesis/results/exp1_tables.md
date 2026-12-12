@@ -68,6 +68,7 @@ Same arms paired with the GT arm (cost of judge errors relative to a perfect jud
 | e1b_c0_bt_exec | 200 | 36.5% [30.1, 43.4] | -6.5 | 2 / 15 (3) | 0.00235 | 55% | 444 (p 4.6e-23) | 2381 | 132 (5/132) | 8 (8 early) | - |
 | e1b_c0_sel_gt | 200 | 42.5% [35.9, 49.4] | -1.5 | 4 / 7 (0) | 0.549 | 60% | 473 (p 1.2e-21) | 2150 | 77 (16/68) | 0 (0 early) | - |
 | e1b_c0_sel_exec | 200 | 39.5% [33.0, 46.4] | -3.5 | 2 / 9 (2) | 0.0654 | 58% | 483 (p 2.7e-22) | 2240 | 132 (11/132) | 8 (8 early) | - |
+| e1b_c1_bt_gt | 200 | 40.5% [33.9, 47.4] | -6.5 | 7 / 20 (0) | 0.0192 | 58% | 571 (p 4.7e-22) | 2120 | 89 (10/71) | 0 (0 early) | - |
 
 | arm | toppled during recovery | mean recovery steps |
 |---|---|---|
@@ -75,4 +76,5 @@ Same arms paired with the GT arm (cost of judge errors relative to a perfect jud
 | e1b_c0_bt_exec | 90 | 26 |
 | e1b_c0_sel_gt | 20 | 92 |
 | e1b_c0_sel_exec | 81 | 98 |
+| e1b_c1_bt_gt | 14 | 26 |
 
