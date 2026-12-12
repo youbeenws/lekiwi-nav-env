@@ -19,7 +19,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(REPO, "thesis", "results")
 CODE_PATHS = ["thesis/src", "lekiwi_skill2_eval.py", "lekiwi_skill2_env.py", "lekiwi_robot_cfg.py",
               "diffusion_policy.py", "skill3_bc_obs.py", "thesis/configs/exec_thr.json",
-              "thesis/configs/exp1b_params.json", "thesis/prompts"]
+              "thesis/configs/exp1b_params.json", "thesis/configs/j1_trigger.json", "thesis/prompts"]
 CKPT_KEYS = ("s2_bc", "s2_resip", "s4_bc", "s4_resip", "s3_bc", "s3_resip", "carry_bc", "place_bc")
 
 
