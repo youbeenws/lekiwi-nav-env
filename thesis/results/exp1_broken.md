@@ -8,7 +8,7 @@ Broken episodes (no-detection success -> arm failure), classified from the no-de
 | C1 | exec | 20 | 10 | 0 (0%) | 9 (90%) | 1 (10%) | 0 |
 | C2 | gt | 9 | 1 | 0 (0%) | 1 (100%) | 0 (0%) | 0 |
 | C2 | exec | 10 | 2 | 2 (100%) | 0 (0%) | 0 (0%) | 0 |
-| C3 | gt | 27 | 6 | 0 (0%) | 5 (83%) | 1 (17%) | 0 |
+| C3 | gt | 30 | 6 | 0 (0%) | 5 (83%) | 1 (17%) | 0 |
 
 Steps by outcome (no-detection failures at the full budget 4200; detection-arm failure steps = time to notice the failure and end the episode):
 
@@ -24,4 +24,4 @@ Steps by outcome (no-detection failures at the full budget 4200; detection-arm f
 | C2 | gt | 59, 496 | 141, 486 | 489 |
 | C2 | exec | 59, 480 | 141, 537 | 520 |
 | C3 | none | 62, 457 | 138, 4200 (full budget) | 3040 |
-| C3 | gt | 66, 646 | 100, 593 | 614 |
+| C3 | gt | 86, 618 | 114, 583 | 598 |

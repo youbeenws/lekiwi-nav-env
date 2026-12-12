@@ -250,30 +250,30 @@
   },
   {
    "arm": "e1_c3_gt",
-   "n": 32,
-   "success": 14,
-   "sr": 43.75,
+   "n": 200,
+   "success": 86,
+   "sr": 43.0,
    "ci": [
-    28.2,
-    60.7
+    36.3,
+    49.9
    ],
-   "held15": 68.75,
-   "steps_mean": 602.59375,
-   "saved_mean": 2048.71875,
-   "n_rec": 22,
-   "rec_ep_success": 7,
-   "rec_eps": 20,
+   "held15": 69.0,
+   "steps_mean": 598.37,
+   "saved_mean": 2061.58,
+   "n_rec": 125,
+   "rec_ep_success": 34,
+   "rec_eps": 112,
    "false_alarms": 0,
    "fa_first_jd": 0,
    "early": 0,
    "vlm_calls_per_ep": null,
-   "paired_n": 32,
-   "delta_pp": 21.875,
-   "rescued": 7,
-   "broken": 0,
+   "paired_n": 200,
+   "delta_pp": 12.0,
+   "rescued": 30,
+   "broken": 6,
    "broken_by_fa": 0,
-   "p": 0.015625,
-   "steps_wilcoxon_p": 1.2290322210248409e-05
+   "p": 6.960169412195683e-05,
+   "steps_wilcoxon_p": 1.4936134396374706e-25
   }
  ],
  "noisy": [

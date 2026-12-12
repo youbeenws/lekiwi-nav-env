@@ -30,12 +30,21 @@ JD_OFF, EARLY_WIN, BUDGET = 5, 20, 4200
 ALIAS: dict = {}     # --alias arm=run (e.g. to test on calibration runs)
 
 
+
+def complete(jsonl_path, n_rows):
+    """True when the run has all the episodes its config asked for (arms still running are left out of every table)."""
+    cfg = jsonl_path[:-len(".jsonl")] + ".config.json"
+    try:
+        return n_rows >= int(json.load(open(cfg))["n"])
+    except (OSError, KeyError, ValueError):
+        return False
+
 def load(name):
     p = os.path.join(RES, f"{ALIAS.get(name, name)}.jsonl")
     if not os.path.exists(p):
         return None
     R = {r["seed"]: r for r in (json.loads(l) for l in open(p) if l.strip())}
-    return R or None           # an arm that has just started has an empty file
+    return R if R and complete(p, len(R)) else None     # running arms are left out
 
 
 def gt_drop_after(name, seed, t0):

@@ -27,11 +27,21 @@ TR = os.path.join(REPO, "thesis", "data", "traces")
 UPRIGHT = 0.7
 
 
+
+def complete(jsonl_path, n_rows):
+    """True when the run has all the episodes its config asked for (arms still running are left out of every table)."""
+    cfg = jsonl_path[:-len(".jsonl")] + ".config.json"
+    try:
+        return n_rows >= int(json.load(open(cfg))["n"])
+    except (OSError, KeyError, ValueError):
+        return False
+
 def load(name):
     p = os.path.join(RES, f"{name}.jsonl")
     if not os.path.exists(p):
         return None
-    return {r["seed"]: r for r in map(json.loads, (l for l in open(p) if l.strip()))}
+    R = {r["seed"]: r for r in map(json.loads, (l for l in open(p) if l.strip()))}
+    return R if complete(p, len(R)) else None     # arms still running are left out
 
 
 def first_decision(r):

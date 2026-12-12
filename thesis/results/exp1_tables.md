@@ -33,7 +33,7 @@ Steps: per episode, mean over all episodes; the no-detection arm's failures coun
 | arm | N | success [95% CI] | Δ vs none (pp) | rescued / broken (by false alarm) | McNemar p | held ≥ 15 | steps used (Wilcoxon p vs none) | steps saved | recoveries (ep. success / ep. with rec.) | false alarms | VLM calls/ep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | e1_c3_none | 200 | 31.0% [25.0, 37.7] |  |  |  | 50% | 3040 | 0 | 0 (0/0) | 0 (0 early) | - |
-| e1_c3_gt | 32 | 43.8% [28.2, 60.7] | +21.9 | 7 / 0 (0) | 0.0156 | 69% | 603 (p 1.2e-05) | 2049 | 22 (7/20) | 0 (0 early) | - |
+| e1_c3_gt | 200 | 43.0% [36.3, 49.9] | +12.0 | 30 / 6 (0) | 6.96e-05 | 69% | 598 (p 1.5e-25) | 2062 | 125 (34/112) | 0 (0 early) | - |
 
 ## NoisyGT (C0, restart): error mode × rate, paired with the no-detection arm
 

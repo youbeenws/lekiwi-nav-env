@@ -28,6 +28,15 @@ BUDGET = 4200
 OPEN = 0.65 + 0.1          # rec_runner: grip > GTHR + 0.1 counts as re-opened (GTHR = grasp_gripper_threshold 0.65)
 
 
+
+def complete(jsonl_path, n_rows):
+    """True when the run has all the episodes its config asked for (arms still running are left out of every table)."""
+    cfg = jsonl_path[:-len(".jsonl")] + ".config.json"
+    try:
+        return n_rows >= int(json.load(open(cfg))["n"])
+    except (OSError, KeyError, ValueError):
+        return False
+
 def load(name):
     p = os.path.join(RES, f"{name}.jsonl")
     if not os.path.exists(p):
@@ -37,7 +46,7 @@ def load(name):
         if l.strip():
             r = json.loads(l)
             R[r["seed"]] = r
-    return R if len(R) >= 50 else None
+    return R if complete(p, len(R)) else None     # arms still running are left out
 
 
 def first_decision(r):

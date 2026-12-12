@@ -59,10 +59,11 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 
 | runs | code hash | checkpoints (sha256) |
 |---|---|---|
-| all 18 Exp1 main runs: C0–C3 none / GT / Exec, the 6 NoisyGT arms, and the C1c calibration rerun | `dda2a9e489` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
+| 19 runs: C0–C2 none / GT / Exec, C3 none / GT / Exec (Exec running at 12:30), the 6 NoisyGT arms, and the C1c calibration rerun | `dda2a9e489` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
 
 - No code file had uncommitted changes. The newest code file is from 12/11 20:55, before the first Exp1 run (22:08), so the commit hash is the code each run executed. Checkpoint files are older than every run.
 - Later arms (VLM/Fusion, Exp1b, Exp2) are added by re-running the script.
+- **Generated tables include only complete arms** (rows ≥ the config's N, since 12/12 12:35). Before that, `exp1_tables.md` / `exp1_broken.md` could carry a still-running arm. That is how a partial C3 GT count (66 successes of 166 done, rescued 27 / broken 6) reached the 12:29 status report as "33.0%". The final C3 GT is 86/200; seed pairing was re-checked for all 8 condition × arm pairs: identical seed sets, no duplicates, and arm − none = rescued − broken in every pair.
 
 ### Recovery mechanics (paper §7; audited 12/11)
 - **Nothing is teleported during recovery.** State is set directly only at episode start (seeded init) and, in Exp2, at the GT hand-off cup respawn (paper §4).

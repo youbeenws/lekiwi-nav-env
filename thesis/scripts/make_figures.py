@@ -42,12 +42,21 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": GREY_L, "axes.labelcolor"
                      "legend.frameon": False, "text.color": INK})
 
 
+
+def complete(jsonl_path, n_rows):
+    """True when the run has all the episodes its config asked for (arms still running are left out of every table)."""
+    cfg = jsonl_path[:-len(".jsonl")] + ".config.json"
+    try:
+        return n_rows >= int(json.load(open(cfg))["n"])
+    except (OSError, KeyError, ValueError):
+        return False
+
 def load(name):
     p = os.path.join(RES, f"{name}.jsonl")
     if not os.path.exists(p):
         return None
     R = [json.loads(l) for l in open(p) if l.strip()]
-    return R if len(R) >= MIN_N else None     # arms still running are left out
+    return R if complete(p, len({r["seed"] for r in R})) else None     # arms still running are left out
 
 
 def sr(R):
