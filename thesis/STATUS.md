@@ -196,6 +196,14 @@
     - Also in `e3dev_s4`: the no-detection arm now saves a J4 image where the detection arms judge J4 (gripper open, no contact for 20 steps after phase B). Before, J4 images existed only for failures (end-of-episode, now `J4end`). The first try was stopped at episode 5 and its outputs deleted; the queue re-ran it from the start.
       - Note: Kit ignores SIGTERM (the process hung); SIGKILL to the group was needed, as in the queue watchdog.
 
+26. **User feedback 2026-12-12 midday (checked against code/data; RESULTS §0, §5):**
+   - C1 = C1c confirmed (identical arguments, same generator; measured start poses KS p = 0.44 / 0.70 calibration vs test). The current-code rerun of the 50 calibration seeds reproduces 12/50 with 50/50 traces bitwise equal, so 24% vs 43% is the seed draw (Fisher p = 0.015). Main C1 and Exp1b kept.
+   - Rescued/broken per condition × arm, with broken episodes classified from the no-detection traces: 82–90% of GT-broken = policy re-opened and re-grasped by itself after the decision (`analyze_broken.py`). Steps reported split by outcome ("time to notice a failure"; successes slightly slower).
+   - Grace-period arm (wait T, then restart): offline estimate from the no-detection logs gives at most +1.0 pp (T ≤ 125), worse for longer T; below the +3 pp bar, so not run (`grace_offline.py`).
+   - Experiment-code hash per run (`code_hash.py`): all Exp1 runs share `dda2a9e489`.
+   - **Reporting error found by the user:** the 12:29 status gave C3 GT as "33.0%, rescued 27 / broken 6". Those came from the 11:51 analysis output, when C3 GT had 166 of 200 episodes done (66 successes). Final: C3 GT 86/200 = 43.0%, rescued 30 / broken 6. Pairing re-checked for all 8 pairs (same seed sets, no duplicates, arm − none = rescued − broken). Fix: every table / figure / analysis script now leaves out arms with fewer rows than their config's N.
+   - Thesis writing: the department template (HWP, length, table-of-contents rules) and the 작성계획서 that paper.md refers to are not on this machine or in Notion (searched 12/12). **Needed from the user** before drafting in the official format.
+
 ## Progress (2026-12-10)
 - `CURRENT_STATE.md` and `paper.md` v3 committed and pushed to `stage1_server` (9879767); branch `thesis/failure-recovery` created.
 - R0-ref running: unmodified `eval_s3`, 100 envs / 100 episodes, `resip_final`. Log `thesis/logs/r0ref_run1_20261210_220227.log`, results `thesis/results/r0ref_run1_20261210_220227.jsonl`. The first attempt crashed on the prim path (decision 1).
