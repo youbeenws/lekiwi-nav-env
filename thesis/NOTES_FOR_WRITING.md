@@ -111,6 +111,10 @@
 | 그림 4-3 VIVA 구조 | `fig4_3_viva` | `make_diagrams.py` (`vllm/vlm_orchestrator.py`: 전환 조건, S2 한도 1000, S4 완료 = 그리퍼 열림+접촉 없음 10스텝) | 완료 |
 | 그림 4-4 놓기 단계 | (렌더) | 큐에서 렌더(`figframes_s4_100000`, 실험 2a 뒤) | 대기 |
 
+## 6b. 참고문헌
+- `thesis/references.md`: 2·3장 인용 후보 24편, 서지를 웹에서 하나씩 확인함(확인 못 한 항목은 표시). 표 3-1 비교표 초안 포함("?" 칸은 본문을 읽고 채움).
+- paper.md의 "Bedi(arXiv 2606.03134)"는 제1저자 A. Bedi(UC Berkeley)의 논문이다. Backtrack = Landeg & Tambe, FoRe = Peng et al.
+
 ## 7. 부록 배치 (졸업논문_초안_계획.md §3 부록 기준)
 - A. 전체 설정표(명목 조건, 체크포인트 경로·sha256, 코드 해시)
 - B. VLM 프롬프트 전문(v12)
