@@ -1,0 +1,296 @@
+{
+ "backend": "local",
+ "model": "Qwen/Qwen3-VL-8B-Instruct",
+ "prompt_dir": "thesis/prompts/v1",
+ "split": "all",
+ "keys": {
+  "j1": [
+   "wrist",
+   "base"
+  ],
+  "jd": [
+   "wrist",
+   "base"
+  ],
+  "j3": [
+   "wrist",
+   "base"
+  ],
+  "j4": [
+   "wrist",
+   "base"
+  ]
+ },
+ "results": [
+  {
+   "seed": 100000,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.946,
+   "ftype": null,
+   "files": {
+    "base": "100000_00264_Jd_base.png",
+    "wrist": "100000_00264_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100000,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.246,
+   "ftype": null,
+   "files": {
+    "base": "100000_00513_Jd_base.png",
+    "wrist": "100000_00513_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100000,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.258,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "100000_00513_J3_base.png",
+    "wrist": "100000_00513_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100001,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.342,
+   "ftype": null,
+   "files": {
+    "base": "100001_00235_Jd_base.png",
+    "wrist": "100001_00235_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100001,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.307,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "100001_00235_J3_base.png",
+    "wrist": "100001_00235_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100003,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.331,
+   "ftype": null,
+   "files": {
+    "base": "100003_00254_Jd_base.png",
+    "wrist": "100003_00254_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100003,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.303,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "100003_00254_J3_base.png",
+    "wrist": "100003_00254_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100005,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.278,
+   "ftype": null,
+   "files": {
+    "base": "100005_00240_Jd_base.png",
+    "wrist": "100005_00240_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100005,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.278,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "100005_00240_J3_base.png",
+    "wrist": "100005_00240_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100005,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.331,
+   "ftype": null,
+   "files": {
+    "base": "100005_00622_Jd_base.png",
+    "wrist": "100005_00622_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100005,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.307,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "100005_00622_J3_base.png",
+    "wrist": "100005_00622_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100006,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.331,
+   "ftype": null,
+   "files": {
+    "base": "100006_00243_Jd_base.png",
+    "wrist": "100006_00243_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100006,
+   "run": "camchk_c0_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.302,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "100006_00243_J3_base.png",
+    "wrist": "100006_00243_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100007,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.335,
+   "ftype": null,
+   "files": {
+    "base": "100007_00232_Jd_base.png",
+    "wrist": "100007_00232_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100008,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.333,
+   "ftype": null,
+   "files": {
+    "base": "100008_00240_Jd_base.png",
+    "wrist": "100008_00240_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100008,
+   "run": "camchk_c0_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.308,
+   "ftype": null,
+   "files": {
+    "base": "100008_00327_J1_base.png",
+    "wrist": "100008_00327_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 100009,
+   "run": "camchk_c0_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.331,
+   "ftype": null,
+   "files": {
+    "base": "100009_00235_Jd_base.png",
+    "wrist": "100009_00235_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100009,
+   "run": "camchk_c0_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.315,
+   "ftype": null,
+   "files": {
+    "base": "100009_00383_J1_base.png",
+    "wrist": "100009_00383_J1_wrist.png"
+   }
+  }
+ ]
+}

@@ -59,7 +59,11 @@ every episode (bitwise deterministic per seed). Seeds: calibration 100000+, dev 
 
 | runs | code hash | checkpoints (sha256) |
 |---|---|---|
-| 19 runs: C0–C2 none / GT / Exec, C3 none / GT / Exec, the 6 NoisyGT arms, and the C1c calibration rerun | `859a49e051` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
+| 19 runs: C0–C2 none / GT / Exec, C3 none / GT / Exec, the 6 NoisyGT arms, the C1c calibration rerun, and C0 VLM | `859a49e051` | S2 BC `dp_bc_epoch150.pt` c9ce796fd7, S2 ResiP `resip64%.pt` e060dec68f |
+| C0 Fusion, the clean rerun of C0 VLM seed 300033 | `605d4fb989` | same |
+| Exp2a (`e2a_s4`) | `605d4fb989` | same + S4 BC `dp_bc_epoch300.pt` 702cd08355 |
+
+- `859a49e051` → `605d4fb989` differs in one file, `thesis/src/rec_s4_runner.py` (the default-off `--s2_delay` / `--s2_arm_noise` flags, added before any Exp2 run). `rec_runner.py` does not import it, so every Exp1 arm ran the same S2 code (checked with `git diff` between the two recorded commits).
 
 - No code file had uncommitted changes. The newest code file is from 12/11 20:55, before the first Exp1 run (22:08), so the commit hash is the code each run executed. Checkpoint files are older than every run.
 - Later arms (VLM/Fusion, Exp1b, Exp2) are added by re-running the script.
@@ -272,6 +276,37 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 - Jd over all 1907 checks: 10 false alarms on 1746 held checks, 2 misses of 161 drops (balanced accuracy 0.991).
   - Exec has no object-state signal, so J3 = unknown and every failure gets one recovery. 76 episodes end as "toppled during recovery"; most were already lying at the decision (83 of 170 J3 decisions were toppled by GT).
 - Steps: 114 episodes ended early, saving 3652 steps on average. GT saved 3711 by stopping toppled episodes at J3; Exec spends one recovery (~142 steps) on them first.
+
+### C0, VLM and Fusion restart (`e1_c0_vlm`, `e1_c0_fusion`; local Qwen3-VL-8B, prompt v12 frozen on dev)
+- **VLM 90/200 = 45.0% [38.3, 51.9]**, rescued 19 / broken 12 vs no detection, p = 0.28. **Fusion 90/200 = 45.0% [38.3, 51.9]**, rescued 18 / broken 11, p = 0.26. held ≥ 15: 60% both.
+- Against the other judges, same seeds: GT vs VLM 5 / 7 (p = 0.77), GT vs Fusion 4 / 6 (p = 0.75), Exec vs VLM 4 / 8 (p = 0.39), Exec vs Fusion 3 / 7 (p = 0.34), VLM vs Fusion 2 / 2 (192 of 200 episodes end with the same status).
+- **So in C0 all four judges are at the GT level, and no judge differs from another.** C0 itself leaves little to recover (GT +2.5, p = 0.44), so C0 cannot separate the judges; VLM/Fusion in C2 (queued) is the harder test.
+- Broken episodes: VLM 12 = 6 by a false alarm + 6 re-opened and re-grasped; Fusion 11 = 5 + 6 (Exec 12 = 5 + 7).
+- Steps (failures of the no-detection arm at 4200): VLM 523, Fusion 516, GT 501, Exec 531, none 2662.
+- **Jd over all checks (closed loop):**
+
+| judge | held checks | false alarms | drops | single-check misses | miss runs, caught at a later check |
+|---|---|---|---|---|---|
+| Exec | 1746 | 10 | 161 | 2 | — |
+| VLM | 1811 | 27 | 176 | 30 | 17 runs: 16 caught (median 10 steps = the next check), 1 never |
+| Fusion | 1821 | 21 | 178 | 30 | 17 runs: 16 caught (median 10 steps), 1 never |
+
+  - Fusion sends a Jd check to the VLM only inside the contact-force margin (232 of 1999 checks); the drops it misses are those inside the margin, where VLM also misses them, so Fusion's misses equal VLM's. Its false alarms (21) are between Exec (10) and VLM (27).
+  - In this closed loop the extra VLM errors cost little: a missed drop is caught 10 steps later, and a false alarm breaks a success only when the restart then fails (6 of 27 for VLM).
+- **Real judge errors cost less than random ones.** VLM's per-window false-alarm rate (0.10) equals the NoisyGT "false alarms only 0.10" arm (39.0%), yet VLM reaches 45.0%. Where the first false alarm falls (records only):
+
+| arm | false alarms | episodes with one | of those, no-detection successes | first false alarm inside the final 200-step hold of a no-detection success | arm successes among them |
+|---|---|---|---|---|---|
+| NoisyGT FA 0.1 (`e1_c0_nfa01`) | 23 | 22 | 16 | 16 | 9 |
+| NoisyGT FA 0.3 (`e1_c0_nfa03`) | 57 | 50 | 36 | 36 | 9 |
+| Exec | 10 | 10 | 6 | 2 | 3 |
+| VLM | 27 | 24 | 8 | 0 | 7 |
+| Fusion | 21 | 18 | 7 | 0 | 5 |
+
+  - Injected false alarms hit grasps that were about to succeed; VLM false alarms fall on ambiguous moments (re-grasps, partly closed gripper), mostly in episodes that fail anyway. The NoisyGT curve is therefore a pessimistic bound for a real judge with the same error rate.
+- **J3 (object state, closed loop):** VLM standing 63 / toppled 3 / unknown 25 of 91 standing; standing 23 / toppled 49 / unknown 11 of 83 toppled. Fusion (J3 = VLM): 65 / 3 / 20 of 88 and 21 / 49 / 12 of 82. A toppled bottle called standing (or unknown) gets one wasted recovery; standing called toppled (3) ends the episode.
+- **Cost:** VLM 11.3 calls per episode (2256 calls: Jd 1987, J3 174, J1 95; latency median 0.20 s, p95 0.25 s, 2.4 s of VLM time per episode). Fusion 2.0 calls per episode (404: Jd 232, J3 170, J1 2; median 0.26 s, 0.5 s per episode): **82% fewer calls for the same success.** Wall time per arm: none 48 min, GT 51, Exec 49, VLM 66 (includes the GPU contention minute and one slower start), Fusion 56.
+- Seed 300033 of `e1_c0_vlm` was replaced by a clean single-seed rerun (STATUS decision 28): the original episode ran during PhysX GPU kernel failures caused by a concurrent run of mine; its trace differed from the no-detection arm from step 0. Rerun = success at t = 420, trace equal to no detection up to the first decision. All 200 VLM and 200 Fusion episodes now match the no-detection trace bit for bit up to the first decision.
 
 ### C1 (= C1c: start distance 0.6–1.8 m, heading error up to ±π), none / GT / ExecFeedback (`e1_c1_*`; split `thesis/results/e1_c1_firstfail.json`)
 - Pairing: 200/200 traces bitwise equal up to the first decision (cf rel. diff 5.3e-7); 71/71 no-decision episodes identical.

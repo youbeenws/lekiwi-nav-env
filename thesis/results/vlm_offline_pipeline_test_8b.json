@@ -1,0 +1,117 @@
+{
+ "backend": "http",
+ "model": "Qwen/Qwen3-VL-8B-Instruct",
+ "prompt_dir": "/home/yubin11/IsaacLab/scripts/lekiwi_nav_env/thesis/prompts/v1",
+ "split": "all",
+ "keys": [
+  "wrist",
+  "base"
+ ],
+ "results": [
+  {
+   "seed": 100000,
+   "run": "smoke_cam",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.974,
+   "ftype": null,
+   "files": {
+    "base": "100000_00264_Jd_base.png",
+    "wrist": "100000_00264_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100000,
+   "run": "smoke_cam",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.339,
+   "ftype": null,
+   "files": {
+    "base": "100000_00513_Jd_base.png",
+    "wrist": "100000_00513_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100000,
+   "run": "smoke_cam",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.288,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "100000_00513_J3_base.png",
+    "wrist": "100000_00513_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 100002,
+   "run": "smoke_cam",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.272,
+   "ftype": null,
+   "files": {
+    "base": "100002_00241_Jd_base.png",
+    "wrist": "100002_00241_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 100002,
+   "run": "smoke_cam",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.313,
+   "ftype": null,
+   "files": {
+    "base": "100002_00343_J1_base.png",
+    "wrist": "100002_00343_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 100003,
+   "run": "smoke_s4cam",
+   "pt": "J3s4",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.264,
+   "ftype": null,
+   "files": {
+    "base": "100003_00167_J3s4_base.png",
+    "wrist": "100003_00167_J3s4_wrist.png"
+   }
+  },
+  {
+   "seed": 100002,
+   "run": "smoke_s4cam",
+   "pt": "J4",
+   "q": "j4",
+   "gt": "placed",
+   "raw": "NOT_PLACED",
+   "ans": "not_placed",
+   "latency": 0.34,
+   "ftype": null,
+   "files": {
+    "base": "100002_01595_J4_base.png",
+    "wrist": "100002_01595_J4_wrist.png"
+   }
+  }
+ ]
+}

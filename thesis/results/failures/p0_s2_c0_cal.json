@@ -1,0 +1,642 @@
+{
+ "run": "p0_s2_c0_cal",
+ "UP_THR": 0.7,
+ "W_CLOSE": 30,
+ "BREAK_MIN": 5,
+ "JD_LAT": 30,
+ "S2": {
+  "failures": 61,
+  "state": {
+   "standing": 38,
+   "toppled": 21,
+   "holding": 2
+  },
+  "recoverable": 40,
+  "recoverable_ratio": 0.656,
+  "by_type": {
+   "lift_drop": {
+    "standing": 30,
+    "holding": 2,
+    "toppled": 5
+   },
+   "grasp_fail": {
+    "toppled": 16,
+    "standing": 8
+   }
+  }
+ },
+ "S2_close_to_fail_median": 51.0,
+ "s2_detail": [
+  {
+   "seed": 100000,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 295,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.161,
+   "close_to_fail": 70
+  },
+  {
+   "seed": 100001,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 241,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.095,
+   "close_to_fail": 46
+  },
+  {
+   "seed": 100003,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 208,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.051,
+   "close_to_fail": 6
+  },
+  {
+   "seed": 100004,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 287,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.215,
+   "close_to_fail": 79
+  },
+  {
+   "seed": 100005,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 248,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.062,
+   "close_to_fail": 47
+  },
+  {
+   "seed": 100006,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 265,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.099,
+   "close_to_fail": 63
+  },
+  {
+   "seed": 100012,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 241,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.216,
+   "close_to_fail": 45
+  },
+  {
+   "seed": 100014,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 250,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.085,
+   "close_to_fail": 53
+  },
+  {
+   "seed": 100015,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 289,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.109,
+   "close_to_fail": 89
+  },
+  {
+   "seed": 100016,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 280,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.076,
+   "close_to_fail": 79
+  },
+  {
+   "seed": 100017,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 330,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.176,
+   "close_to_fail": 131
+  },
+  {
+   "seed": 100019,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 331,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.022,
+   "close_to_fail": 114
+  },
+  {
+   "seed": 100021,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 224,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.101,
+   "close_to_fail": 11
+  },
+  {
+   "seed": 100022,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 442,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.292,
+   "close_to_fail": 222
+  },
+  {
+   "seed": 100024,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 307,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.035,
+   "close_to_fail": 52
+  },
+  {
+   "seed": 100025,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 259,
+   "state": "holding",
+   "final_state": "standing",
+   "disp": 0.194,
+   "close_to_fail": 52
+  },
+  {
+   "seed": 100026,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 237,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.049,
+   "close_to_fail": 23
+  },
+  {
+   "seed": 100027,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 370,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.259,
+   "close_to_fail": 154
+  },
+  {
+   "seed": 100031,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 248,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.07,
+   "close_to_fail": 47
+  },
+  {
+   "seed": 100032,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 209,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.104,
+   "close_to_fail": 24
+  },
+  {
+   "seed": 100034,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 244,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.175,
+   "close_to_fail": 54
+  },
+  {
+   "seed": 100036,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 231,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.065,
+   "close_to_fail": 38
+  },
+  {
+   "seed": 100037,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 240,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.131,
+   "close_to_fail": 49
+  },
+  {
+   "seed": 100038,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 389,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.1,
+   "close_to_fail": 189
+  },
+  {
+   "seed": 100039,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 254,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.063,
+   "close_to_fail": 37
+  },
+  {
+   "seed": 100041,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 250,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.104,
+   "close_to_fail": 57
+  },
+  {
+   "seed": 100044,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 310,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.005,
+   "close_to_fail": 106
+  },
+  {
+   "seed": 100045,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 365,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.069,
+   "close_to_fail": 132
+  },
+  {
+   "seed": 100047,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 255,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.034,
+   "close_to_fail": 46
+  },
+  {
+   "seed": 100048,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 312,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.061,
+   "close_to_fail": 103
+  },
+  {
+   "seed": 100049,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 221,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.086,
+   "close_to_fail": 21
+  },
+  {
+   "seed": 100050,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 229,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.164,
+   "close_to_fail": 33
+  },
+  {
+   "seed": 100051,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 266,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.07,
+   "close_to_fail": 47
+  },
+  {
+   "seed": 100053,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 220,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.145,
+   "close_to_fail": 32
+  },
+  {
+   "seed": 100055,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 271,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.193,
+   "close_to_fail": 61
+  },
+  {
+   "seed": 100058,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 210,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.102,
+   "close_to_fail": 15
+  },
+  {
+   "seed": 100059,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 320,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.164,
+   "close_to_fail": 117
+  },
+  {
+   "seed": 100061,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 210,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.064,
+   "close_to_fail": 9
+  },
+  {
+   "seed": 100062,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 209,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.106,
+   "close_to_fail": 10
+  },
+  {
+   "seed": 100063,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 252,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.124,
+   "close_to_fail": 54
+  },
+  {
+   "seed": 100065,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 284,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.059,
+   "close_to_fail": 19
+  },
+  {
+   "seed": 100067,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 282,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.203,
+   "close_to_fail": 92
+  },
+  {
+   "seed": 100068,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 256,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.172,
+   "close_to_fail": 41
+  },
+  {
+   "seed": 100070,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 276,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.05,
+   "close_to_fail": 35
+  },
+  {
+   "seed": 100071,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 312,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.202,
+   "close_to_fail": 116
+  },
+  {
+   "seed": 100073,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 252,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.047,
+   "close_to_fail": 43
+  },
+  {
+   "seed": 100075,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 385,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.283,
+   "close_to_fail": 168
+  },
+  {
+   "seed": 100076,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 214,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.051,
+   "close_to_fail": 13
+  },
+  {
+   "seed": 100079,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 340,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.125,
+   "close_to_fail": 142
+  },
+  {
+   "seed": 100081,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 243,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.013,
+   "close_to_fail": 39
+  },
+  {
+   "seed": 100082,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 307,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.063,
+   "close_to_fail": 112
+  },
+  {
+   "seed": 100083,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 350,
+   "state": "standing",
+   "final_state": "standing",
+   "disp": 0.327,
+   "close_to_fail": 164
+  },
+  {
+   "seed": 100087,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 377,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.192,
+   "close_to_fail": 162
+  },
+  {
+   "seed": 100088,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 239,
+   "state": "holding",
+   "final_state": "toppled",
+   "disp": 0.113,
+   "close_to_fail": 38
+  },
+  {
+   "seed": 100092,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 208,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.054,
+   "close_to_fail": 7
+  },
+  {
+   "seed": 100093,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 403,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.306,
+   "close_to_fail": 185
+  },
+  {
+   "seed": 100095,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 211,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.092,
+   "close_to_fail": 12
+  },
+  {
+   "seed": 100096,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 236,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.124,
+   "close_to_fail": 51
+  },
+  {
+   "seed": 100097,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 328,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.078,
+   "close_to_fail": 120
+  },
+  {
+   "seed": 100098,
+   "attempt": 0,
+   "type": "lift_drop",
+   "t_f": 262,
+   "state": "toppled",
+   "final_state": "toppled",
+   "disp": 0.177,
+   "close_to_fail": 37
+  },
+  {
+   "seed": 100099,
+   "attempt": 0,
+   "type": "grasp_fail",
+   "t_f": 247,
+   "state": "standing",
+   "final_state": "toppled",
+   "disp": 0.103,
+   "close_to_fail": 36
+  }
+ ],
+ "s4_detail": []
+}

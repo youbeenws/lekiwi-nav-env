@@ -48,6 +48,44 @@
   },
   {
    "cond": "C0",
+   "arm": "vlm",
+   "n": 200,
+   "succ": 90,
+   "tilted": 2,
+   "strict": 88,
+   "pair_primary": {
+    "rescued": 19,
+    "broken": 12,
+    "p": 0.28104151505976915
+   },
+   "pair_strict": {
+    "rescued": 19,
+    "broken": 12,
+    "p": 0.28104151505976915
+   },
+   "vs": "none"
+  },
+  {
+   "cond": "C0",
+   "arm": "fusion",
+   "n": 200,
+   "succ": 90,
+   "tilted": 2,
+   "strict": 88,
+   "pair_primary": {
+    "rescued": 18,
+    "broken": 11,
+    "p": 0.26493089646101
+   },
+   "pair_strict": {
+    "rescued": 18,
+    "broken": 11,
+    "p": 0.26493089646101
+   },
+   "vs": "none"
+  },
+  {
+   "cond": "C0",
    "arm": "nsym01",
    "n": 200,
    "succ": 71,

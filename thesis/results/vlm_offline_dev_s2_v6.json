@@ -1,0 +1,2258 @@
+{
+ "backend": "local",
+ "model": "Qwen/Qwen3-VL-8B-Instruct",
+ "prompt_dir": "thesis/prompts/v6",
+ "split": "dev",
+ "keys": {
+  "j1": [
+   "wrist"
+  ],
+  "jd": [
+   "wrist"
+  ],
+  "j3": [
+   "base",
+   "wrist"
+  ],
+  "j4": [
+   "base"
+  ]
+ },
+ "results": [
+  {
+   "seed": 200000,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.865,
+   "ftype": null,
+   "files": {
+    "base": "200000_00238_Jd_base.png",
+    "wrist": "200000_00238_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200000,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.285,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200000_00238_J3_base.png",
+    "wrist": "200000_00238_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200000,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.281,
+   "ftype": null,
+   "files": {
+    "base": "200000_00629_Jd_base.png",
+    "wrist": "200000_00629_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200000,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.31,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200000_00629_J3_base.png",
+    "wrist": "200000_00629_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200001,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.28,
+   "ftype": null,
+   "files": {
+    "base": "200001_00246_Jd_base.png",
+    "wrist": "200001_00246_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200001,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.305,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200001_00246_J3_base.png",
+    "wrist": "200001_00246_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200002,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.238,
+   "ftype": null,
+   "files": {
+    "base": "200002_00232_Jd_base.png",
+    "wrist": "200002_00232_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200002,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.231,
+   "ftype": null,
+   "files": {
+    "base": "200002_00351_J1_base.png",
+    "wrist": "200002_00351_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200003,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.231,
+   "ftype": null,
+   "files": {
+    "base": "200003_00245_Jd_base.png",
+    "wrist": "200003_00245_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200003,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.23,
+   "ftype": null,
+   "files": {
+    "base": "200003_00353_J1_base.png",
+    "wrist": "200003_00353_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200003,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.282,
+   "ftype": null,
+   "files": {
+    "base": "200003_00512_Jd_base.png",
+    "wrist": "200003_00512_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200003,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.296,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200003_00512_J3_base.png",
+    "wrist": "200003_00512_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200004,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.227,
+   "ftype": null,
+   "files": {
+    "base": "200004_00240_Jd_base.png",
+    "wrist": "200004_00240_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200005,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.287,
+   "ftype": null,
+   "files": {
+    "base": "200005_00250_Jd_base.png",
+    "wrist": "200005_00250_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200005,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.278,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200005_00250_J3_base.png",
+    "wrist": "200005_00250_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200005,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.23,
+   "ftype": null,
+   "files": {
+    "base": "200005_00666_Jd_base.png",
+    "wrist": "200005_00666_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200005,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.279,
+   "ftype": null,
+   "files": {
+    "base": "200005_00746_Jd_base.png",
+    "wrist": "200005_00746_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200005,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.253,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200005_00746_J3_base.png",
+    "wrist": "200005_00746_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200006,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.234,
+   "ftype": null,
+   "files": {
+    "base": "200006_00288_Jd_base.png",
+    "wrist": "200006_00288_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200006,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.231,
+   "ftype": null,
+   "files": {
+    "base": "200006_00376_J1_base.png",
+    "wrist": "200006_00376_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200007,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.279,
+   "ftype": null,
+   "files": {
+    "base": "200007_00242_Jd_base.png",
+    "wrist": "200007_00242_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200007,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.318,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200007_00242_J3_base.png",
+    "wrist": "200007_00242_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200007,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.214,
+   "ftype": null,
+   "files": {
+    "base": "200007_00645_Jd_base.png",
+    "wrist": "200007_00645_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200007,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.218,
+   "ftype": null,
+   "files": {
+    "base": "200007_00766_J1_base.png",
+    "wrist": "200007_00766_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200008,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.285,
+   "ftype": null,
+   "files": {
+    "base": "200008_00230_Jd_base.png",
+    "wrist": "200008_00230_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200008,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.303,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200008_00230_J3_base.png",
+    "wrist": "200008_00230_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200009,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.223,
+   "ftype": null,
+   "files": {
+    "base": "200009_00236_Jd_base.png",
+    "wrist": "200009_00236_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200009,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200009_00385_J1_base.png",
+    "wrist": "200009_00385_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200010,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200010_00250_Jd_base.png",
+    "wrist": "200010_00250_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200010,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.303,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200010_00250_J3_base.png",
+    "wrist": "200010_00250_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.221,
+   "ftype": null,
+   "files": {
+    "base": "200011_00240_Jd_base.png",
+    "wrist": "200011_00240_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.249,
+   "ftype": null,
+   "files": {
+    "base": "200011_00327_J1_base.png",
+    "wrist": "200011_00327_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.283,
+   "ftype": null,
+   "files": {
+    "base": "200011_00360_Jd_base.png",
+    "wrist": "200011_00360_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.275,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200011_00360_J3_base.png",
+    "wrist": "200011_00360_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200011_00772_Jd_base.png",
+    "wrist": "200011_00772_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.284,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200011_00772_J3_base.png",
+    "wrist": "200011_00772_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.222,
+   "ftype": null,
+   "files": {
+    "base": "200011_01162_Jd_base.png",
+    "wrist": "200011_01162_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200011,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.227,
+   "ftype": null,
+   "files": {
+    "base": "200011_01233_J1_base.png",
+    "wrist": "200011_01233_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200012_00231_Jd_base.png",
+    "wrist": "200012_00231_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.285,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200012_00231_J3_base.png",
+    "wrist": "200012_00231_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.274,
+   "ftype": null,
+   "files": {
+    "base": "200012_00612_Jd_base.png",
+    "wrist": "200012_00612_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.27,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200012_00612_J3_base.png",
+    "wrist": "200012_00612_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.229,
+   "ftype": null,
+   "files": {
+    "base": "200012_01006_Jd_base.png",
+    "wrist": "200012_01006_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200012,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.224,
+   "ftype": null,
+   "files": {
+    "base": "200012_01116_J1_base.png",
+    "wrist": "200012_01116_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200013_00248_Jd_base.png",
+    "wrist": "200013_00248_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.281,
+   "ftype": null,
+   "files": {
+    "base": "200013_00288_Jd_base.png",
+    "wrist": "200013_00288_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.283,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200013_00288_J3_base.png",
+    "wrist": "200013_00288_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200013_00674_Jd_base.png",
+    "wrist": "200013_00674_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.25,
+   "ftype": null,
+   "files": {
+    "base": "200013_00756_J1_base.png",
+    "wrist": "200013_00756_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.275,
+   "ftype": null,
+   "files": {
+    "base": "200013_00774_Jd_base.png",
+    "wrist": "200013_00774_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200013,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.277,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200013_00774_J3_base.png",
+    "wrist": "200013_00774_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200014,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.223,
+   "ftype": null,
+   "files": {
+    "base": "200014_00237_Jd_base.png",
+    "wrist": "200014_00237_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200014,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200014_00351_J1_base.png",
+    "wrist": "200014_00351_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200015,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.235,
+   "ftype": null,
+   "files": {
+    "base": "200015_00235_Jd_base.png",
+    "wrist": "200015_00235_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200015,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.229,
+   "ftype": null,
+   "files": {
+    "base": "200015_00399_J1_base.png",
+    "wrist": "200015_00399_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200016,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.228,
+   "ftype": null,
+   "files": {
+    "base": "200016_00238_Jd_base.png",
+    "wrist": "200016_00238_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200016,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.228,
+   "ftype": null,
+   "files": {
+    "base": "200016_00407_J1_base.png",
+    "wrist": "200016_00407_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.283,
+   "ftype": null,
+   "files": {
+    "base": "200017_00258_Jd_base.png",
+    "wrist": "200017_00258_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.276,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200017_00258_J3_base.png",
+    "wrist": "200017_00258_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200017_00641_Jd_base.png",
+    "wrist": "200017_00641_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.285,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200017_00641_J3_base.png",
+    "wrist": "200017_00641_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.228,
+   "ftype": null,
+   "files": {
+    "base": "200017_01138_Jd_base.png",
+    "wrist": "200017_01138_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200017,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.301,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200017_01138_J3_base.png",
+    "wrist": "200017_01138_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200018,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.231,
+   "ftype": null,
+   "files": {
+    "base": "200018_00238_Jd_base.png",
+    "wrist": "200018_00238_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200018,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.228,
+   "ftype": null,
+   "files": {
+    "base": "200018_00409_J1_base.png",
+    "wrist": "200018_00409_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200019,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.28,
+   "ftype": null,
+   "files": {
+    "base": "200019_00258_Jd_base.png",
+    "wrist": "200019_00258_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200019,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.284,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200019_00258_J3_base.png",
+    "wrist": "200019_00258_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200019,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.232,
+   "ftype": null,
+   "files": {
+    "base": "200019_00643_Jd_base.png",
+    "wrist": "200019_00643_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200019,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.284,
+   "ftype": null,
+   "files": {
+    "base": "200019_00888_Jd_base.png",
+    "wrist": "200019_00888_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200019,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.25,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200019_00888_J3_base.png",
+    "wrist": "200019_00888_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200020,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200020_00232_Jd_base.png",
+    "wrist": "200020_00232_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200020,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200020_00353_J1_base.png",
+    "wrist": "200020_00353_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200021,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.279,
+   "ftype": null,
+   "files": {
+    "base": "200021_00256_Jd_base.png",
+    "wrist": "200021_00256_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200021,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.27,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200021_00256_J3_base.png",
+    "wrist": "200021_00256_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200022,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.224,
+   "ftype": null,
+   "files": {
+    "base": "200022_00232_Jd_base.png",
+    "wrist": "200022_00232_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200022,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.234,
+   "ftype": null,
+   "files": {
+    "base": "200022_00351_J1_base.png",
+    "wrist": "200022_00351_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200023,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.23,
+   "ftype": null,
+   "files": {
+    "base": "200023_00291_Jd_base.png",
+    "wrist": "200023_00291_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200023,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.229,
+   "ftype": null,
+   "files": {
+    "base": "200023_00433_J1_base.png",
+    "wrist": "200023_00433_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200024,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200024_00236_Jd_base.png",
+    "wrist": "200024_00236_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200024,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200024_00327_J1_base.png",
+    "wrist": "200024_00327_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200024,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200024_00406_Jd_base.png",
+    "wrist": "200024_00406_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200024,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.3,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200024_00406_J3_base.png",
+    "wrist": "200024_00406_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200025,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.287,
+   "ftype": null,
+   "files": {
+    "base": "200025_00260_Jd_base.png",
+    "wrist": "200025_00260_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200025,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.299,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200025_00260_J3_base.png",
+    "wrist": "200025_00260_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200026,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.277,
+   "ftype": null,
+   "files": {
+    "base": "200026_00243_Jd_base.png",
+    "wrist": "200026_00243_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200026,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.3,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200026_00243_J3_base.png",
+    "wrist": "200026_00243_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200027,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.227,
+   "ftype": null,
+   "files": {
+    "base": "200027_00255_Jd_base.png",
+    "wrist": "200027_00255_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200027,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200027_00343_J1_base.png",
+    "wrist": "200027_00343_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200028,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.283,
+   "ftype": null,
+   "files": {
+    "base": "200028_00430_Jd_base.png",
+    "wrist": "200028_00430_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200028,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.301,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200028_00430_J3_base.png",
+    "wrist": "200028_00430_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200029,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.277,
+   "ftype": null,
+   "files": {
+    "base": "200029_00258_Jd_base.png",
+    "wrist": "200029_00258_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200029,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200029_00482_Jd_base.png",
+    "wrist": "200029_00482_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200029,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.304,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200029_00482_J3_base.png",
+    "wrist": "200029_00482_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200030,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200030_00247_Jd_base.png",
+    "wrist": "200030_00247_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200030,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.276,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200030_00247_J3_base.png",
+    "wrist": "200030_00247_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200030,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.284,
+   "ftype": null,
+   "files": {
+    "base": "200030_00627_Jd_base.png",
+    "wrist": "200030_00627_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200030,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.302,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200030_00627_J3_base.png",
+    "wrist": "200030_00627_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200031,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200031_00259_Jd_base.png",
+    "wrist": "200031_00259_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200031,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.227,
+   "ftype": null,
+   "files": {
+    "base": "200031_00269_Jd_base.png",
+    "wrist": "200031_00269_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200031,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.276,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200031_00269_J3_base.png",
+    "wrist": "200031_00269_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200031,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.275,
+   "ftype": null,
+   "files": {
+    "base": "200031_00648_Jd_base.png",
+    "wrist": "200031_00648_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200031,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "UNKNOWN",
+   "ans": "unknown",
+   "latency": 0.253,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200031_00648_J3_base.png",
+    "wrist": "200031_00648_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200032,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.222,
+   "ftype": null,
+   "files": {
+    "base": "200032_00232_Jd_base.png",
+    "wrist": "200032_00232_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200032,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200032_00375_J1_base.png",
+    "wrist": "200032_00375_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.275,
+   "ftype": null,
+   "files": {
+    "base": "200033_00237_Jd_base.png",
+    "wrist": "200033_00237_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.276,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200033_00237_J3_base.png",
+    "wrist": "200033_00237_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.277,
+   "ftype": null,
+   "files": {
+    "base": "200033_00625_Jd_base.png",
+    "wrist": "200033_00625_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.273,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200033_00625_J3_base.png",
+    "wrist": "200033_00625_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.243,
+   "ftype": null,
+   "files": {
+    "base": "200033_01027_Jd_base.png",
+    "wrist": "200033_01027_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200033,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.224,
+   "ftype": null,
+   "files": {
+    "base": "200033_01135_J1_base.png",
+    "wrist": "200033_01135_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200034,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.281,
+   "ftype": null,
+   "files": {
+    "base": "200034_00239_Jd_base.png",
+    "wrist": "200034_00239_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200034,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.274,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200034_00239_J3_base.png",
+    "wrist": "200034_00239_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200034,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.28,
+   "ftype": null,
+   "files": {
+    "base": "200034_00726_Jd_base.png",
+    "wrist": "200034_00726_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200034,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.293,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200034_00726_J3_base.png",
+    "wrist": "200034_00726_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200035,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.222,
+   "ftype": null,
+   "files": {
+    "base": "200035_00247_Jd_base.png",
+    "wrist": "200035_00247_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200035,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "fail",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.254,
+   "ftype": null,
+   "files": {
+    "base": "200035_01400_J1_base.png",
+    "wrist": "200035_01400_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200035,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.301,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200035_01400_J3_base.png",
+    "wrist": "200035_01400_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200036,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200036_00242_Jd_base.png",
+    "wrist": "200036_00242_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200036,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "NOT_HELD",
+   "ans": "fail",
+   "latency": 0.25,
+   "ftype": null,
+   "files": {
+    "base": "200036_00319_J1_base.png",
+    "wrist": "200036_00319_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200037,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.276,
+   "ftype": null,
+   "files": {
+    "base": "200037_00224_Jd_base.png",
+    "wrist": "200037_00224_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200037,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.301,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200037_00224_J3_base.png",
+    "wrist": "200037_00224_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200038,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.221,
+   "ftype": null,
+   "files": {
+    "base": "200038_00237_Jd_base.png",
+    "wrist": "200038_00237_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200038,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.232,
+   "ftype": null,
+   "files": {
+    "base": "200038_00384_J1_base.png",
+    "wrist": "200038_00384_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200039,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.28,
+   "ftype": null,
+   "files": {
+    "base": "200039_00256_Jd_base.png",
+    "wrist": "200039_00256_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200039,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.298,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200039_00256_J3_base.png",
+    "wrist": "200039_00256_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200040,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.271,
+   "ftype": null,
+   "files": {
+    "base": "200040_00245_Jd_base.png",
+    "wrist": "200040_00245_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200040,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.28,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200040_00245_J3_base.png",
+    "wrist": "200040_00245_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200040,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.278,
+   "ftype": null,
+   "files": {
+    "base": "200040_00969_Jd_base.png",
+    "wrist": "200040_00969_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200040,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.304,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200040_00969_J3_base.png",
+    "wrist": "200040_00969_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200041,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.271,
+   "ftype": null,
+   "files": {
+    "base": "200041_00267_Jd_base.png",
+    "wrist": "200041_00267_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200041,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.307,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200041_00267_J3_base.png",
+    "wrist": "200041_00267_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.228,
+   "ftype": null,
+   "files": {
+    "base": "200042_00240_Jd_base.png",
+    "wrist": "200042_00240_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.274,
+   "ftype": null,
+   "files": {
+    "base": "200042_00371_Jd_base.png",
+    "wrist": "200042_00371_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.276,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200042_00371_J3_base.png",
+    "wrist": "200042_00371_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.282,
+   "ftype": null,
+   "files": {
+    "base": "200042_00760_Jd_base.png",
+    "wrist": "200042_00760_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.282,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200042_00760_J3_base.png",
+    "wrist": "200042_00760_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.274,
+   "ftype": null,
+   "files": {
+    "base": "200042_01157_Jd_base.png",
+    "wrist": "200042_01157_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200042,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "standing",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.277,
+   "ftype": "lift_drop",
+   "files": {
+    "base": "200042_01157_J3_base.png",
+    "wrist": "200042_01157_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200043,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.224,
+   "ftype": null,
+   "files": {
+    "base": "200043_00239_Jd_base.png",
+    "wrist": "200043_00239_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200043,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.224,
+   "ftype": null,
+   "files": {
+    "base": "200043_00343_J1_base.png",
+    "wrist": "200043_00343_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200044,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.225,
+   "ftype": null,
+   "files": {
+    "base": "200044_00238_Jd_base.png",
+    "wrist": "200044_00238_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200044,
+   "run": "e3dev_s2_gt",
+   "pt": "J1",
+   "q": "j1",
+   "gt": "held",
+   "raw": "HELD",
+   "ans": "held",
+   "latency": 0.234,
+   "ftype": null,
+   "files": {
+    "base": "200044_00383_J1_base.png",
+    "wrist": "200044_00383_J1_wrist.png"
+   }
+  },
+  {
+   "seed": 200045,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.283,
+   "ftype": null,
+   "files": {
+    "base": "200045_00251_Jd_base.png",
+    "wrist": "200045_00251_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200045,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.272,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200045_00251_J3_base.png",
+    "wrist": "200045_00251_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200046,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.273,
+   "ftype": null,
+   "files": {
+    "base": "200046_00258_Jd_base.png",
+    "wrist": "200046_00258_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200046,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "TOPPLED",
+   "ans": "toppled",
+   "latency": 0.3,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200046_00258_J3_base.png",
+    "wrist": "200046_00258_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200047,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "dropped",
+   "raw": "DROPPED",
+   "ans": "dropped",
+   "latency": 0.272,
+   "ftype": null,
+   "files": {
+    "base": "200047_00244_Jd_base.png",
+    "wrist": "200047_00244_Jd_wrist.png"
+   }
+  },
+  {
+   "seed": 200047,
+   "run": "e3dev_s2_gt",
+   "pt": "J3",
+   "q": "j3",
+   "gt": "toppled",
+   "raw": "STANDING",
+   "ans": "standing",
+   "latency": 0.278,
+   "ftype": "grasp_fail",
+   "files": {
+    "base": "200047_00244_J3_base.png",
+    "wrist": "200047_00244_J3_wrist.png"
+   }
+  },
+  {
+   "seed": 200048,
+   "run": "e3dev_s2_gt",
+   "pt": "Jd",
+   "q": "jd",
+   "gt": "ok",
+   "raw": "HELD",
+   "ans": "ok",
+   "latency": 0.226,
+   "ftype": null,
+   "files": {
+    "base": "200048_00234_Jd_base.png",
+    "wrist": "200048_00234_Jd_wrist.png"
+   }
+  }
+ ]
+}

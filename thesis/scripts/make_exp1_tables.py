@@ -91,8 +91,8 @@ def row(name, R, base, base_name):
             if td is not None and td - dec[0]["t"] <= EARLY_WIN:
                 early += 1
     out.update({"false_alarms": alarms, "fa_first_jd": fa_first, "early": early})
-    calls = [len(r["vlm_calls"]) for r in R.values() if r.get("vlm_calls")]
-    out["vlm_calls_per_ep"] = float(np.mean(calls)) if calls else None
+    calls = [len(r.get("vlm_calls") or []) for r in R.values()]   # over all episodes (an episode with no call counts 0)
+    out["vlm_calls_per_ep"] = float(np.mean(calls)) if any(calls) else None
     if base is not None:
         common = sorted(set(R) & set(base))
         b = sum(1 for s in common if not base[s]["success"] and R[s]["success"])

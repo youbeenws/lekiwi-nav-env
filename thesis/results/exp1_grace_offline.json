@@ -159,6 +159,166 @@
    }
   }
  },
+ "c0_vlm": {
+  "n": 200,
+  "arm_pct": 45.0,
+  "none_pct": 41.5,
+  "candidates": 69,
+  "by_T": {
+   "0": {
+    "held": 0,
+    "toppled": 0,
+    "standing": 69,
+    "succ": 90,
+    "est_success_pct": 45.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "25": {
+    "held": 14,
+    "toppled": 11,
+    "standing": 44,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "50": {
+    "held": 14,
+    "toppled": 12,
+    "standing": 43,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "75": {
+    "held": 14,
+    "toppled": 14,
+    "standing": 41,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "100": {
+    "held": 14,
+    "toppled": 16,
+    "standing": 39,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "125": {
+    "held": 19,
+    "toppled": 17,
+    "standing": 33,
+    "succ": 91,
+    "est_success_pct": 45.5,
+    "delta_vs_arm_pp": 0.5
+   },
+   "200": {
+    "held": 22,
+    "toppled": 28,
+    "standing": 19,
+    "succ": 86,
+    "est_success_pct": 43.0,
+    "delta_vs_arm_pp": -2.0
+   },
+   "300": {
+    "held": 22,
+    "toppled": 33,
+    "standing": 14,
+    "succ": 83,
+    "est_success_pct": 41.5,
+    "delta_vs_arm_pp": -3.5
+   },
+   "500": {
+    "held": 22,
+    "toppled": 36,
+    "standing": 11,
+    "succ": 82,
+    "est_success_pct": 41.0,
+    "delta_vs_arm_pp": -4.0
+   }
+  }
+ },
+ "c0_fusion": {
+  "n": 200,
+  "arm_pct": 45.0,
+  "none_pct": 41.5,
+  "candidates": 69,
+  "by_T": {
+   "0": {
+    "held": 0,
+    "toppled": 0,
+    "standing": 69,
+    "succ": 90,
+    "est_success_pct": 45.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "25": {
+    "held": 9,
+    "toppled": 12,
+    "standing": 48,
+    "succ": 90,
+    "est_success_pct": 45.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "50": {
+    "held": 9,
+    "toppled": 13,
+    "standing": 47,
+    "succ": 90,
+    "est_success_pct": 45.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "75": {
+    "held": 9,
+    "toppled": 15,
+    "standing": 45,
+    "succ": 90,
+    "est_success_pct": 45.0,
+    "delta_vs_arm_pp": 0.0
+   },
+   "100": {
+    "held": 9,
+    "toppled": 18,
+    "standing": 42,
+    "succ": 89,
+    "est_success_pct": 44.5,
+    "delta_vs_arm_pp": -0.5
+   },
+   "125": {
+    "held": 15,
+    "toppled": 19,
+    "standing": 35,
+    "succ": 91,
+    "est_success_pct": 45.5,
+    "delta_vs_arm_pp": 0.5
+   },
+   "200": {
+    "held": 19,
+    "toppled": 30,
+    "standing": 20,
+    "succ": 86,
+    "est_success_pct": 43.0,
+    "delta_vs_arm_pp": -2.0
+   },
+   "300": {
+    "held": 20,
+    "toppled": 35,
+    "standing": 14,
+    "succ": 83,
+    "est_success_pct": 41.5,
+    "delta_vs_arm_pp": -3.5
+   },
+   "500": {
+    "held": 20,
+    "toppled": 38,
+    "standing": 11,
+    "succ": 82,
+    "est_success_pct": 41.0,
+    "delta_vs_arm_pp": -4.0
+   }
+  }
+ },
  "c1_gt": {
   "n": 200,
   "arm_pct": 47.0,

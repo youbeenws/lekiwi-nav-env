@@ -159,6 +159,164 @@
    ]
   }
  },
+ "c0_vlm": {
+  "rescued": 19,
+  "broken": 12,
+  "classes": {
+   "false_alarm": [
+    {
+     "seed": 300001,
+     "t1": 239,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300017,
+     "t1": 252,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300045,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300068,
+     "t1": 239,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300099,
+     "t1": 285,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300186,
+     "t1": 251,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "regrasp_reopen": [
+    {
+     "seed": 300013,
+     "t1": 256,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300029,
+     "t1": 240,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300060,
+     "t1": 273,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300079,
+     "t1": 262,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300081,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300181,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ },
+ "c0_fusion": {
+  "rescued": 18,
+  "broken": 11,
+  "classes": {
+   "false_alarm": [
+    {
+     "seed": 300001,
+     "t1": 239,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300017,
+     "t1": 252,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300045,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300068,
+     "t1": 239,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300186,
+     "t1": 251,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ],
+   "regrasp_reopen": [
+    {
+     "seed": 300013,
+     "t1": 256,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300029,
+     "t1": 240,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300060,
+     "t1": 273,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300079,
+     "t1": 262,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300081,
+     "t1": 249,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    },
+    {
+     "seed": 300181,
+     "t1": 238,
+     "pt": "Jd",
+     "arm_status": "exhausted"
+    }
+   ]
+  }
+ },
  "c1_gt": {
   "rescued": 18,
   "broken": 10,

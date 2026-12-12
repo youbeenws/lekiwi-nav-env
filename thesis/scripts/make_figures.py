@@ -188,8 +188,10 @@ def fig2():
         fa, miss = windows(R)
         x, y = fa + miss, sr(R)[0]
         ax.plot([x], [y], marker="D", ms=7, color=INK, mec="white", mew=1.0, ls="none")
-        ax.annotate(f"{lab} ({tr('FA')} {fa:.2f}, {tr('miss')} {miss:.2f})", (x, y), xytext=(0.06, 16 - 5 * nj), textcoords="data",
-                    va="center", fontsize=6.5, color=INK,
+        # each label beside its own marker (leader lines never cross): Exec below the curves, Fusion above, VLM upper right
+        lx, ly, ha = {"exec": (0.0, 30.0, "left"), "fusion": (x, y + 10.0, "center"), "vlm": (x + 0.006, y + 5.0, "left")}[j]
+        ax.annotate(f"{lab} ({tr('FA')} {fa:.2f}, {tr('miss')} {miss:.2f})", (x, y), xytext=(lx, ly), textcoords="data",
+                    va="center", ha=ha, fontsize=6.5, color=INK,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=5))
         nj += 1
     ax.annotate(f"GT {g:.1f}%", (0, g), xytext=(-3, 6), textcoords="offset points", fontsize=7, color=INK2)
