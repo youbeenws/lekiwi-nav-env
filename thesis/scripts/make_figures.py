@@ -235,12 +235,14 @@ def fig4():
                 continue
             k = sum(r["success"] for r in E)
             x = gi - 0.4 + w * (i + 0.5)
-            ax.bar(x, 100 * k / len(E), width=w, color=col, edgecolor="white", linewidth=2,
+            ax.bar(x, 100 * k / len(E), width=0.8 * w, color=col, edgecolor="white", linewidth=2,
                    label=lab if gi == 0 else None)
             ax.text(x, 100 * k / len(E) + 1, f"{k}/{len(E)}", ha="center", fontsize=6.5, color=INK2)
     ax.set_xticks(range(len(groups)), [f"{c.upper()}\n{ft.replace('_', ' ')}" for c, ft in groups])
     ax.set_ylabel("episode success after\nthe first recovery (%)")
-    ax.legend(ncol=3, loc="upper left", fontsize=8)
+    ax.set_xlim(-0.5, len(groups) - 0.5)
+    ax.set_ylim(0, 100)
+    ax.legend(ncol=3, loc="upper right", fontsize=8)
     ax.set_title("Success after recovery, by recovery action and failure type (GT judge)", fontsize=9, loc="left")
     save(fig, "fig4_retry_by_action")
 
