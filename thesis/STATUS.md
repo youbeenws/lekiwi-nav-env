@@ -174,7 +174,7 @@
     - **Fusion margin re-examined after Exp3 on C0 test images, kept at 0.03.** On the image set Fusion's Jd (0.925) is below Exec's (0.989), because every real drop (block ≈ 0, 0.0093 from the threshold) falls inside the margin and goes to the VLM (drop recall 0.91).
       - The image set holds only 2 of the arm's 12 Exec false alarms (images are saved at first checks, GT drops and decisions). Those false alarms sit in the same band as the drops, and they are what Fusion is meant to fix (calibration band error: Exec 12.8% vs VLM ≈ 6%).
       - The rule was fixed before any test data and still gives a defensible answer for that band, so it is not changed after seeing test results. RESULTS §6 reports the caveat; the closed-loop arm decides.
-    - **CPU (read only, not changed):** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
+    - **CPU: switched to `performance` by the user on 2026-12-12 ~13:40 (EPP performance; results unaffected, the simulator is deterministic). Before:** power profile `balanced`, governor `powersave` (amd-pstate default); cores average 4.86 GHz under load vs 5.88 GHz max. Switching to `powerprofilesctl set performance` is the user's call.
 
 25. **S4 runner was not reproducible run to run; fixed by rounding the contact force in the S4 obs (2026-12-11 20:20).**
     - Found while re-running `e3dev_s4`: the same seeds ended differently in every run.
