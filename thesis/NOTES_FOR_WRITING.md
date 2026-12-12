@@ -95,6 +95,7 @@
 | 그림 1-1 개념도 | `fig1_1_concept` | `make_diagrams.py` | 완료 |
 | 그림 4-1 로봇 | `fig4_1_robot`(+ 패널별 `fig4_1_robot_{front,side,front_left}`) | `render_episode_frames.py --portrait`, `make_scene_figures.py` | 완료(좌표축은 HWP) |
 | 그림 4-2 과제 흐름 | `fig4_2_task_flow` | `make_diagrams.py` | 완료 |
+| 그림 5-1 실패 분류도 | `fig5_1_failure_taxonomy` | `make_diagrams.py` (paper.md §6 분류표, 판정 지점, J4 GT = 컵 0.18 m 안·직립) | 완료 |
 | 그림 5-2 복구 FSM | `fig5_2_recovery_fsm` | `make_diagrams.py` (rec_runner 로직 그대로) | 완료 |
 | 그림 6-1 조건별 성공률 | `fig1_success_by_condition` | `make_figures.py --lang ko` | C0–C3 완료 |
 | 그림 6-2 실패 시점 물체 상태 | `fig3_failure_state` | 같음 | C0–C3 완료 |
@@ -102,7 +103,7 @@
 | 그림 6-4 카메라 지연 | `fig6_4_camera_lag` | `make_scene_figures.py` | 완료 |
 | 그림 6-5 같은 시드 장면 | `fig6_5_same_seed` | 같음 | 완료 |
 | 표 6-5 / 그림: 실험 1b | `fig4_recovery_actions` | `make_figures.py` | 대기 |
-| 그림 2-1, 2-2, 4-3, 4-4, 5-1 | (이론·구조 그림) | 아직 없음. 4-4(전문가 단계)는 장면 렌더 필요 | |
+| 그림 2-1, 2-2, 4-3, 4-4 | (이론·구조 그림) | 아직 없음. 4-4(놓기 단계)는 큐에서 렌더(`figframes_s4_100000`, 실험 2a 뒤) | |
 
 ## 7. 부록 배치 (졸업논문_초안_계획.md §3 부록 기준)
 - A. 전체 설정표(명목 조건, 체크포인트 경로·sha256, 코드 해시)

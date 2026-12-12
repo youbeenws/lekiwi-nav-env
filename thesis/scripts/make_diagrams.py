@@ -129,7 +129,34 @@ def fig1_1():
     save(fig, "fig1_1_concept")
 
 
+def fig5_1():
+    """Failure taxonomy (paper.md §6 table): type, GT definition, the judgment point that catches it; object state."""
+    fig, ax = canvas(6.3, 4.1)
+    box(ax, 1.55, 3.8, 2.9, 0.36, "S2 접근·파지 실패", ec=BLUE, lw=1.4, bold=True)
+    box(ax, 4.75, 3.8, 2.9, 0.36, "S4 접근·놓기 실패", ec=BLUE, lw=1.4, bold=True)
+    s2 = [("잡기 실패", "그리퍼는 닫혔지만 쥐지 못함", "J1"), ("들다 떨어뜨림", "쥐었다가 놓침", "Jd"),
+          ("접근 중 넘어뜨림", "그리퍼가 닫히기 전에 쓰러짐", "J1\n(시도 한도)"), ("시간 초과", "한도 안에 그리퍼를 닫지 않음", "J1\n(시도 한도)")]
+    s4 = [("쥔 채 정지·시간 초과", "단계가 오래 멈춤", "Js"), ("떨어뜨림", "놓기 단계 전에 놓침", "Jd"),
+          ("잘못 놓음", "놓은 뒤 컵 0.18 m 안에 서 있지 않음", "J4")]
+    for col, items in ((1.55, s2), (4.75, s4)):
+        for i, (n, d, j) in enumerate(items):
+            y = 3.25 - i * 0.55
+            box(ax, col - 0.35, y, 2.2, 0.42, f"{n}\n{d}", fs=6.8)
+            box(ax, col + 1.1, y, 0.62, 0.38, j, ec=ORANGE, lw=1.1, fs=6.0)
+    # object state at the failure decision
+    box(ax, 3.15, 0.75, 6.0, 1.0, "", ec=INK, lw=0.8)
+    ax.text(3.15, 1.08, "실패 판정 시점의 물체 상태 (J3, 직립도 0.7 기준)", ha="center", va="center", fontsize=7.5)
+    box(ax, 1.25, 0.72, 1.6, 0.34, "쥐고 있음", ec=GREEN, lw=1.3, fs=7.5)
+    box(ax, 3.15, 0.72, 1.6, 0.34, "서 있음", ec=GREEN, lw=1.3, fs=7.5)
+    box(ax, 5.05, 0.72, 1.6, 0.34, "쓰러짐", ec=GREY, fc="#f3f3f3", lw=1.3, fs=7.5)
+    ax.text(2.2, 0.42, "복구 가능 (학습한 시작 상태로 되돌릴 수 있음)", ha="center", va="center", fontsize=6.5, color=INK)
+    ax.text(5.05, 0.42, "복구 불가 (새 스킬 필요)", ha="center", va="center", fontsize=6.5, color=INK)
+    arrow(ax, (3.15, 1.5), (3.15, 1.27))
+    save(fig, "fig5_1_failure_taxonomy")
+
+
 if __name__ == "__main__":
+    fig5_1()
     fig5_2()
     fig4_2()
     fig1_1()
