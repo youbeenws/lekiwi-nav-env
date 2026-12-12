@@ -129,12 +129,39 @@ def fig4_1():
     save(fig, "fig4_1_robot")
 
 
+def fig4_4(d="s4_cal_100000", s2_steps=440):
+    """S4 place phases of one calibration seed (100000, place_rest), world-fixed camera placed at the hand-off.
+    Frame names are global steps (S2 440 + S4); the S4 step is shown. Phase steps from the trace
+    (thesis/data/traces/figframes_s4/100000.npz): phase B 392, bottle on the floor 1042, gripper opens 1120,
+    place_rest 1630."""
+    steps = [500, 830, 1440, 1560, 2070]
+    labs = ["병을 든 채 컵으로 접근", "컵 앞 도착", "팔을 내려 병을 바닥에", "그리퍼 열기", "팔을 거둠, 병 서 있음"]
+    paths = [os.path.join(SRC, "frames", d, f"{t:05d}.png") for t in steps]
+    box = (230, 250, 1170, 600)       # fixed: robot path + cup + bottle (crop_box keeps the whole floor here)
+    fig, axs = plt.subplots(1, len(steps), figsize=(6.3, 1.55))
+    for ax, t, lab, pth in zip(axs, steps, labs, paths):
+        im = Image.open(pth).crop(box)
+        ax.imshow(im)
+        b = bottle_xy(im)
+        if b is not None:
+            ax.add_patch(plt.Circle(b, radius=0.06 * im.size[0], fill=False, ec="#f47230", lw=1.2))
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(f"S4 {t - s2_steps}스텝\n{lab}", fontsize=7)
+    fig.subplots_adjust(wspace=0.04)
+    fig.text(0.5, 0.2, "주황색 원: 약병 위치 (보정 시드 100000, 성공)", ha="center", fontsize=7, color="#666666")
+    save(fig, "fig4_4_place_phases")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="", help="fig6_4 or fig6_5")
     a = ap.parse_args()
     if a.only in ("", "fig4_1"):
         fig4_1()
+    if a.only in ("", "fig4_4"):
+        fig4_4()
     if a.only in ("", "fig6_4"):
         fig6_4()
     if a.only in ("", "fig6_5"):

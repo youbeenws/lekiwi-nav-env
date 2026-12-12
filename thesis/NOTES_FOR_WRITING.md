@@ -109,7 +109,7 @@
 | 그림 2-1 확산 정책 추론 | `fig2_1_diffusion_policy` | `make_diagrams.py` (청크 16·실행 8, 학습 100·추론 4단계 = 표 4-1) | 완료 |
 | 그림 2-2 잔차 정책 | `fig2_2_residual_policy` | `make_diagrams.py` (S2 학습 스케일; 평가 그리퍼 0.25는 표 4-1) | 완료 |
 | 그림 4-3 VIVA 구조 | `fig4_3_viva` | `make_diagrams.py` (`vllm/vlm_orchestrator.py`: 전환 조건, S2 한도 1000, S4 완료 = 그리퍼 열림+접촉 없음 10스텝) | 완료 |
-| 그림 4-4 놓기 단계 | (렌더) | 큐에서 렌더(`figframes_s4_100000`, 실험 2a 뒤) | 대기 |
+| 그림 4-4 놓기 단계 | `fig4_4_place_phases` | `make_scene_figures.py --only fig4_4` (프레임: 큐 `figframes_s4_100000`, 보정 시드 100000 성공; 단계 스텝은 트레이스에서) | 완료 |
 
 ## 6b. 참고문헌
 - `thesis/references.md`: 2·3장 인용 후보 24편, 서지를 웹에서 하나씩 확인함(확인 못 한 항목은 표시). 표 3-1 비교표 초안 포함("?" 칸은 본문을 읽고 채움).
