@@ -68,4 +68,4 @@
 | S2 잔차 정책(ResiP) | `backup/appoachandlift/resip64%.pt` | e060dec68f |
 | S4 확산 정책(BC v4) | `checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt` | 702cd08355 |
 
-- 실험 코드 해시(실행 코드·판정 설정·프롬프트, `code_hash.py`): 실험 1의 모든 실행이 `859a49e051` 하나를 공유한다.
+- 실험 코드 해시(실행 코드·판정 설정·프롬프트, `code_hash.py`): 실험 1은 `859a49e051`(C0 VLM까지)과 `605d4fb989`(C0 Fusion부터) 두 값이다. 둘의 차이는 `thesis/src/rec_s4_runner.py` 한 파일(실험 2의 S2 단계 조건 옵션, 기본값은 꺼짐)뿐이고, 실험 1 러너(`rec_runner.py`)는 이 파일을 쓰지 않는다. 따라서 실험 1의 모든 팔은 같은 S2 코드로 돌았다. 실험 2a부터는 `605d4fb989`다.

@@ -18,6 +18,7 @@ from analyze_rec import mcnemar_exact, wilson
 UP_THR = 0.7
 HOLD = 200
 CONDS = ["c0", "c1", "c2", "c3"]
+REAL = ("gt", "exec", "vlm", "fusion")   # real judges (sensitivity sections)
 ARMS = ["none", "gt", "exec", "vlm", "fusion", "nsym01", "nsym03", "nfa01", "nfa03", "nmiss01", "nmiss03"]
 
 
@@ -71,7 +72,7 @@ def main():
     sens = []
     for c in CONDS:
         base = {}
-        for arm in ("none", "gt", "exec"):
+        for arm in ("none",) + REAL:
             R = load(f"e1_{c}_{arm}")
             if R is not None:
                 base[arm] = R
@@ -79,7 +80,7 @@ def main():
             continue
         for thr in (0.6, 0.7, 0.8):
             M = {a: strict_map(f"e1_{c}_{a}", R, thr) for a, R in base.items()}
-            for arm in ("gt", "exec"):
+            for arm in REAL:
                 if arm in M:
                     res, brk, p = _pair(M["none"], M[arm], 1)
                     sens.append({"cond": c.upper(), "arm": arm, "thr": thr, "n": len(M[arm]),
@@ -89,7 +90,7 @@ def main():
     # end-of-hold variant: what the next skill receives (C0/C1 tilts mid-lift and is upright again by the end)
     endv = []
     for c in CONDS:
-        base = {a: load(f"e1_{c}_{a}") for a in ("none", "gt", "exec")}
+        base = {a: load(f"e1_{c}_{a}") for a in ("none",) + REAL}
         base = {a: R for a, R in base.items() if R is not None}
         if "none" not in base:
             continue
@@ -97,7 +98,7 @@ def main():
                     for s, r in R.items()} for a, R in base.items()}
         for thr in (0.7, 0.8):
             M = {a: {s: (v[0], v[0] and v[1] >= thr) for s, v in E.items()} for a, E in ends.items()}
-            for arm in ("gt", "exec"):
+            for arm in REAL:
                 if arm in M:
                     res, brk, p = _pair(M["none"], M[arm], 1)
                     endv.append({"cond": c.upper(), "arm": arm, "thr": thr, "n": len(M[arm]),
