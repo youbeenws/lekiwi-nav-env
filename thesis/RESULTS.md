@@ -257,6 +257,32 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 - GT rescued 18/56; not rescued: knocked over during a retry 19, retries used up 10, toppled during the recovery motion 9.
 - Steps: 539 (GT) and 571 (Exec) vs 2611 with failures at the full budget (Wilcoxon p ≈ 4e-22).
 
+### Repeat variance (작성계획서 "반복 편차"; `thesis/scripts/repeat_variance.py` → `thesis/results/exp1_repeat_variance.md`)
+The 200 test seeds are split into 4 blocks of 50 consecutive seeds. The blocks are the same seeds in every arm. Per condition × arm:
+
+| cond | arm | block success (%) | mean | SD (pp) | range (pp) |
+|---|---|---|---|---|---|
+| C0 | none | 46 / 44 / 26 / 50 | 41.5 | 10.6 | 24 |
+| C0 | GT | 42 / 42 / 40 / 52 | 44.0 | 5.4 | 12 |
+| C0 | Exec | 40 / 40 / 42 / 50 | 43.0 | 4.8 | 10 |
+| C1 | none | 50 / 48 / 40 / 34 | 43.0 | 7.4 | 16 |
+| C1 | GT | 50 / 60 / 40 / 38 | 47.0 | 10.1 | 22 |
+| C1 | Exec | 50 / 58 / 40 / 44 | 48.0 | 7.8 | 18 |
+| C2 | none | 30 / 28 / 26 / 18 | 25.5 | 5.3 | 12 |
+| C2 | GT | 34 / 30 / 30 / 24 | 29.5 | 4.1 | 10 |
+| C2 | Exec | 32 / 34 / 30 / 22 | 29.5 | 5.3 | 12 |
+| C3 | none | 28 / 30 / 20 / 46 | 31.0 | 10.9 | 26 |
+| C3 | GT | 44 / 40 / 30 / 58 | 43.0 | 11.6 | 28 |
+
+- **Spread is about what sampling alone gives.** A binomial with p = 0.4, n = 50 has SD 6.9 pp; the block SDs are 4–12 pp.
+- **Recovery does not consistently reduce it:**
+  - C0: lower with detection (10.6 → 5.4 / 4.8). The hard block 3 goes 26% → 40/42%.
+  - C2: slightly lower.
+  - C1 and C3: the same or higher.
+- **Precision:** with 4 blocks an SD is itself very imprecise (its own relative SE is about 40%). This is reported as description, not as an effect.
+- **Reproducibility is a separate item** (§0): the same seed in separate runs gives a bitwise identical result. That reflects the deterministic simulator, not policy stability, so it is not reported as repeat variance.
+- **Variation from the seed set:** C1 calibration 24% vs test 43% (§5 C1) is the text example of how much a 50-seed sample can move.
+
 ### Would waiting before the restart help? Offline estimate, no new runs (`thesis/scripts/grace_offline.py` → `thesis/results/exp1_grace_offline.json`)
 Idea: after a failure decision, wait T steps for the policy to re-grasp by itself, and restart only if it hasn't. The no-detection arm already ran the policy past every decision point, bitwise equal to the detection arm up to it, so the test logs show what waiting would have done.
 - **Per seed**, with t1 = the detection arm's first failure decision:
