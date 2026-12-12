@@ -33,6 +33,7 @@ EVERY = int(opt.get("--frame_every", 20))
 FDIR = opt.get("--frame_dir", os.path.join(REPO, "thesis", "data", "figsrc", "frames"))
 DIST = float(opt.get("--cam_dist", 1.9))
 HEIGHT = float(opt.get("--cam_height", 1.3))
+PORTRAIT = [v for v in opt.get("--portrait", "").split(",") if v]   # e.g. front,side: robot views at the first frame, then exit
 
 
 def _real_cams():
@@ -69,6 +70,9 @@ class _CamsModule(types.ModuleType):
                 import numpy as np
                 from PIL import Image
                 env = self.env
+                if PORTRAIT:
+                    self._portrait()
+                    return
                 if not self._placed:
                     r = env.robot.data.root_pos_w[0, :3].detach().cpu().numpy()
                     o = env.object_pos_w[0, :3].detach().cpu().numpy()
@@ -83,6 +87,30 @@ class _CamsModule(types.ModuleType):
                     os.makedirs(FDIR, exist_ok=True)
                     a = np.asarray(img)[..., :3].astype(np.uint8)
                     Image.fromarray(a).save(os.path.join(FDIR, f"{self._t:05d}.png"))
+
+            def _portrait(self):
+                """Robot-centred views (front = along the robot's forward axis, side = along its right axis)."""
+                import numpy as np
+                from PIL import Image
+                from isaaclab.utils.math import quat_apply
+                env = self.env
+                r = env.robot.data.root_pos_w[0, :3]
+                q = env.robot.data.root_quat_w[0:1]
+                ax = {"front": quat_apply(q, r.new_tensor([[0.0, 1.0, 0.0]]))[0],     # body +y = forward
+                      "side": quat_apply(q, r.new_tensor([[1.0, 0.0, 0.0]]))[0],      # body +x = right
+                      "front_left": quat_apply(q, r.new_tensor([[-0.6, 0.8, 0.0]]))[0]}
+                c = r.detach().cpu().numpy()
+                os.makedirs(FDIR, exist_ok=True)
+                for v in PORTRAIT:
+                    d = ax[v].detach().cpu().numpy()
+                    d = d[:2] / max(1e-6, float(np.hypot(*d[:2])))
+                    self.set_third_person((c[0] + DIST * d[0], c[1] + DIST * d[1], HEIGHT),
+                                          (float(c[0]), float(c[1]), 0.12))
+                    img = self.capture(keys=("third",), n_render=8).get("third")
+                    if img is not None:
+                        Image.fromarray(np.asarray(img)[..., :3].astype(np.uint8)).save(os.path.join(FDIR, f"robot_{v}.png"))
+                print("[portrait] saved", PORTRAIT, flush=True)
+                os._exit(0)
 
         return RobotCamsWithFrames
 

@@ -109,10 +109,32 @@ def fig6_5(seed, none_steps, gt_steps, none_lab, gt_lab):
     save(fig, "fig6_5_same_seed")
 
 
+def fig4_1():
+    """Robot renders (front / side / front-left), rendered by render_episode_frames.py --portrait."""
+    d = os.path.join(SRC, "robot")
+    views = [("front", "(a) 정면"), ("side", "(b) 측면"), ("front_left", "(c) 대각")]
+    ims = [Image.open(os.path.join(d, f"robot_{v}.png")) for v, _ in views]
+    box = crop_box([os.path.join(d, f"robot_{v}.png") for v, _ in views], pad=0.12)
+    fig, axs = plt.subplots(1, 3, figsize=(6.3, 1.9))
+    os.makedirs(OUT, exist_ok=True)
+    for ax, im, (v, lab) in zip(axs, ims, views):
+        c = im.crop(box)
+        c.save(os.path.join(OUT, f"fig4_1_robot_{v}.png"), dpi=(300, 300))
+        ax.imshow(c)
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_xlabel(lab, fontsize=8)
+    fig.subplots_adjust(wspace=0.04)
+    save(fig, "fig4_1_robot")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="", help="fig6_4 or fig6_5")
     a = ap.parse_args()
+    if a.only in ("", "fig4_1"):
+        fig4_1()
     if a.only in ("", "fig6_4"):
         fig6_4()
     if a.only in ("", "fig6_5"):
