@@ -1,0 +1,41 @@
+{
+ "demo": "thesis/data/demos/place_expert_v4bc_train.hdf5",
+ "n": 60,
+ "length": {
+  "mean": 1313.8666666666666,
+  "median": 1297.5,
+  "min": 1214,
+  "max": 1807
+ },
+ "phase": {
+  "A": {
+   "mean": 253.91666666666666,
+   "median": 250.5,
+   "max": 413
+  },
+  "B": {
+   "mean": 356.31666666666666,
+   "median": 334.0,
+   "max": 829
+  },
+  "C": {
+   "mean": 165.56666666666666,
+   "median": 171.5,
+   "max": 591
+  },
+  "D": {
+   "mean": 538.0666666666667,
+   "median": 547.0,
+   "max": 548
+  }
+ },
+ "exp2b": {
+  "s4_att_limit": 2630,
+  "t_stall_phase": [
+   510,
+   720,
+   340,
+   1080
+  ]
+ }
+}

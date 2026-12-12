@@ -60,6 +60,9 @@ p.add_argument("--prompt_dir", default=os.path.join(REPO, "thesis", "prompts", "
 p.add_argument("--budget", type=int, default=6000)
 p.add_argument("--s4_att_limit", type=int, default=2000)
 p.add_argument("--t_stall", type=int, default=600)
+p.add_argument("--t_stall_phase", default="",
+               help="per-phase Js threshold 'A,B,C,D' (S4 phase index 0-3); overrides --t_stall. Exp2b: 2 x the mean "
+                    "phase duration of the S4 BC v4 training demos (thesis/scripts/s4_demo_phase_stats.py)")
 p.add_argument("--s2_regrasp_limit", type=int, default=1400)
 p.add_argument("--delay", type=int, default=1)
 p.add_argument("--s2_delay", type=int, default=-1,
@@ -148,6 +151,8 @@ DEFAULT_Q6 = env.robot.data.default_joint_pos[0, list(env.arm_idx[:6])].clone()
 rest_pose_t = torch.tensor(REST_POSE, device=dev)
 
 s2_dp, s2_cfg = load_dp(args.s2_bc, dev, 1, args.inference_steps)
+T_STALL_PH = [int(x) for x in args.t_stall_phase.split(",")] if args.t_stall_phase else [args.t_stall] * 4
+assert len(T_STALL_PH) == 4, "--t_stall_phase needs 4 values (phases A, B, C, D)"
 s2_res = load_resip(args.s2_resip, s2_cfg["obs_dim"], s2_cfg["act_dim"], dev)
 s2_scale = torch.zeros(s2_cfg["act_dim"], device=dev)
 s2_scale[0:5] = 0.20
@@ -712,7 +717,7 @@ for n_ep, seed in enumerate(pending):
                     break
             elif mode == S4M and ph != ph_prev:
                 ph_prev, ph_since = ph, k_att
-            elif mode == S4M and k_att - ph_since == args.t_stall and held:
+            elif mode == S4M and k_att - ph_since == T_STALL_PH[ph] and held:
                 ev = {"pt": "Js", "t": t + 1, "gt": "stall", "phase": ph}
                 events.append(ev)
                 save_images(seed, {**ev, "upright": round(up, 3), "objz": round(oz, 3)})
@@ -774,7 +779,7 @@ for n_ep, seed in enumerate(pending):
             if d4 == "not_placed":
                 fail, why = "j4", "misplace"
         elif t % EVERY == 0:
-            stuck = (k_att - ph_since) >= args.t_stall
+            stuck = (k_att - ph_since) >= T_STALL_PH[ph]
             gts = stuck and held
             ds = ("stall" if (stuck and (held if args.judge == "gt" else block > thr["jd_block"])) else "ok") \
                 if args.judge in ("gt", "exec", "fusion") else ("stall" if stuck and judge.jd(bundle) == "ok" else "ok")

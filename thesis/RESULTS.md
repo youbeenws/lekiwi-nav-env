@@ -466,7 +466,8 @@ Pairs are against the GT arm (same seeds, same budget); "broken by FA" = a GT su
 - **S4 success (place_rest within 6000): 113/200 = 56.5% [49.6, 63.2]**; within 2000: 110 (55.0%), within 3000: 112 (56.0%). Steps of successes: median 1562 [IQR 1470, 1745].
 - Status: place_rest 113, drop 43, timeout 37, placed but not at rest 6, released open 1.
 - Failure types at the failure moment (87): drop 43 (bottle standing 25, toppled 18), stall while holding 24, other timeout 13 (standing), misplace 7 (standing). **Recoverable (bottle not toppled) 69/87 = 79%.**
-- Offline judges on the traces: ExecFeedback vs GT, Js (stall) bal.acc 1.000 (TP 11773, FP 0), Jd (drop) 1.000 (TP 10200, FP 7 of 20251 checks); first-detection latency 0 steps. 41 episodes with a GT stall, 55 with a drop before release.
+- Offline judges on the traces (Js threshold per phase = 2 x the training demos' mean phase duration, A/B/C/D 510/720/340/1080, STATUS decision 29): ExecFeedback vs GT, Js (stall) bal.acc 1.000 (TP 11684, FP 0), Jd (drop) 1.000 (TP 10200, FP 7 of 20251 checks); first-detection latency 0 steps. 36 episodes with a GT stall (24 end in timeout, 10 succeed later on their own, 2 drop), 55 with a drop before release. With paper.md's single 600: 41 (24 / 15 / 2).
+- Exp2b limits (STATUS decision 29): S4 attempt limit 2630 = 2 x the demos' mean length 1314 (was 2000 = training); in `e2a_s4` 110 successes end by 2000, 1 more by 2630, 2 later.
 - Hand-off uprightness (first S4 trace row): median 0.989, 5th percentile 0.929. ≥ 0.9: 111/194 = 57.2%; 0.8–0.9: 2/3; < 0.8: 0/3 (Fisher upright vs tilted p = 0.081). Only 3 tilted hand-offs, so the tilt question goes to `e2t_s4_tilt`.
 - Same level as dev (`e3dev_s4` 56.7%, no rounding) and below the calibration draw (`s4cal_q01` 66.7%, 30 seeds; CIs overlap).
 

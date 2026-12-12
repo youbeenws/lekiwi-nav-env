@@ -62,5 +62,5 @@ e2t_s4_tilt thesis/src/rec_s4_runner.py --headless --name e2t_s4_tilt --split te
 # ===== Exp1 closed-loop VLM / Fusion, C2 (after Exp1b) =====
 e1_c2_vlm thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_vlm --split test --n 200 --judge vlm --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v12
 e1_c2_fusion thesis/src/rec_runner.py --headless --enable_cameras --cams 1 --name e1_c2_fusion --split test --n 200 --judge fusion --action restart --cond C2 --obs_noise 0.02 --occl_dist 0.15 --prompt_dir thesis/prompts/v12
-e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt --cf_quant 0.1
-e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec --cf_quant 0.1
+e2b_s4_gt thesis/src/rec_s4_runner.py --headless --name e2b_s4_gt --split test --n 200 --judge gt --cf_quant 0.1 --t_stall_phase 510,720,340,1080 --s4_att_limit 2630
+e2b_s4_exec thesis/src/rec_s4_runner.py --headless --name e2b_s4_exec --split test --n 200 --judge exec --cf_quant 0.1 --t_stall_phase 510,720,340,1080 --s4_att_limit 2630

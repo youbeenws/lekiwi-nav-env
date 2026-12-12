@@ -7,7 +7,8 @@ Per S4 episode (the lifted hand-off attempt), from the per-step trace:
   phase index  A (s4_obs_a) -> B -> C (s4_obs_c, lowered-complete latch) -> D (s4_obs_d, retract latch)
   held (GT)    contact > 0.55 and gripper < 0.65 (eval_s3 holding without the height term; near the floor a held
                bottle is legitimately below 5 cm)
-  Js  (stall)  checked every 10 steps: the phase index has not changed for 600 steps (T_stall) and the object is
+  Js  (stall)  checked every 10 steps: the phase index has not changed for T_stall steps (per phase; default 2 x the
+               training demos' mean phase duration, thesis/results/s4_demo_phase_stats.json; --t_stall 600 = paper.md) and the object is
                still held. GT uses GT held; ExecFeedback uses the gripper-block signal (block > jd_block) instead.
   Jd  (drop)   every 10 steps before the release phase (C): "out of the gripper now?" GT = held off >= 5 steps.
                ExecFeedback: block < jd_block (same physical gripper as S2; thresholds from S2 calibration).
@@ -27,7 +28,7 @@ import os
 import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-T_STALL = 600
+T_PH = [600] * 4   # set in main()
 EVERY = 10
 UP_THR = 0.7
 
@@ -54,8 +55,16 @@ def main():
     ap.add_argument("run")
     ap.add_argument("--exec_thr", default=os.path.join(REPO, "thesis", "configs", "exec_thr.json"))
     ap.add_argument("--json", default="")
+    ap.add_argument("--t_stall", default="", help="'A,B,C,D' or one value; default: s4_demo_phase_stats.json exp2b")
     a = ap.parse_args()
     thr = json.load(open(a.exec_thr))
+    global T_PH
+    if a.t_stall:
+        v = [int(x) for x in a.t_stall.split(",")]
+        T_PH = v * 4 if len(v) == 1 else v
+    else:
+        T_PH = json.load(open(os.path.join(REPO, "thesis", "results", "s4_demo_phase_stats.json")))["exp2b"]["t_stall_phase"]
+    print(f"[2a] Js T_stall per phase A,B,C,D = {T_PH}")
     recs = {r["seed"]: r for r in map(json.loads, open(os.path.join(REPO, "thesis", "results", f"{a.run}.jsonl")))}
     conf = {"Js": {"gt": collections.Counter(), "exec": collections.Counter()},
             "Jd": {"exec": collections.Counter()}}
@@ -90,7 +99,7 @@ def main():
             off = 0 if held[t] else off + 1
             if t % EVERY:
                 continue
-            stuck = (t - last_change) >= T_STALL
+            stuck = (t - last_change) >= T_PH[ph[t]]
             gt_js = stuck and held[t]
             ex_js = stuck and blk[t] > thr["jd_block"]
             conf["Js"]["exec"][(gt_js, ex_js)] += 1
