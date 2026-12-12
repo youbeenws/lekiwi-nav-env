@@ -221,6 +221,11 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 
 - **Successes are not faster with detection; they are slightly slower** (C0 495 → 517 steps; a rescued success includes its restart).
 - The whole difference in mean steps is **the time to notice a failure and end the episode**: about 490–590 steps instead of the full budget. The no-detection arm is designed to run a failure to the end of its budget, so this is a gain in noticing failure, not in task speed.
+- **Early stop of the no-detection arm does not change any result.** To save compute, a no-detection episode stops once the bottle has been tilted past upright < 0.7 and not held for 100 consecutive steps (`toppled_stop`), and it is counted as a failure at the full 4200-step budget. Evidence from the traces (`thesis/data/traces/e1_c*`):
+  - No-detection arms (C0–C3, 800 episodes): 516 stops. Of all down-and-unheld spells that ended before the episode did, the longest lasted 55 steps; the 100-step stop window resets if the bottle comes back, so no stopped bottle came back inside it.
+  - Detection arms, which keep running after a topple (14 arms, 2756 episodes): 607 episodes had a down-and-unheld spell of ≥ 100 steps, 90 of them traced ≥ 500 more steps. None of these bottles came back above 0.7. One (C2 GT, seed 300097) was gripped while still lying (upright ≤ 0.16) and still ended as a toppled failure.
+  - Every success (1052 in the detection arms) began from a bottle that had been down and unheld for at most 5 steps.
+  - Note: the success definition (held 200 steps) does not check uprightness. 59 of 1334 held-200 spells (all arms) had the bottle tilted past 0.7 for most of the hold, i.e. it tipped in the gripper after the grasp. This is the training definition and is unchanged.
 - C3 is added when its arms finish.
 
 ### C0, no detection vs GT restart (`e1_c0_none`, `e1_c0_gt`; first-failure split `thesis/results/e1_c0_firstfail.json`)
