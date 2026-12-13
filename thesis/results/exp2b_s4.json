@@ -1,0 +1,120 @@
+{
+ "e2b_s4_gt": {
+  "n": 200,
+  "success": 129,
+  "base_success": 113,
+  "rescued": [
+   300004,
+   300034,
+   300042,
+   300049,
+   300051,
+   300065,
+   300074,
+   300079,
+   300089,
+   300109,
+   300119,
+   300135,
+   300137,
+   300141,
+   300154,
+   300179,
+   300186
+  ],
+  "broken": [
+   300037
+  ],
+  "p": 0.00014495849609375,
+  "status": {
+   "regrasp_failed": 7,
+   "regrasp_toppled": 21,
+   "place_rest": 129,
+   "toppled_during_recovery": 5,
+   "terminated_toppled": 11,
+   "exhausted": 24,
+   "recovery_timeout": 1,
+   "budget_drop": 1,
+   "budget_timeout": 1
+  },
+  "rescued_by_type": {
+   "misplace/standing": [
+    2,
+    7
+   ],
+   "drop/standing": [
+    7,
+    25
+   ],
+   "drop/toppled": [
+    1,
+    18
+   ],
+   "timeout_other/standing": [
+    3,
+    13
+   ],
+   "stall/holding": [
+    4,
+    24
+   ]
+  },
+  "broken_causes": [
+   {
+    "seed": 300037,
+    "cause": "Js stall restart before Exp2a's success",
+    "status": "exhausted",
+    "first": {
+     "pt": "Js",
+     "t": 1081,
+     "k": 1081,
+     "gt": "stall",
+     "dec": "stall",
+     "phase": 1
+    },
+    "base_success_t": 1587
+   }
+  ],
+  "recoveries": {
+   "s2_restart|drop": 51,
+   "s4_restart|regrasp": 22,
+   "s4_restart|stall": 59,
+   "s2_restart|misplace": 4
+  },
+  "episodes_with_recovery": [
+   79,
+   20
+  ],
+  "limit_events": {
+   "released_continue": 2
+  },
+  "fail_reason": {
+   "regrasp_failed": 7,
+   "regrasp_toppled": 21,
+   "toppled_during_recovery": 5,
+   "terminated_toppled": 11,
+   "exhausted": 24,
+   "recovery_timeout": 1,
+   "budget_drop": 1,
+   "budget_timeout": 1
+  },
+  "decisions_gt_to_dec": {
+   "Js": {
+    "stall->stall": 78
+   },
+   "Jd": {
+    "dropped->dropped": 64
+   },
+   "J3": {
+    "standing->standing": 60,
+    "toppled->toppled": 11
+   },
+   "J4": {
+    "not_placed->not_placed": 7,
+    "placed->placed": 129
+   }
+  },
+  "steps_mean": 1988.75,
+  "base_steps_mean": 2351.04
+ }
+}
