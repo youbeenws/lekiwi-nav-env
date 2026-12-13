@@ -524,6 +524,16 @@ Episodes that end with the bottle lying (upright < 0.7), of 200:
 - Time: steps per episode mean 1989 vs 2351 (−15%); failed episodes 2143 vs 3246 steps (−34%; early termination on toppled bottles and exhausted attempts instead of running to 6000). Successes median 1312 vs 1262 steps.
 - GT decisions: Js 78, Jd 64, J3 71 (standing 60, toppled 11), J4 136 (placed 129, not placed 7).
 
+### Exp2b result, ExecFeedback judge (`e2b_s4_exec`; finished 12/13 18:21, 0 GPU errors, 4.7 h; last queued run)
+Pairing: `pair_check_s4.py e2b_s4_exec --ref e2a_s4` 200/200 identical up to the first recovery.
+- **S4 success 126/200 = 63.0% [56.1, 69.4] vs none 56.5%: +6.5 pp, rescued 14 / broken 1, exact McNemar p = 0.00098.** Exec vs GT arm: GT only 3, Exec only 0, p = 0.25.
+- Rescued by Exp2a failure type: drop standing 6/25, drop toppled 1/18, stall 4/24, other timeout 2/13, misplace 1/7. Broken: the same seed as GT (300037, Js restart before a late success).
+- **Why Exec is 3 below GT** (the 3 GT-only seeds): 2 are misplacements (300065, 300089): GT's J4 says not placed and re-grasps; Exec's J4 is unknown by design (no object-state signal, `rec_s4_runner.py` J4 handling: only `not_placed` fails), so the episode runs to the budget (`budget_timeout`). 1 (300186) is a Jd false alarm (block 0.0018, threshold margin) that started a recovery the GT arm did not need.
+- Exec decisions vs GT: Js 77/78 (1 stall called ok), Jd 56 true drops, **8 false alarms** (block 0.001–0.009, at the threshold; in 6 of them the bottle drops in Exp2a, i.e. an early call of an imminent drop), J3 unknown 64/64, J4 unknown 133/133.
+- Without J3, Exec re-grasps bottles that are lying: 12 `toppled_during_recovery` vs 5 in GT; 8 of the 12 are episodes GT ends at once as `terminated_toppled`. This costs time, not successes (all are failures in both arms). Same for J4: 9 `released_continue` events (GT 2), 8 of them in budget-limited failures.
+- Time: steps per episode mean 2133 vs none 2351 (−9%; GT −15%).
+- **Reading:** trace-based detection alone (Js, Jd) gets most of the GT gain in S4 (+6.5 of +8.0 pp). The remainder needs an object-state judgment after release (J4) and after a drop (J3), which ExecFeedback cannot provide; the S4 VLM is J3 0.972 and J4 0.865 offline (§6 "S4, C0"), not run in closed loop (Exp2b VLM/Fusion arms were not planned in the time left).
+
 ### Tilt experiment `e2t_s4_tilt` (**exploratory**; 76 test seeds from `select_tilt_seeds.py`, S2 under C3 = delay 3 + arm noise 0.02, S4 under C0; finished 12/13 07:20, 0 GPU errors)
 `thesis/scripts/s4_handoff_tilt.py e2t_s4_tilt` → `thesis/results/e2t_s4_tilt_handoff_tilt.{md,json}`.
 - S4 success 4/76 = 5.3% (status: drop 49, timeout 17, place_rest 4, place_open 3, place 2, place_then_topple 1). Same seeds with the C0 hand-off (`e2a_s4`): 44/76.

@@ -116,5 +116,124 @@
   },
   "steps_mean": 1988.75,
   "base_steps_mean": 2351.04
+ },
+ "e2b_s4_exec": {
+  "n": 200,
+  "success": 126,
+  "base_success": 113,
+  "rescued": [
+   300004,
+   300034,
+   300042,
+   300049,
+   300051,
+   300074,
+   300079,
+   300109,
+   300119,
+   300135,
+   300137,
+   300141,
+   300154,
+   300179
+  ],
+  "broken": [
+   300037
+  ],
+  "p": 0.0009765625,
+  "status": {
+   "regrasp_failed": 6,
+   "regrasp_toppled": 20,
+   "place_rest": 126,
+   "toppled_during_recovery": 12,
+   "exhausted": 25,
+   "budget_timeout": 6,
+   "recovery_timeout": 1,
+   "budget_drop": 4
+  },
+  "rescued_by_type": {
+   "misplace/standing": [
+    1,
+    7
+   ],
+   "drop/standing": [
+    6,
+    25
+   ],
+   "drop/toppled": [
+    1,
+    18
+   ],
+   "timeout_other/standing": [
+    2,
+    13
+   ],
+   "stall/holding": [
+    4,
+    24
+   ]
+  },
+  "broken_causes": [
+   {
+    "seed": 300037,
+    "cause": "Js stall restart before Exp2a's success",
+    "status": "exhausted",
+    "first": {
+     "pt": "Js",
+     "t": 1081,
+     "k": 1081,
+     "gt": "stall",
+     "dec": "stall",
+     "phase": 1
+    },
+    "base_success_t": 1587
+   }
+  ],
+  "recoveries": {
+   "s2_restart|drop": 58,
+   "s4_restart|regrasp": 20,
+   "s4_restart|stall": 58
+  },
+  "episodes_with_recovery": [
+   84,
+   17
+  ],
+  "limit_events": {
+   "released_continue": 9
+  },
+  "fail_reason": {
+   "regrasp_failed": 6,
+   "regrasp_toppled": 20,
+   "toppled_during_recovery": 12,
+   "exhausted": 25,
+   "budget_timeout": 6,
+   "recovery_timeout": 1,
+   "budget_drop": 4
+  },
+  "decisions_gt_to_dec": {
+   "Js": {
+    "stall->ok": 1,
+    "stall->stall": 77
+   },
+   "Jd": {
+    "dropped->dropped": 56,
+    "ok->dropped": 8
+   },
+   "J3": {
+    "standing->unknown": 54,
+    "toppled->unknown": 10
+   },
+   "J4": {
+    "not_placed->unknown": 7,
+    "placed->unknown": 126
+   }
+  },
+  "steps_mean": 2132.52,
+  "base_steps_mean": 2351.04
+ },
+ "gt_vs_exec": {
+  "exec_only": 0,
+  "gt_only": 3,
+  "p": 0.25
  }
 }
