@@ -291,7 +291,7 @@ Example: rescued 30 / broken 6 → p = 7.0e-5. A one-sided 3.5e-5 was quoted onc
 | VLM | 1811 | 27 | 176 | 30 | 17 runs: 16 caught (median 10 steps = the next check), 1 never |
 | Fusion | 1821 | 21 | 178 | 30 | 17 runs: 16 caught (median 10 steps), 1 never |
 
-  - Fusion sends a Jd check to the VLM only inside the contact-force margin (232 of 1999 checks); the drops it misses are those inside the margin, where VLM also misses them, so Fusion's misses equal VLM's. Its false alarms (21) are between Exec (10) and VLM (27).
+  - Fusion sends a Jd check to the VLM only inside the margin of the gripper block signal (±0.03 rad around `jd_block`; `judges.py` Fusion) (232 of 1999 checks); the drops it misses are those inside the margin, where VLM also misses them, so Fusion's misses equal VLM's. Its false alarms (21) are between Exec (10) and VLM (27).
   - In this closed loop the extra VLM errors cost little: a missed drop is caught 10 steps later, and a false alarm breaks a success only when the restart then fails (6 of 27 for VLM).
 - **Real judge errors cost less than random ones.** VLM's per-window false-alarm rate (0.10) equals the NoisyGT "false alarms only 0.10" arm (39.0%), yet VLM reaches 45.0%. Where the first false alarm falls (records only):
 
