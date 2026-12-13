@@ -156,6 +156,15 @@
     "s2_resip": "backup/appoachandlift/resip64%.pt"
    }
   },
+  "e1_c2_fusion": {
+   "commit": "ba9e41e",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 08:17:46",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
   "e1_c2_gt": {
    "commit": "78c6c73",
    "code": "859a49e051",
@@ -169,6 +178,15 @@
    "commit": "2593793",
    "code": "859a49e051",
    "started": "2026-12-12 08:13:56",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1_c2_vlm": {
+   "commit": "2316532",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 07:21:15",
    "ckpt": {
     "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
     "s2_resip": "backup/appoachandlift/resip64%.pt"
@@ -201,10 +219,113 @@
     "s2_resip": "backup/appoachandlift/resip64%.pt"
    }
   },
+  "e1b_c0_bt_exec": {
+   "commit": "c3e243b",
+   "code": "fd70005a9c",
+   "started": "2026-12-12 21:55:33",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c0_bt_gt": {
+   "commit": "5f53016",
+   "code": "605d4fb989",
+   "started": "2026-12-12 21:14:02",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c0_sel_exec": {
+   "commit": "64101b3",
+   "code": "fd70005a9c",
+   "started": "2026-12-12 23:16:03",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c0_sel_gt": {
+   "commit": "64101b3",
+   "code": "fd70005a9c",
+   "started": "2026-12-12 22:35:03",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c1_bt_exec": {
+   "commit": "401d833",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 00:48:34",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c1_bt_gt": {
+   "commit": "6a7e1fe",
+   "code": "fd70005a9c",
+   "started": "2026-12-12 23:57:33",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c1_sel_exec": {
+   "commit": "6e8f20c",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 02:19:34",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e1b_c1_sel_gt": {
+   "commit": "8368903",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 01:33:34",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt"
+   }
+  },
+  "e2a_base_s4": {
+   "commit": "be65821",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 03:35:36",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt",
+    "s4_bc": "checkpoints/dp_bc_skill3_55d_fixed_1e-4/dp_bc_epoch500.pt",
+    "s4_resip": "checkpoints/resip_s3_v25/resip_final.pt"
+   }
+  },
   "e2a_s4": {
    "commit": "acd07fc",
    "code": "605d4fb989",
    "started": "2026-12-12 15:11:59",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt",
+    "s4_bc": "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt"
+   }
+  },
+  "e2b_s4_exec": {
+   "commit": "53da5b0",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 13:37:40",
+   "ckpt": {
+    "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
+    "s2_resip": "backup/appoachandlift/resip64%.pt",
+    "s4_bc": "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt"
+   }
+  },
+  "e2b_s4_gt": {
+   "commit": "ba9e41e",
+   "code": "fd70005a9c",
+   "started": "2026-12-13 09:07:08",
    "ckpt": {
     "s2_bc": "checkpoints/dp_bc_small/dp_bc_epoch150.pt",
     "s2_resip": "backup/appoachandlift/resip64%.pt",
@@ -218,9 +339,19 @@
    "mtime": "2026-03-19 13:53:26",
    "older_than_first_run": true
   },
+  "checkpoints/dp_bc_skill3_55d_fixed_1e-4/dp_bc_epoch500.pt": {
+   "sha256": "1eb76e0087",
+   "mtime": "2026-04-13 15:56:23",
+   "older_than_first_run": true
+  },
   "checkpoints/dp_bc_small/dp_bc_epoch150.pt": {
    "sha256": "c9ce796fd7",
    "mtime": "2026-02-28 19:41:43",
+   "older_than_first_run": true
+  },
+  "checkpoints/resip_s3_v25/resip_final.pt": {
+   "sha256": "4765a647de",
+   "mtime": "2026-06-12 18:39:46",
    "older_than_first_run": true
   },
   "checkpoints/thesis_s4bc_v4/dp_bc_epoch300.pt": {
