@@ -1,7 +1,7 @@
 # 졸업논문 작성 마스터 문서
 
 > 작성 2026-12-13, 모든 실험이 끝난 뒤(큐 종료 18:21). **이 문서 하나로 논문 전체를 쓸 수 있게** 정리했다. 실험 계획·결과·설정·결정·한계·그림·표·참고문헌·초록 초안이 모두 들어 있다.
-> 수치는 모두 `thesis/RESULTS.md`(원본)에서 옮겼다. 각 수치 뒤의 〔 〕는 원본 위치다. 원본과 다르면 RESULTS가 맞다. 본문 초안 5·6장은 `thesis/draft/`에 있다.
+> 수치는 모두 `thesis/RESULTS.md`(원본)에서 옮겼다. 각 수치 뒤의 〔 〕는 원본 위치다. 원본과 다르면 RESULTS가 맞다. 전 장 본문 초안은 `thesis/draft/`, Word 원고는 `thesis/word/`에 있다(§12).
 
 ---
 
@@ -739,7 +739,7 @@ Keywords: Imitation Learning, Diffusion Policy, Failure Detection, Failure Recov
 | 결과 원본(모든 수치) | `thesis/RESULTS.md` |
 | 작성 노트(세부 메시지, 그림·장 대응) | `thesis/NOTES_FOR_WRITING.md` |
 | 결정 기록 | `thesis/STATUS.md` (결정 1~29) |
-| 본문 초안 | `thesis/draft/ch5_실패감지및복구방법.md`, `thesis/draft/ch6_실험및결과.md` |
+| 본문 초안 | `thesis/draft/ch0_초록.md` ~ `ch7_결론.md` (전 장), Word = `thesis/word/` |
 | 표 | `thesis/tables/table4_1_skills.md`, `table4_2_retrain.md`, `table6_7_s4.md` |
 | 부록 | `thesis/appendix/A_settings.md`, `B_prompts.md`, `C_changes.md`, `D_tables.md` |
 | 참고문헌 | `thesis/references.md` |
@@ -753,8 +753,17 @@ Keywords: Imitation Learning, Diffusion Policy, Failure Detection, Failure Recov
 
 실행 이름 ↔ 실험: `e1_{c0..c3}_{none,gt,exec,vlm,fusion}` 실험 1, `e1_c0_n{sym,fa,miss}{01,03}` NoisyGT, `e1b_{c0,c1}_{bt,sel}_{gt,exec}` 실험 1b, `e1cal_*` 보정, `e3dev_*` 개발 이미지, `e2a_s4` 실험 2a, `e2b_s4_{gt,exec}` 실험 2b, `e2a_base_s4` 기존 S4 비교, `e2t_s4_tilt` 기울기, `carry_eval_{base,bcv2}` 운반 비교, `s4eval_*`·`s4cal_q01` S4 선택 단계(부록 C만).
 
+### Word 원고 (2026-12-13)
+- 모든 장 초안이 `thesis/draft/`에 있다: ch0 초록, ch1~ch7.
+- `python3 thesis/scripts/md_to_docx.py` → `thesis/word/`에 장별 docx와 `논문_전체.docx`(약 55쪽, 참고문헌 포함), `참고문헌.docx`.
+  - 양식: A4, 여백 위 45·아래 40·좌우 38 mm, 장 16p·절 14p·본문 11p(바탕/Times New Roman), 줄 간격 1.5.
+  - 출처 메모 〔 〕와 `>` 노트 줄은 빠진다. 인용 키는 장 순서대로 처음 나온 순서의 [n]으로 바뀌고, 참고문헌은 §9에서 만든다.
+  - 그림은 `figs/ko/` PNG를 폭 130 mm로 넣는다.
+  - 수식은 Word에서 일반 글자(첨자만 처리)이므로, HWP 수식 편집기로 다시 입력한다.
+- 초안 md를 고치면 위 명령으로 다시 만든다.
+
 ### 남은 할 일 (제출 전)
-- 2·3·4·1·7장 본문과 초록 확정(5·6장 초안 있음) → 양식 글꼴의 Word → HWP.
+- Word 원고를 읽고 문장 다듬기 → HWP 양식에 붙여 넣기(표지·인준지·목차·표/그림 목차는 HWP에서).
 - 확인 필요 2건(초록 위치, 참고문헌 양식) — 선배 논문.
 - Bedi 저자 수 PDF 첫 쪽 확인.
 - 그림 4-1 좌표축 HWP에서 추가.

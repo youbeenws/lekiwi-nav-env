@@ -37,7 +37,7 @@ MIN_N = 50
 JUDGES = [("gt", "GT"), ("exec", "ExecFeedback"), ("vlm", "VLM"), ("fusion", "Fusion")]
 
 LANG = "en"
-KO = {"No detection": "감지 없음", "ExecFeedback": "ExecFeedback", "S2 success (%)": "S2 성공률 (%)",
+KO = {"No detection": "감지 없음", "ExecFeedback": "실행 피드백", "Exec": "실행 피드백", "S2 success (%)": "S2 성공률 (%)",
       "symmetric": "대칭 오류", "false alarms only": "오경보만", "misses only": "놓침만",
       "no detection": "감지 없음", "FA": "오경보", "miss": "놓침",
       "judge error rate (per lift window for Jd, per decision for J1/J3)":
@@ -190,7 +190,7 @@ def fig2():
         ax.plot([x], [y], marker="D", ms=7, color=INK, mec="white", mew=1.0, ls="none")
         # each label beside its own marker (leader lines never cross): Exec below the curves, Fusion above, VLM upper right
         lx, ly, ha = {"exec": (0.0, 30.0, "left"), "fusion": (x, y + 10.0, "center"), "vlm": (x + 0.006, y + 5.0, "left")}[j]
-        ax.annotate(f"{lab} ({tr('FA')} {fa:.2f}, {tr('miss')} {miss:.2f})", (x, y), xytext=(lx, ly), textcoords="data",
+        ax.annotate(f"{tr(lab)} ({tr('FA')} {fa:.2f}, {tr('miss')} {miss:.2f})", (x, y), xytext=(lx, ly), textcoords="data",
                     va="center", ha=ha, fontsize=6.5, color=INK,
                     arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=5))
         nj += 1
