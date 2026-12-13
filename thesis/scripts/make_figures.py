@@ -114,9 +114,9 @@ def fig1():
             xs.append(ci - 0.4 + w * (i + 0.5)); ys.append(p); los.append(p - lo); his.append(hi - p)
         ax.errorbar(xs, ys, yerr=[los, his], fmt="o", ms=6, color=col, ecolor=col, elinewidth=1.5, capsize=0,
                     label=tr(lab), mec="white", mew=1.0)
-        for x, y in zip(xs, ys):
-            ax.annotate(f"{y:.0f}", (x, y), xytext=(5, 0), textcoords="offset points", va="center", fontsize=7,
-                        color=INK2)
+        for x, y, h in zip(xs, ys, his):   # above the CI top: beside the marker it collides with the next arm
+            ax.annotate(f"{y:.1f}", (x, y + h), xytext=(0, 2), textcoords="offset points", ha="center", va="bottom",
+                        fontsize=6, color=INK2)
     ax.set_xticks(range(len(conds)), [c.upper() for c in conds])
     ax.set_xlim(-0.5, len(conds) - 0.5)
     ax.set_ylabel(tr("S2 success (%)"))
