@@ -291,6 +291,44 @@
    "vs": "none"
   },
   {
+   "cond": "C2",
+   "arm": "vlm",
+   "n": 200,
+   "succ": 58,
+   "tilted": 0,
+   "strict": 58,
+   "pair_primary": {
+    "rescued": 10,
+    "broken": 3,
+    "p": 0.09228515625
+   },
+   "pair_strict": {
+    "rescued": 10,
+    "broken": 3,
+    "p": 0.09228515625
+   },
+   "vs": "none"
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
+   "n": 200,
+   "succ": 59,
+   "tilted": 0,
+   "strict": 59,
+   "pair_primary": {
+    "rescued": 10,
+    "broken": 2,
+    "p": 0.03857421875
+   },
+   "pair_strict": {
+    "rescued": 10,
+    "broken": 2,
+    "p": 0.03857421875
+   },
+   "vs": "none"
+  },
+  {
    "cond": "C3",
    "arm": "none",
    "n": 200,
@@ -560,6 +598,28 @@
   },
   {
    "cond": "C2",
+   "arm": "vlm",
+   "thr": 0.6,
+   "n": 200,
+   "none": 51,
+   "arm_k": 58,
+   "rescued": 10,
+   "broken": 3,
+   "p": 0.09228515625
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
+   "thr": 0.6,
+   "n": 200,
+   "none": 51,
+   "arm_k": 59,
+   "rescued": 10,
+   "broken": 2,
+   "p": 0.03857421875
+  },
+  {
+   "cond": "C2",
    "arm": "gt",
    "thr": 0.7,
    "n": 200,
@@ -582,6 +642,28 @@
   },
   {
    "cond": "C2",
+   "arm": "vlm",
+   "thr": 0.7,
+   "n": 200,
+   "none": 51,
+   "arm_k": 58,
+   "rescued": 10,
+   "broken": 3,
+   "p": 0.09228515625
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
+   "thr": 0.7,
+   "n": 200,
+   "none": 51,
+   "arm_k": 59,
+   "rescued": 10,
+   "broken": 2,
+   "p": 0.03857421875
+  },
+  {
+   "cond": "C2",
    "arm": "gt",
    "thr": 0.8,
    "n": 200,
@@ -594,6 +676,28 @@
   {
    "cond": "C2",
    "arm": "exec",
+   "thr": 0.8,
+   "n": 200,
+   "none": 51,
+   "arm_k": 59,
+   "rescued": 10,
+   "broken": 2,
+   "p": 0.03857421875
+  },
+  {
+   "cond": "C2",
+   "arm": "vlm",
+   "thr": 0.8,
+   "n": 200,
+   "none": 51,
+   "arm_k": 58,
+   "rescued": 10,
+   "broken": 3,
+   "p": 0.09228515625
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
    "thr": 0.8,
    "n": 200,
    "none": 51,
@@ -826,6 +930,28 @@
   },
   {
    "cond": "C2",
+   "arm": "vlm",
+   "thr": 0.7,
+   "n": 200,
+   "none": 51,
+   "arm_k": 58,
+   "rescued": 10,
+   "broken": 3,
+   "p": 0.09228515625
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
+   "thr": 0.7,
+   "n": 200,
+   "none": 51,
+   "arm_k": 59,
+   "rescued": 10,
+   "broken": 2,
+   "p": 0.03857421875
+  },
+  {
+   "cond": "C2",
    "arm": "gt",
    "thr": 0.8,
    "n": 200,
@@ -838,6 +964,28 @@
   {
    "cond": "C2",
    "arm": "exec",
+   "thr": 0.8,
+   "n": 200,
+   "none": 51,
+   "arm_k": 59,
+   "rescued": 10,
+   "broken": 2,
+   "p": 0.03857421875
+  },
+  {
+   "cond": "C2",
+   "arm": "vlm",
+   "thr": 0.8,
+   "n": 200,
+   "none": 51,
+   "arm_k": 58,
+   "rescued": 10,
+   "broken": 3,
+   "p": 0.09228515625
+  },
+  {
+   "cond": "C2",
+   "arm": "fusion",
    "thr": 0.8,
    "n": 200,
    "none": 51,

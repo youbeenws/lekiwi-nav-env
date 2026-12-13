@@ -386,6 +386,21 @@ Idea: after a failure decision, wait T steps for the policy to re-grasp by itsel
 - GT rescued only 9/61; not rescued: knocked over during a retry 34, retries used up 14, toppled during the recovery motion 4. The retried policy is still the noisy-observation policy, so most retries fail the same way.
 - Steps: 489 (GT) and 520 (Exec) vs 3236 with failures at the full budget.
 
+### C2, VLM and Fusion restart (`e1_c2_vlm`, `e1_c2_fusion`; local Qwen3-VL-8B, prompt v12; finished 12/13 09:06, 0 GPU errors)
+| arm | success [95% CI] | Δ vs none | rescued / broken | McNemar p | VLM calls / ep | wall time |
+|---|---|---|---|---|---|---|
+| none | 25.5% [20.0, 32.0] | — | — | — | — | — |
+| GT | 29.5% [23.6, 36.2] | +4.0 | 9 / 1 | 0.021 | — | 41 min |
+| Exec | 29.5% [23.6, 36.2] | +4.0 | 10 / 2 | 0.039 | — | 43 min |
+| VLM | 29.0% [23.2, 35.6] | +3.5 | 10 / 3 | 0.092 | 8.4 (1676 calls, p50 0.20 s) | 56 min |
+| Fusion | 29.5% [23.6, 36.2] | +4.0 | 10 / 2 | 0.039 | **2.7** (548, p50 0.24 s; 67% fewer) | 49 min |
+
+- Pairing: both arms equal `e1_c2_none` bit for bit up to their first decision, 200/200.
+- **Under observation noise + occlusion every real judge is at GT level** (29.0–29.5% vs 29.5%), as in C0. Broken episodes: VLM 3 (all false alarms), Fusion 2 (both false alarms).
+- Closed-loop Jd decisions (gt × decision): VLM ok→dropped 20 of 1232, dropped→ok 9 of 203; Fusion 18 of 1220 and 9 of 199; Exec 19 of 1251 and 1 of 181. A missed drop is caught at a later check.
+- Closed-loop J3 (VLM): standing 89 / toppled 2 / unknown 10 of 101 standing; toppled 83 / standing 26 / unknown 9 of 118 toppled (Fusion: 81/4/8 of 93; 88/20/9 of 117). As in C0, the errors are lying bottles called standing (one wasted recovery each, no success lost).
+- Strict success, repeat variance: no change in conclusions (appendix D; tilted successes 0).
+
 ### C3 (actuation: delay 3 steps + arm noise σ 0.02), none / GT / ExecFeedback (`e1_c3_*`; split `thesis/results/e1_c3_firstfail.json`)
 - Pairing: 200/200 traces bitwise equal up to the first decision (cf rel. diff 6.1e-7); 52/52 no-decision episodes identical.
 - no detection **31.0%** [25.0, 37.7]; GT restart **43.0%** [36.3, 49.9] (+12.0, rescued 30 / broken 6, **p = 7.0e-5**); Exec **40.5%** [33.9, 47.4] (+9.5, rescued 26 / broken 7, 3 of them by a false alarm, **p = 0.0013**). held ≥ 15: 50 / 69 / 65%.

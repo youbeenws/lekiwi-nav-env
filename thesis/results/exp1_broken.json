@@ -491,6 +491,52 @@
    ]
   }
  },
+ "c2_vlm": {
+  "rescued": 10,
+  "broken": 3,
+  "classes": {
+   "false_alarm": [
+    {
+     "seed": 300048,
+     "t1": 359,
+     "pt": "J1",
+     "arm_status": "terminated_toppled"
+    },
+    {
+     "seed": 300124,
+     "t1": 367,
+     "pt": "J1",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300160,
+     "t1": 294,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ]
+  }
+ },
+ "c2_fusion": {
+  "rescued": 10,
+  "broken": 2,
+  "classes": {
+   "false_alarm": [
+    {
+     "seed": 300110,
+     "t1": 290,
+     "pt": "Jd",
+     "arm_status": "toppled_during_recovery"
+    },
+    {
+     "seed": 300160,
+     "t1": 294,
+     "pt": "Jd",
+     "arm_status": "terminated_toppled"
+    }
+   ]
+  }
+ },
  "c3_gt": {
   "rescued": 30,
   "broken": 6,
